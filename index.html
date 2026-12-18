@@ -59,7 +59,6 @@
             --theme-accent: #faf5ff;
         }
 
-
         /* تصاميم إضافية */
         body[data-theme="emerald"] { --theme-primary:#047857; --theme-secondary:#064e3b; --theme-border:#10b981; --theme-text:#065f46; --theme-accent:#ecfdf5; }
         body[data-theme="rose"] { --theme-primary:#be185d; --theme-secondary:#831843; --theme-border:#f472b6; --theme-text:#9d174d; --theme-accent:#fff1f2; }
@@ -67,7 +66,6 @@
         body[data-theme="sky"] { --theme-primary:#0369a1; --theme-secondary:#0c4a6e; --theme-border:#38bdf8; --theme-text:#075985; --theme-accent:#f0f9ff; }
         body[data-theme="gray"] { --theme-primary:#475569; --theme-secondary:#1e293b; --theme-border:#94a3b8; --theme-text:#334155; --theme-accent:#f1f5f9; }
         body[data-theme="olive"] { --theme-primary:#64732f; --theme-secondary:#3f4d1f; --theme-border:#9aa65a; --theme-text:#556326; --theme-accent:#f5f7e9; }
-
 
         body[data-theme="indigo"] { --theme-primary:#4338ca; --theme-secondary:#1e1b4b; --theme-border:#818cf8; --theme-text:#3730a3; --theme-accent:#eef2ff; }
         body[data-theme="copper"] { --theme-primary:#9a3412; --theme-secondary:#431407; --theme-border:#ea580c; --theme-text:#7c2d12; --theme-accent:#fff7ed; }
@@ -81,7 +79,6 @@
         body[data-theme="orange"] { --theme-primary:#ea580c; --theme-secondary:#7c2d12; --theme-border:#fdba74; --theme-text:#9a3412; --theme-accent:#fff7ed; }
         body[data-theme="amber"] { --theme-primary:#b45309; --theme-secondary:#78350f; --theme-border:#fbbf24; --theme-text:#92400e; --theme-accent:#fffbeb; }
         body[data-theme="tangerine"] { --theme-primary:#f97316; --theme-secondary:#9a3412; --theme-border:#fb923c; --theme-text:#c2410c; --theme-accent:#fff7ed; }
-
 
         /* تخصيص الخطوط وألوان النصوص والعناوين */
         .a4-page {
@@ -106,11 +103,11 @@
         .a4-page .fieldset-box legend,
         .a4-page .title-badge,
         .a4-page h1, .a4-page h2, .a4-page h3,
-        .a4-page .section-title {
-            color: var(--custom-heading-color, var(--theme-text));
+        .a4-page .section-title,
+        .a4-page .evidence-grid .fieldset-box > div:first-child span {
+            color: var(--custom-heading-color, var(--theme-text)) !important;
         }
-        .a4-page .title-badge { color: #fff; }
-        .a4-page .clean-input, .a4-page .clean-textarea,
+        .a4-page .title-badge { color: #fff !important; }
         .a4-page p, .a4-page li, .a4-page .header-input {
             color: var(--custom-body-color, inherit);
         }
@@ -488,6 +485,11 @@
                 document.querySelectorAll('.evidence-grid').forEach(grid => {
                     // إبقاء شبكة الشواهد كما حُفظت، دون إعادة إنشائها أو مسح صورها.
                     if (!grid.children.length) updateEvidenceCount(grid.id, 4);
+                    // تحديث عناوين الشواهد المحفوظة سابقاً لكي تستجيب للون العناوين الجديد.
+                    grid.querySelectorAll('.fieldset-box > div:first-child span').forEach(span => {
+                        span.classList.add('section-title');
+                        span.style.color = 'var(--custom-heading-color, var(--theme-text))';
+                    });
                 });
                 setAutosaveStatus('تم استرجاع آخر حفظ ✓');
                 return true;
@@ -846,7 +848,7 @@
                 const card = `
                 <div class="fieldset-box flex flex-col p-2">
                     <div class="flex justify-between items-center mb-1.5">
-                        <span class="text-xs font-extrabold" style="color: var(--theme-text);">شاهد رقم ${i}</span>
+                        <span class="section-title text-xs font-extrabold" style="color: var(--custom-heading-color, var(--theme-text));">شاهد رقم ${i}</span>
                         <label for="${inputId}" class="edit-only cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1 rounded-md border border-slate-300 transition flex items-center gap-1">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                             <span>رفع صورة</span>
