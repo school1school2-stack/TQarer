@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منشئ التقارير والشواهد</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo و Tajawal للغة العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Almarai:wght@300;400;700;800&family=Alexandria:wght@300;400;500;600;700;800&family=El+Messiri:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Mada:wght@400;500;600;700;900&family=Ruwudu:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #64748b;
+        }
+
+        /* قوالب الألوان المستوحاة من النماذج التعليمية */
+        :root {
+            --theme-primary: #0b5a6f;
+            --theme-secondary: #124055;
+            --theme-border: #1e737b;
+            --theme-text: #0f4c5c;
+            --theme-accent: #e6f4f1;
+        }
+
+        body[data-theme="teal"] {
+            --theme-primary: #0b5a6f;
+            --theme-secondary: #124055;
+            --theme-border: #1e737b;
+            --theme-text: #0f4c5c;
+            --theme-accent: #e6f4f1;
+        }
+
+        body[data-theme="navy"] {
+            --theme-primary: #1e3a8a;
+            --theme-secondary: #0f172a;
+            --theme-border: #2563eb;
+            --theme-text: #1e3a8a;
+            --theme-accent: #eff6ff;
+        }
+
+        body[data-theme="maroon"] {
+            --theme-primary: #7f1d1d;
+            --theme-secondary: #450a0a;
+            --theme-border: #b45309;
+            --theme-text: #7f1d1d;
+            --theme-accent: #fef2f2;
+        }
+
+        body[data-theme="purple"] {
+            --theme-primary: #581c87;
+            --theme-secondary: #3b0764;
+            --theme-border: #7e22ce;
+            --theme-text: #581c87;
+            --theme-accent: #faf5ff;
+        }
+
+
+        /* تصاميم إضافية */
+        body[data-theme="emerald"] { --theme-primary:#047857; --theme-secondary:#064e3b; --theme-border:#10b981; --theme-text:#065f46; --theme-accent:#ecfdf5; }
+        body[data-theme="rose"] { --theme-primary:#be185d; --theme-secondary:#831843; --theme-border:#f472b6; --theme-text:#9d174d; --theme-accent:#fff1f2; }
+        body[data-theme="gold"] { --theme-primary:#a16207; --theme-secondary:#713f12; --theme-border:#d4a017; --theme-text:#854d0e; --theme-accent:#fefce8; }
+        body[data-theme="sky"] { --theme-primary:#0369a1; --theme-secondary:#0c4a6e; --theme-border:#38bdf8; --theme-text:#075985; --theme-accent:#f0f9ff; }
+        body[data-theme="gray"] { --theme-primary:#475569; --theme-secondary:#1e293b; --theme-border:#94a3b8; --theme-text:#334155; --theme-accent:#f1f5f9; }
+        body[data-theme="olive"] { --theme-primary:#64732f; --theme-secondary:#3f4d1f; --theme-border:#9aa65a; --theme-text:#556326; --theme-accent:#f5f7e9; }
+
+
+        body[data-theme="indigo"] { --theme-primary:#4338ca; --theme-secondary:#1e1b4b; --theme-border:#818cf8; --theme-text:#3730a3; --theme-accent:#eef2ff; }
+        body[data-theme="copper"] { --theme-primary:#9a3412; --theme-secondary:#431407; --theme-border:#ea580c; --theme-text:#7c2d12; --theme-accent:#fff7ed; }
+        body[data-theme="mint"] { --theme-primary:#0f766e; --theme-secondary:#134e4a; --theme-border:#5eead4; --theme-text:#115e59; --theme-accent:#f0fdfa; }
+        body[data-theme="lavender"] { --theme-primary:#7c3aed; --theme-secondary:#4c1d95; --theme-border:#c4b5fd; --theme-text:#6d28d9; --theme-accent:#f5f3ff; }
+        body[data-theme="coral"] { --theme-primary:#c2410c; --theme-secondary:#7c2d12; --theme-border:#fb923c; --theme-text:#9a3412; --theme-accent:#fff7ed; }
+        body[data-theme="tealblue"] { --theme-primary:#155e75; --theme-secondary:#164e63; --theme-border:#22d3ee; --theme-text:#164e63; --theme-accent:#ecfeff; }
+        body[data-theme="plum"] { --theme-primary:#86198f; --theme-secondary:#4a044e; --theme-border:#d946ef; --theme-text:#701a75; --theme-accent:#fdf4ff; }
+        body[data-theme="charcoal"] { --theme-primary:#374151; --theme-secondary:#111827; --theme-border:#9ca3af; --theme-text:#1f2937; --theme-accent:#f3f4f6; }
+
+        body[data-theme="orange"] { --theme-primary:#ea580c; --theme-secondary:#7c2d12; --theme-border:#fdba74; --theme-text:#9a3412; --theme-accent:#fff7ed; }
+        body[data-theme="amber"] { --theme-primary:#b45309; --theme-secondary:#78350f; --theme-border:#fbbf24; --theme-text:#92400e; --theme-accent:#fffbeb; }
+        body[data-theme="tangerine"] { --theme-primary:#f97316; --theme-secondary:#9a3412; --theme-border:#fb923c; --theme-text:#c2410c; --theme-accent:#fff7ed; }
+
+
+        /* تخصيص الخطوط وألوان النصوص والعناوين */
+        .a4-page {
+            font-family: var(--document-font, 'Tajawal'), sans-serif;
+            --document-font-size: 16px;
+        }
+        /* حجم خط قابل للتحكم مع الحفاظ على تناسق التقرير */
+        .a4-page .clean-input,
+        .a4-page .clean-textarea {
+            font-size: var(--document-font-size, 16px) !important;
+        }
+        .a4-page .fieldset-box legend {
+            font-size: calc(var(--document-font-size, 16px) * 0.95) !important;
+        }
+        .a4-page .header-input {
+            font-size: calc(var(--document-font-size, 16px) * 0.78) !important;
+        }
+        .a4-page .title-badge input,
+        .a4-page .title-badge span {
+            font-size: calc(var(--document-font-size, 16px) * 1.05) !important;
+        }
+        .a4-page .fieldset-box legend,
+        .a4-page .title-badge,
+        .a4-page h1, .a4-page h2, .a4-page h3,
+        .a4-page .section-title {
+            color: var(--custom-heading-color, var(--theme-text));
+        }
+        .a4-page .title-badge { color: #fff; }
+        .a4-page .clean-input, .a4-page .clean-textarea,
+        .a4-page p, .a4-page li, .a4-page .header-input {
+            color: var(--custom-body-color, inherit);
+        }
+        .a4-page .official-header .header-input { color: #fff; }
+
+        /* إعدادات صفحة A4 */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 20px auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            page-break-after: always;
+            box-sizing: border-box;
+        }
+
+        .a4-page:last-of-type {
+            page-break-after: auto;
+        }
+
+        /* الترويسة الرسمية المتدرجة */
+        .official-header {
+            background: linear-gradient(135deg, var(--theme-secondary) 0%, var(--theme-primary) 100%);
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            color: white;
+            position: relative;
+            padding: 18px 28px 34px 28px;
+        }
+
+        .title-badge {
+            background: var(--theme-secondary);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* مربعات الحقول ذات العناوين العائمة */
+        .fieldset-box {
+            border: 1.5px solid var(--theme-border);
+            border-radius: 10px;
+            padding: 6px 12px 10px 12px;
+            background: #ffffff;
+            position: relative;
+        }
+
+        .fieldset-box legend {
+            color: var(--theme-text);
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 0 8px;
+            margin-right: 6px;
+        }
+
+        .clean-input, .clean-textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #1e293b;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            resize: none;
+        }
+
+        .clean-input:focus, .clean-textarea:focus {
+            background-color: #f8fafc;
+            border-radius: 4px;
+        }
+
+        .header-input {
+            background: transparent;
+            border: 1px dashed rgba(255,255,255,0.25);
+            border-radius: 4px;
+            color: white;
+            outline: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        .header-input:focus {
+            background: rgba(255,255,255,0.1);
+            border-color: white;
+        }
+
+        /* إطار الصورة القابل للتمديد والتكبير والتصغير */
+        .resizable-ev-box {
+            resize: both;
+            overflow: auto;
+            min-width: 140px;
+            min-height: 140px;
+            max-width: 100%;
+            height: 365px;
+        }
+
+        /* وضع المعاينة */
+        body.preview-mode {
+            background-color: #cbd5e1;
+        }
+        body.preview-mode .no-print,
+        body.preview-mode .edit-only {
+            display: none !important;
+        }
+        body.preview-mode .header-input {
+            border-color: transparent !important;
+        }
+        body.preview-mode .resizable-ev-box {
+            resize: none !important;
+            overflow: hidden !important;
+        }
+        body.preview-mode input,
+        body.preview-mode textarea {
+            pointer-events: none;
+        }
+
+        #exitPreviewBtn {
+            display: none;
+        }
+        body.preview-mode #exitPreviewBtn {
+            display: flex;
+        }
+
+        /* إعدادات الطباعة PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, .edit-only, #exitPreviewBtn {
+                display: none !important;
+            }
+            .a4-page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                page-break-after: always !important;
+                border-radius: 0 !important;
+            }
+            .header-input {
+                border: none !important;
+            }
+            .resizable-ev-box {
+                resize: none !important;
+                overflow: hidden !important;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .a4-page {
+                width: 98%;
+                min-height: auto;
+                margin: 12px auto;
+            }
+        }
+    </style>
+</head>
+<body data-theme="teal" class="pb-12">
+
+    <!-- الشريط العلوي للتحكم -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-xl border-b border-slate-700 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-file-lines text-teal-400 text-xl"></i>
+                <h1 class="font-bold text-base sm:text-lg">منشئ التقارير والشواهد</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- اختيار التصميم -->
+                <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
+                    <i class="fa-solid fa-palette text-amber-400 text-sm"></i>
+                    <label for="themeSelect" class="text-xs text-slate-300 hidden sm:inline">التصميم:</label>
+                    <select id="themeSelect" onchange="changeTheme(this.value)" class="bg-slate-800 text-white text-xs font-bold outline-none cursor-pointer">
+                        <option value="teal">الأخضر التعليمي</option>
+                        <option value="navy">الكحلي الرسمي</option>
+                        <option value="maroon">العنابي والذهبي</option>
+                        <option value="purple">البنفسجي الحديث</option>
+                        <option value="emerald">الأخضر الزمردي</option>
+                        <option value="rose">الوردي الأنيق</option>
+                        <option value="gold">الذهبي الفاخر</option>
+                        <option value="sky">الأزرق السماوي</option>
+                        <option value="gray">الرمادي الهادئ</option>
+                        <option value="olive">الزيتي الهادئ</option>
+                        <option value="indigo">النيلي الملكي</option>
+                        <option value="copper">النحاسي الدافئ</option>
+                        <option value="mint">النعناعي المنعش</option>
+                        <option value="lavender">اللافندر</option>
+                        <option value="coral">المرجاني</option>
+                        <option value="tealblue">البترولي</option>
+                        <option value="plum">البرقوقي</option>
+                        <option value="charcoal">الفحمي</option>
+                        <option value="orange">البرتقالي الحيوي</option>
+                        <option value="amber">العنبر الذهبي</option>
+                        <option value="tangerine">اليوسفي المشرق</option>
+                    </select>
+                </div>
+
+                <!-- إعدادات الخط والألوان -->
+                <div class="flex flex-wrap items-center gap-2 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
+                    <label for="fontSelect" class="text-xs text-slate-300">الخط:</label>
+                    <select id="fontSelect" onchange="changeDocumentFont(this.value)" class="bg-slate-800 text-white text-xs font-bold outline-none">
+                        <option value="'Tajawal', sans-serif">تجوّل</option>
+                        <option value="'Cairo', sans-serif">القاهرة</option>
+                        <option value="'Amiri', serif">أميري</option>
+                        <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex</option>
+                        <option value="'Noto Naskh Arabic', serif">نسخ عربي</option>
+                        <option value="'Aref Ruqaa', serif">الرقعة الأنيق</option>
+                        <option value="'Ruwudu', serif">النسخ الفخم</option>
+                        <option value="'Almarai', sans-serif">المراعي الواضح</option>
+                        <option value="'Alexandria', sans-serif">الإسكندرية الفاخر</option>
+                        <option value="'El Messiri', sans-serif">المسيري الأنيق</option>
+                        <option value="'Reem Kufi', sans-serif">الكوفي الراقي</option>
+                        <option value="'Readex Pro', sans-serif">ريديكس برو</option>
+                        <option value="'Mada', sans-serif">مدى العصري</option>
+                    </select>
+                    <div class="flex items-center gap-1 border-r border-slate-600 pr-2 mr-1">
+                        <span class="text-xs text-slate-300">حجم الخط:</span>
+                        <button type="button" onclick="adjustDocumentFontSize(-1)" title="تصغير الخط" aria-label="تصغير الخط" class="w-8 h-8 rounded-md bg-slate-600 hover:bg-slate-500 text-white font-extrabold text-lg">−</button>
+                        <span id="documentFontSizeValue" class="text-xs text-white font-bold min-w-[38px] text-center">16</span>
+                        <button type="button" onclick="adjustDocumentFontSize(1)" title="تكبير الخط" aria-label="تكبير الخط" class="w-8 h-8 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-lg">+</button>
+                    </div>
+                    <label for="headingColor" class="text-xs text-slate-300">لون العناوين</label>
+                    <input id="headingColor" type="color" value="#0f4c5c" title="تغيير لون العناوين" onchange="changeDocumentColor('heading', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent">
+                    <label for="bodyColor" class="text-xs text-slate-300">لون النصوص</label>
+                    <input id="bodyColor" type="color" value="#1e293b" title="تغيير لون النصوص" onchange="changeDocumentColor('body', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent">
+                    <button type="button" onclick="resetTypography()" class="text-xs text-white bg-slate-600 hover:bg-slate-500 px-2 py-1.5 rounded">إعادة الافتراضي</button>
+                </div>
+
+                <!-- إضافة تقرير جديد -->
+                <button onclick="addNewReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>تقرير جديد</span>
+                </button>
+
+                <!-- زر المعاينة -->
+                <button onclick="togglePreview(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>معاينة</span>
+                </button>
+
+                <!-- زر حفظ PDF / طباعة -->
+                <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>حفظ PDF / طباعة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- زر عائم للخروج من وضع المعاينة -->
+    <button id="exitPreviewBtn" onclick="togglePreview(false)" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-full shadow-2xl items-center gap-2 border border-slate-600 transition">
+        <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+        <span>العودة لوضع التعديل</span>
+    </button>
+
+    <!-- حاوية التقارير -->
+    <div id="reportsContainer" class="px-2"></div>
+
+    <script>
+        let reportCount = 0;
+
+        // تغيير قالب التصميم
+        function changeTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+        }
+
+        // تغيير نوع الخط في صفحات التقارير والشواهد
+        function changeDocumentFont(font) {
+            document.documentElement.style.setProperty('--document-font', font);
+        }
+
+        // تغيير لون العناوين أو النصوص بشكل مستقل
+        function changeDocumentColor(type, color) {
+            const variable = type === 'heading' ? '--custom-heading-color' : '--custom-body-color';
+            document.documentElement.style.setProperty(variable, color);
+        }
+
+        // تكبير وتصغير خط جميع صفحات التقارير والشواهد
+        let documentFontSize = 16;
+        function applyDocumentFontSize() {
+            document.querySelectorAll('.a4-page').forEach(page => {
+                page.style.setProperty('--document-font-size', `${documentFontSize}px`);
+            });
+            const indicator = document.getElementById('documentFontSizeValue');
+            if (indicator) indicator.textContent = documentFontSize;
+        }
+        function adjustDocumentFontSize(step) {
+            documentFontSize = Math.max(12, Math.min(22, documentFontSize + step));
+            applyDocumentFontSize();
+        }
+
+        // إعادة إعدادات الخط والألوان والحجم إلى الوضع الافتراضي
+        function resetTypography() {
+            document.documentElement.style.removeProperty('--document-font');
+            document.documentElement.style.removeProperty('--custom-heading-color');
+            document.documentElement.style.removeProperty('--custom-body-color');
+            document.getElementById('fontSelect').value = "'Tajawal', sans-serif";
+            document.getElementById('headingColor').value = '#0f4c5c';
+            document.getElementById('bodyColor').value = '#1e293b';
+            documentFontSize = 16;
+            applyDocumentFontSize();
+        }
+
+        // تفعيل أو إلغاء وضع المعاينة
+        function togglePreview(enable) {
+            if (enable) {
+                document.body.classList.add('preview-mode');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                document.body.classList.remove('preview-mode');
+            }
+        }
+
+        // إنشاء شعار وزارة التعليم مبسط (SVG)
+        function getMoeLogoSVG() {
+            return `
+            <svg viewBox="0 0 180 70" class="w-32 h-14 mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g fill="white" opacity="0.95">
+                    <circle cx="55" cy="14" r="3"/><circle cx="66" cy="12" r="3"/><circle cx="77" cy="11" r="3"/><circle cx="88" cy="12" r="3"/><circle cx="99" cy="14" r="3"/><circle cx="110" cy="12" r="3"/><circle cx="121" cy="14" r="3"/>
+                    <circle cx="50" cy="24" r="3.2"/><circle cx="61" cy="22" r="3.2"/><circle cx="72" cy="21" r="3.2"/><circle cx="83" cy="22" r="3.2"/><circle cx="94" cy="24" r="3.2"/><circle cx="105" cy="22" r="3.2"/><circle cx="116" cy="21" r="3.2"/><circle cx="127" cy="24" r="3.2"/>
+                    <circle cx="55" cy="34" r="3"/><circle cx="66" cy="32" r="3"/><circle cx="77" cy="31" r="3"/><circle cx="88" cy="32" r="3"/><circle cx="99" cy="34" r="3"/><circle cx="110" cy="32" r="3"/><circle cx="121" cy="34" r="3"/>
+                </g>
+                <text x="90" y="54" text-anchor="middle" fill="white" font-family="Tajawal, sans-serif" font-weight="700" font-size="14">وزارة التعليم</text>
+                <text x="90" y="66" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="8.5">Ministry of Education</text>
+            </svg>`;
+        }
+
+        // إضافة تقرير جديد (صفحة تفاصيل + صفحة شواهد)
+        function addNewReport() {
+            reportCount++;
+            const reportId = `report-${reportCount}`;
+            const evContainerId = `ev-grid-${reportCount}`;
+            const gridClass = 'grid-cols-2';
+
+            const reportHTML = `
+            <div id="${reportId}" class="report-wrapper relative">
+                <!-- زر حذف التقرير -->
+                <div class="no-print max-w-[210mm] mx-auto mt-4 flex justify-end px-2">
+                    <button onclick="removeReport('${reportId}')" class="bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow transition">
+                        <i class="fa-solid fa-trash"></i>
+                        <span>حذف التقرير رقم ${reportCount}</span>
+                    </button>
+                </div>
+
+                <!-- الصفحة الأولى: التقرير الرسمي -->
+                <div class="a4-page">
+                    <!-- الترويسة الرسمية -->
+                    <div class="official-header">
+                        <div class="grid grid-cols-3 items-center gap-2 text-xs sm:text-sm font-bold">
+                            <div class="text-right space-y-0.5">
+                                <input type="text" class="header-input text-right font-bold" value="">
+                                <input type="text" class="header-input text-right font-bold" value="">
+                                <input type="text" class="header-input text-right font-bold" value="">
+                            </div>
+                            <div class="text-center">
+                                ${getMoeLogoSVG()}
+                            </div>
+                            <div class="text-left space-y-0.5">
+                                <input type="text" class="header-input text-left font-bold" value="">
+                                <input type="text" class="header-input text-left font-bold" value="">
+                            </div>
+                        </div>
+                        <!-- عنوان التقرير المتداخل -->
+                        <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-8 py-2 min-w-[260px] text-center">
+                            <input type="text" class="bg-transparent text-white font-extrabold text-base sm:text-lg text-center outline-none w-full" value="">
+                        </div>
+                    </div>
+
+                    <!-- محتوى التقرير -->
+                    <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
+                        <!-- الصف الأول من البيانات -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                            <fieldset class="fieldset-box text-center">
+                                <legend>المجال</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                            <fieldset class="fieldset-box text-center">
+                                <legend>الشعار</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                            <fieldset class="fieldset-box text-center">
+                                <legend>الصف</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                            <fieldset class="fieldset-box text-center">
+                                <legend>زمن التنفيذ</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                        </div>
+
+                        <!-- الصف الثاني من البيانات -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                            <fieldset class="fieldset-box text-center">
+                                <legend>مكان التنفيذ</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                            <fieldset class="fieldset-box text-center">
+                                <legend>أيقونة منصة مدرستي</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                            <fieldset class="fieldset-box text-center">
+                                <legend>تاريخ التنفيذ</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                        </div>
+
+                        <!-- الصف الثالث من البيانات -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                            <fieldset class="fieldset-box text-center">
+                                <legend>عدد الطلاب المشاركين</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                            <fieldset class="fieldset-box text-center">
+                                <legend>المشاركون من ذوي الإعاقة</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                            <fieldset class="fieldset-box text-center">
+                                <legend>عدد أولياء الأمور المشاركين</legend>
+                                <input type="text" class="clean-input text-center font-bold" value="">
+                            </fieldset>
+                        </div>
+
+                        <!-- صندوق المقدمة -->
+                        <fieldset class="fieldset-box mb-3 flex flex-col">
+                            <legend>المقدمة</legend>
+                            <textarea rows="4" class="clean-textarea"></textarea>
+                        </fieldset>
+
+                        <!-- الأهداف والأنشطة المنفذة -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                            <fieldset class="fieldset-box flex flex-col">
+                                <legend>الأهداف</legend>
+                                <textarea rows="6" class="clean-textarea flex-1"></textarea>
+                            </fieldset>
+                            <fieldset class="fieldset-box flex flex-col">
+                                <legend>الأنشطة المنفذة</legend>
+                                <textarea rows="6" class="clean-textarea flex-1"></textarea>
+                            </fieldset>
+                        </div>
+
+                        <!-- النتائج والتوصيات -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                            <fieldset class="fieldset-box flex flex-col">
+                                <legend>النتائج</legend>
+                                <textarea rows="6" class="clean-textarea flex-1"></textarea>
+                            </fieldset>
+                            <fieldset class="fieldset-box flex flex-col">
+                                <legend>التوصيات</legend>
+                                <textarea rows="6" class="clean-textarea flex-1"></textarea>
+                            </fieldset>
+                        </div>
+
+                        <!-- تذييل التوقيعات -->
+                        <div class="mt-auto pt-3 border-t border-slate-100 flex justify-between items-center text-center font-bold text-sm text-slate-800 px-2 gap-4">
+                            <div class="flex flex-col items-center flex-1">
+                                <input type="text" class="w-full text-center font-extrabold outline-none bg-transparent text-slate-900" value="">
+                                <input type="text" class="w-full text-center font-bold outline-none bg-transparent text-slate-700" value="">
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <input type="text" class="w-full text-center font-extrabold outline-none bg-transparent text-slate-900" value="">
+                                <input type="text" class="w-full text-center font-bold outline-none bg-transparent text-slate-700" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الصفحة الثانية: الشواهد -->
+                <div class="a4-page">
+                    <!-- الترويسة الرسمية -->
+                    <div class="official-header">
+                        <div class="grid grid-cols-3 items-center gap-2 text-xs sm:text-sm font-bold">
+                            <div class="text-right space-y-0.5">
+                                <input type="text" class="header-input text-right font-bold" value="">
+                                <input type="text" class="header-input text-right font-bold" value="">
+                                <input type="text" class="header-input text-right font-bold" value="">
+                            </div>
+                            <div class="text-center">
+                                ${getMoeLogoSVG()}
+                            </div>
+                            <div class="text-left space-y-0.5">
+                                <input type="text" class="header-input text-left font-bold" value="">
+                                <input type="text" class="header-input text-left font-bold" value="">
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-10 py-2 text-center">
+                            <span class="font-extrabold text-base sm:text-lg">شواهد تنفيذ البرنامج</span>
+                        </div>
+                    </div>
+
+                    <!-- أدوات التحكم في الشواهد -->
+                    <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
+                        <div class="edit-only flex flex-wrap items-center justify-between gap-2 mb-4 bg-slate-100 p-2.5 rounded-xl border border-slate-200">
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold text-slate-700">عدد الشواهد بالصفحة:</label>
+                                <select onchange="updateEvidenceCount('${evContainerId}', this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold outline-none cursor-pointer">
+                                    <option value="">1 شاهد</option>
+                                    <option value="">2 شاهدين</option>
+                                    <option value="">3 شواهد</option>
+                                    <option value="" selected>4 شواهد</option>
+                                </select>
+                            </div>
+                            <span class="text-[11px] text-slate-500">يمكنك سحب الزاوية السفلية لإطار الصورة لتكبيره أو تصغيره</span>
+                        </div>
+
+                        <!-- شبكة الشواهد -->
+                        <div id="${evContainerId}" class="evidence-grid grid ${gridClass} gap-3 flex-1 content-between">
+                        </div>
+
+                        <!-- تذييل التوقيعات -->
+                        <div class="mt-auto pt-3 border-t border-slate-200 flex justify-between items-center text-center font-bold text-sm text-slate-700 px-2 gap-4">
+                            <div class="flex flex-col items-center flex-1">
+                                <input type="text" class="w-full text-center font-extrabold outline-none bg-transparent text-slate-900" value="">
+                                <input type="text" class="w-full text-center font-bold outline-none bg-transparent text-slate-700" value="">
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <input type="text" class="w-full text-center font-extrabold outline-none bg-transparent text-slate-900" value="">
+                                <input type="text" class="w-full text-center font-bold outline-none bg-transparent text-slate-700" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+            document.getElementById('reportsContainer').insertAdjacentHTML('beforeend', reportHTML);
+            applyDocumentFontSize();
+            updateEvidenceCount(evContainerId, 4);
+        }
+
+        // تحديث عدد الشواهد وتخطيطها (1 إلى 4)
+        function updateEvidenceCount(containerId, count) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const num = parseInt(count, 10);
+            container.className = `evidence-grid grid gap-3 flex-1 content-between ${num === 1 ? 'grid-cols-1' : 'grid-cols-2'}`;
+            container.innerHTML = '';
+
+            for (let i = 1; i <= num; i++) {
+                const inputId = `${containerId}-file-${i}`;
+                const imgId = `${containerId}-img-${i}`;
+                const placeholderId = `${containerId}-ph-${i}`;
+
+                const card = `
+                <div class="fieldset-box flex flex-col p-2">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-extrabold" style="color: var(--theme-text);">شاهد رقم ${i}</span>
+                        <label for="${inputId}" class="edit-only cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1 rounded-md border border-slate-300 transition flex items-center gap-1">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>رفع صورة</span>
+                        </label>
+                        <input id="${inputId}" type="file" accept="image/*" class="hidden" onchange="previewEvidenceImage(this, '${imgId}', '${placeholderId}')">
+                    </div>
+
+                    <div class="resizable-ev-box relative w-full bg-slate-50 border border-dashed border-slate-300 rounded-lg mx-auto">
+                        <div id="${placeholderId}" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 pointer-events-none">
+                            <i class="fa-regular fa-image text-3xl mb-1"></i>
+                            <span class="text-xs">مساحة الصورة</span>
+                        </div>
+                        <img id="${imgId}" src="" alt="شاهد ${i}" class="hidden w-full h-full object-fill">
+                    </div>
+
+                    <input type="text" class="clean-input text-center text-xs font-bold mt-2 border-t border-slate-100 pt-1.5" placeholder="وصف مختصر للشاهد..." value="توثيق تنفيذ الفعالية رقم ${i}">
+                </div>`;
+                container.insertAdjacentHTML('beforeend', card);
+            }
+        }
+
+        // معاينة الصورة المرفوعة داخل الإطار بالملي
+        function previewEvidenceImage(input, imgId, placeholderId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = document.getElementById(imgId);
+                    const ph = document.getElementById(placeholderId);
+                    if (img) {
+                        img.src = e.target.result;
+                        img.classList.remove('hidden');
+                    }
+                    if (ph) {
+                        ph.classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // حذف تقرير
+        function removeReport(reportId) {
+            const el = document.getElementById(reportId);
+            if (el) el.remove();
+        }
+
+        // تشغيل أول تقرير تلقائياً عند التحميل
+        window.onload = function () {
+            addNewReport();
+        };
+    </script>
+</body>
+</html>
