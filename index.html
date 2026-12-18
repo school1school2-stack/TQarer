@@ -263,19 +263,9 @@
         body.preview-mode .edit-only {
             display: none !important;
         }
-        body.preview-mode .header-input {
-            border-color: transparent !important;
-        }
-        body.preview-mode .resizable-ev-box {
-            resize: none !important;
-            overflow: hidden !important;
-        }
-        body.preview-mode input,
-        body.preview-mode textarea {
-            pointer-events: none;
-        }
-        /* إخفاء العناصر غير المحددة في المعاينة والطباعة */
-        body.preview-mode .tool-chip:has(input:not(:checked)) {
+        /* إخفاء قسم المعلمين الزائرين إذا لم يتم تفعيله */
+        body.preview-mode .optional-section:has(.optional-toggle:not(:checked)),
+        body.preview-mode .optional-section.section-hidden {
             display: none !important;
         }
         body.preview-mode .tool-chip {
@@ -313,6 +303,10 @@
             .no-print, .edit-only, #exitPreviewBtn {
                 display: none !important;
             }
+            .optional-section:has(.optional-toggle:not(:checked)),
+            .optional-section.section-hidden {
+                display: none !important;
+            }
             .a4-page {
                 margin: 0 !important;
                 box-shadow: none !important;
@@ -322,6 +316,12 @@
                 max-height: 297mm !important;
                 page-break-after: always !important;
                 border-radius: 0 !important;
+            }
+            /* السماح لصفحة كشف الأسماء بالتمدد في الطباعة حتى لا يختفي أي اسم في الأسفل */
+            .a4-page.names-standalone-page {
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
             }
             .header-input {
                 border: none !important;
@@ -1348,7 +1348,8 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
                         <fieldset class="fieldset-box flex flex-col"><legend>نقاط القوة ومظاهر التميز</legend><textarea rows="5" class="clean-textarea flex-1">1. التخطيط الجيد والتهيئة المشوقة للدرس.\n2. التنوع في استراتيجيات التعلم النشط.\n3. الإدارة الصفية المتميزة واستثمار وقت الحصة.\n4. توظيف التقنية والتغذية الراجعة الفورية.</textarea></fieldset>
                         <fieldset class="fieldset-box flex flex-col"><legend>التوصيات وفرص التحسين</legend><textarea rows="5" class="clean-textarea flex-1">1. تعميم التجربة المتميزة على بقية الفصول.\n2. الاستمرار في تبادل الزيارات لرفع الكفاءة المهنية.\n3. زيادة الأنشطة الإثرائية للطلاب المتفوقين.</textarea></fieldset>
-                    </div>`
+                    </div>
+                    ${buildOptionalNamesSectionHTML('أسماء وتواقيع المعلمين الزائرين / الحضور', 'اسم المعلم الزائر / الحاضر', 'التخصص', true)}`
                 };
             }
 
@@ -1610,87 +1611,102 @@
             };
         }
 
-        // عرض تقرير واحد فقط واستبداله عند تغيير النوع
-        function addNewReport(type = 'program') {
-            captureHeaderAndFooter();
-            const tpl = getReportTemplate(type);
-            const evContainerId = 'ev-grid-main';
-            const evidenceTitle = tpl.evidenceTitle || `شواهد ${tpl.title}`;
-
-            const reportHTML = `
-            <div class="report-wrapper relative">
-                <!-- الصفحة الأولى: التقرير الرسمي -->
-                <div class="a4-page">
-                    ${buildHeaderHTML(tpl.title)}
-                    <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
-                        ${tpl.body}
-                        ${buildFooterHTML()}
+        // دالة بناء جدول الأسماء والتواقيع الاختياري (متاح لجميع أنواع التقارير مع خيار نقله لصفحة مستقلة رقم 2)
+        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false) {
+            return `
+            <fieldset class="fieldset-box mb-3 optional-section ${defaultChecked ? '' : 'section-hidden'}" data-separate-page="false">
+                <legend class="flex flex-wrap items-center gap-2">
+                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-slate-100 px-2 py-0.5 rounded border border-slate-300 text-xs font-bold text-slate-700">
+                        <input type="checkbox" class="optional-toggle accent-teal-700 w-3.5 h-3.5" ${defaultChecked ? 'checked' : ''} onchange="toggleOptionalSection(this)">
+                        <span>إظهار</span>
+                    </label>
+                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-amber-50 px-2 py-0.5 rounded border border-amber-300 text-xs font-bold text-amber-800" title="تفعيل هذا الخيار ينقل الجدول إلى صفحة مستقلة رقم 2 وتصبح الشواهد صفحة 3">
+                        <input type="checkbox" class="separate-page-toggle accent-amber-600 w-3.5 h-3.5" onchange="toggleSeparateNamesPage(this)">
+                        <span>في صفحة مستقلة (رقم 2)</span>
+                    </label>
+                    <span contenteditable="true" class="outline-none" oninput="scheduleAutosave()">${sectionTitle}</span>
+                </legend>
+                <div class="optional-content pt-1" style="opacity: ${defaultChecked ? '1' : '0.4'};">
+                    <table class="w-full text-xs border-collapse border border-slate-300 text-center">
+                        <thead>
+                            <tr class="bg-slate-100 font-bold">
+                                <th class="border border-slate-300 p-1.5 w-10">م</th>
+                                <th class="border border-slate-300 p-1.5">${colLabel}</th>
+                                <th class="border border-slate-300 p-1.5 w-36">${roleLabel}</th>
+                                <th class="border border-slate-300 p-1.5 w-40">التوقيع</th>
+                                <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visitorsTableBody">
+                            <tr>
+                                <td class="border border-slate-300 p-1 font-bold visitor-num">1</td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
+                                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+                            </tr>
+                            <tr>
+                                <td class="border border-slate-300 p-1 font-bold visitor-num">2</td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
+                                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="edit-only mt-2 flex justify-start">
+                        <button type="button" onclick="addVisitorRow()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-teal-700"></i>
+                            <span>إضافة اسم</span>
+                        </button>
                     </div>
                 </div>
-
-                <!-- الصفحة الثانية: الشواهد -->
-                <div class="a4-page">
-                    ${buildHeaderHTML(evidenceTitle)}
-                    <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
-                        <div class="edit-only flex flex-wrap items-center justify-between gap-2 mb-4 bg-slate-100 p-2.5 rounded-xl border border-slate-200">
-                            <div class="flex items-center gap-2">
-                                <label class="text-xs font-bold text-slate-700">عدد الشواهد بالصفحة:</label>
-                                <select onchange="updateEvidenceCount('${evContainerId}', this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold outline-none cursor-pointer">
-                                    <option value="1">1 شاهد</option>
-                                    <option value="2">2 شاهدين</option>
-                                    <option value="3">3 شواهد</option>
-                                    <option value="4" selected>4 شواهد</option>
-                                </select>
-                            </div>
-                            <span class="text-[11px] text-slate-500">يمكنك سحب الزاوية السفلية لإطار الصورة لتكبيره أو تصغيره</span>
-                        </div>
-                        <div id="${evContainerId}" class="evidence-grid grid grid-cols-2 gap-3 flex-1 content-between"></div>
-                        ${buildFooterHTML()}
-                    </div>
-                </div>
-            </div>`;
-
-            document.getElementById('reportsContainer').innerHTML = reportHTML;
-            const typeSel = document.getElementById('reportTypeSelect');
-            if (typeSel) typeSel.value = type;
-            syncCustomReportDropdown(type);
-
-            applyDocumentFontSize();
-            updateEvidenceCount(evContainerId, 4);
-            scheduleAutosave();
+            </fieldset>`;
         }
 
-        function updateEvidenceCount(containerId, count) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-            const num = parseInt(count, 10);
-            container.className = `evidence-grid grid gap-3 flex-1 content-between ${num === 1 ? 'grid-cols-1' : 'grid-cols-2'}`;
-            container.innerHTML = '';
+        // نقل جدول الأسماء إلى صفحة مستقلة رقم 2 (وتصبح الشواهد صفحة 3) أو إعادته للصفحة الأولى
+        function toggleSeparateNamesPage(checkbox) {
+            const section = checkbox.closest('.optional-section');
+            const wrapper = document.querySelector('.report-wrapper');
+            if (!section || !wrapper) return;
 
-            for (let i = 1; i <= num; i++) {
-                const inputId = `${containerId}-file-${i}`;
-                const imgId = `${containerId}-img-${i}`;
-                const placeholderId = `${containerId}-ph-${i}`;
-                const card = `
-                <div class="fieldset-box flex flex-col p-2">
-                    <div class="flex justify-between items-center mb-1.5">
-                        <span class="evidence-title text-xs font-extrabold">شاهد رقم ${i}</span>
-                        <label for="${inputId}" class="edit-only cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1 rounded-md border border-slate-300 transition flex items-center gap-1">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>رفع صورة</span>
-                        </label>
-                        <input id="${inputId}" type="file" accept="image/*" class="hidden" onchange="previewEvidenceImage(this, '${imgId}', '${placeholderId}')">
-                    </div>
-                    <div class="resizable-ev-box relative w-full bg-slate-50 border border-dashed border-slate-300 rounded-lg mx-auto overflow-hidden">
-                        <div id="${placeholderId}" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 pointer-events-none">
-                            <i class="fa-regular fa-image text-3xl mb-1"></i>
-                            <span class="text-xs">مساحة الصورة</span>
+            const pages = wrapper.querySelectorAll('.a4-page');
+            const firstPage = pages[0];
+            const evidencePage = wrapper.querySelector('.evidence-grid')?.closest('.a4-page');
+            const existingNamesPage = wrapper.querySelector('.names-standalone-page');
+
+            if (checkbox.checked) {
+                // تفعيل خيار الإظهار تلقائياً عند النقل لصفحة مستقلة
+                const showToggle = section.querySelector('.optional-toggle');
+                if (showToggle && !showToggle.checked) {
+                    showToggle.checked = true;
+                    toggleOptionalSection(showToggle);
+                }
+
+                if (!existingNamesPage && evidencePage) {
+                    const reportTitleEl = firstPage.querySelector('.title-badge div');
+                    const reportTitle = reportTitleEl ? reportTitleEl.textContent.trim() : 'التقرير';
+                    const namesPage = document.createElement('div');
+                    namesPage.className = 'a4-page names-standalone-page';
+                    namesPage.innerHTML = `
+                        ${buildHeaderHTML('كشف الأسماء والتواقيع - ' + reportTitle)}
+                        <div class="px-6 pt-10 pb-5 flex-1 flex flex-col names-page-body">
+                            ${buildFooterHTML()}
                         </div>
-                        <img id="${imgId}" src="" alt="شاهد ${i}" class="hidden w-full h-full object-fill">
-                    </div>
-                    <input type="text" class="clean-input text-center text-xs font-bold mt-2 border-t border-slate-100 pt-1.5" placeholder="وصف مختصر للشاهد..." value="توثيق تنفيذ الفعالية رقم ${i}">
-                </div>`;
-                container.insertAdjacentHTML('beforeend', card);
+                    `;
+                    wrapper.insertBefore(namesPage, evidencePage);
+                    const body = namesPage.querySelector('.names-page-body');
+                    const footer = body.querySelector('.footer-sigs');
+                    body.insertBefore(section, footer);
+                    section.classList.add('flex-1');
+                    applyDocumentFontSize();
+                }
+            } else if (existingNamesPage) {
+                const firstPageBody = firstPage.querySelector('.px-6');
+                const firstFooter = firstPageBody.querySelector('.footer-sigs');
+                section.classList.remove('flex-1');
+                firstPageBody.insertBefore(section, firstFooter);
+                existingNamesPage.remove();
             }
             scheduleAutosave();
         }
@@ -1710,6 +1726,55 @@
                 };
                 reader.readAsDataURL(input.files[0]);
             }
+        }
+
+        // إظهار أو إخفاء قسم المعلمين الزائرين حسب علامة الصح
+        function toggleOptionalSection(checkbox) {
+            const section = checkbox.closest('.optional-section');
+            if (!section) return;
+            const content = section.querySelector('.optional-content');
+            if (content) content.style.opacity = checkbox.checked ? '1' : '0.4';
+            section.classList.toggle('section-hidden', !checkbox.checked);
+            scheduleAutosave();
+        }
+
+        // إضافة صف جديد لجدول المعلمين الزائرين
+        function addVisitorRow() {
+            const tbody = document.getElementById('visitorsTableBody');
+            if (!tbody) return;
+            const count = tbody.querySelectorAll('tr').length + 1;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="border border-slate-300 p-1 font-bold visitor-num">${count}</td>
+                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="الصفة / التخصص"></td>
+                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+
+            // نقل الجدول تلقائياً إلى صفحة مستقلة (رقم 2) وتصبح الشواهد صفحة (رقم 3) إذا زاد العدد عن 5 صفوف
+            const section = tbody.closest('.optional-section');
+            const sepToggle = section ? section.querySelector('.separate-page-toggle') : null;
+            if (count > 5 && sepToggle && !sepToggle.checked) {
+                sepToggle.checked = true;
+                toggleSeparateNamesPage(sepToggle);
+            }
+            scheduleAutosave();
+        }
+
+        // حذف صف من جدول المعلمين الزائرين وإعادة الترقيم
+        function removeVisitorRow(btn) {
+            const tbody = document.getElementById('visitorsTableBody');
+            const tr = btn.closest('tr');
+            if (!tbody || !tr) return;
+            if (tbody.querySelectorAll('tr').length <= 1) return;
+            tr.remove();
+            tbody.querySelectorAll('tr').forEach((row, idx) => {
+                const numCell = row.querySelector('.visitor-num');
+                if (numCell) numCell.textContent = idx + 1;
+            });
+            scheduleAutosave();
         }
 
         // بناء وتحديث القائمة المنسدلة المخصصة لأنواع التقارير
@@ -1771,6 +1836,68 @@
             const wrapper = document.getElementById('customReportDropdownWrapper');
             if (wrapper && !wrapper.contains(e.target)) closeReportDropdown();
         });
+
+        // إنشاء وعرض التقرير المختار (الصفحة الأولى للتقرير + الصفحة الأخيرة للشواهد)
+        function addNewReport(type = 'program') {
+            captureHeaderAndFooter();
+            const select = document.getElementById('reportTypeSelect');
+            if (select) select.value = type;
+            syncCustomReportDropdown(type);
+
+            const container = document.getElementById('reportsContainer');
+            if (!container) return;
+
+            const tpl = getReportTemplate(type);
+            const evidenceTitle = tpl.evidenceTitle || `شواهد ${tpl.title}`;
+            const hasOptionalSection = tpl.body.includes('optional-section');
+            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML('أسماء وتواقيع المشاركين / الحضور', 'الاسم', 'الصفة / التخصص', false);
+
+            const uniqueId = Date.now();
+            container.innerHTML = `
+                <div class="report-wrapper">
+                    <!-- الصفحة الأولى: التقرير الرسمي -->
+                    <div class="a4-page">
+                        ${buildHeaderHTML(tpl.title)}
+                        <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
+                            ${tpl.body}
+                            ${extraOptionalSection}
+                            ${buildFooterHTML()}
+                        </div>
+                    </div>
+
+                    <!-- الصفحة الثانية (أو الثالثة إذا نُقل كشف الأسماء لصفحة مستقلة): الشواهد المرفقة -->
+                    <div class="a4-page">
+                        ${buildHeaderHTML(evidenceTitle)}
+                        <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
+                            <div class="evidence-grid grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 mb-3">
+                                ${[1, 2, 3, 4].map(num => `
+                                    <div class="fieldset-box flex flex-col">
+                                        <div class="flex items-center justify-between mb-1.5 px-1">
+                                            <span contenteditable="true" class="evidence-title font-bold text-sm outline-none" oninput="scheduleAutosave()">شاهد رقم (${num})</span>
+                                            <label class="edit-only cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded border border-slate-300">
+                                                <i class="fa-solid fa-image ml-1"></i>إضافة صورة
+                                                <input type="file" accept="image/*" class="hidden" onchange="previewEvidenceImage(this, 'ev-img-${uniqueId}-${num}', 'ev-ph-${uniqueId}-${num}')">
+                                            </label>
+                                        </div>
+                                        <div class="resizable-ev-box border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex items-center justify-center relative flex-1 overflow-hidden">
+                                            <div id="ev-ph-${uniqueId}-${num}" class="text-center text-slate-400 text-xs p-3">
+                                                <i class="fa-regular fa-image text-3xl mb-1 block"></i>
+                                                اضغط "إضافة صورة" لإرفاق الشاهد
+                                            </div>
+                                            <img id="ev-img-${uniqueId}-${num}" src="" alt="شاهد ${num}" class="hidden w-full h-full object-contain">
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ${buildFooterHTML()}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            applyDocumentFontSize();
+            scheduleAutosave();
+        }
 
         window.onload = async function () {
             buildCustomReportMenu();
