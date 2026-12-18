@@ -1747,6 +1747,31 @@
             scheduleAutosave();
         }
 
+        // إضافة صف جديد إلى جدول الأسماء والتواقيع
+        function addVisitorRow() {
+            const tbody = document.getElementById('visitorsTableBody');
+            if (!tbody) return;
+            const count = tbody.querySelectorAll('tr').length + 1;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="border border-slate-300 p-1 font-bold visitor-num">${count}</td>
+                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="الصفة / التخصص"></td>
+                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+
+            // إذا زاد العدد عن 5 صفوف، انقل الجدول تلقائياً إلى صفحة مستقلة رقم 2
+            const section = tbody.closest('.optional-section');
+            const sepToggle = section ? section.querySelector('.separate-page-toggle') : null;
+            if (count > 5 && sepToggle && !sepToggle.checked) {
+                sepToggle.checked = true;
+                toggleSeparateNamesPage(sepToggle);
+            }
+            scheduleAutosave();
+        }
+
         // حذف صف من جدول المعلمين الزائرين وإعادة الترقيم
         function removeVisitorRow(btn) {
             const tbody = document.getElementById('visitorsTableBody');
