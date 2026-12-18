@@ -226,6 +226,18 @@
         body.preview-mode textarea {
             pointer-events: none;
         }
+        /* إخفاء الأدوات غير المحددة في وضع المعاينة */
+        body.preview-mode .tool-chip:not(:has(input:checked)) {
+            display: none !important;
+        }
+        body.preview-mode .tool-chip input[type="checkbox"] {
+            display: none !important;
+        }
+        body.preview-mode .tool-chip:has(input:checked) {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 4px !important;
+        }
 
         #exitPreviewBtn {
             display: none;
@@ -266,6 +278,18 @@
             .resizable-ev-box {
                 resize: none !important;
                 overflow: hidden !important;
+            }
+            /* إخفاء الأدوات غير المحددة عند الطباعة PDF */
+            .tool-chip:not(:has(input:checked)) {
+                display: none !important;
+            }
+            .tool-chip input[type="checkbox"] {
+                display: none !important;
+            }
+            .tool-chip:has(input:checked) {
+                background: transparent !important;
+                border: none !important;
+                padding: 0 4px !important;
             }
         }
 
@@ -351,11 +375,24 @@
 
                 <span id="autosaveStatus" class="text-xs font-bold text-emerald-200 px-2" role="status">الحفظ التلقائي مفعّل</span>
 
-                <!-- إضافة تقرير جديد -->
-                <button onclick="addNewReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>تقرير جديد</span>
-                </button>
+                <!-- اختيار نوع التقرير الجديد + زر الإضافة -->
+                <div class="flex items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">
+                    <select id="reportTypeSelect" class="bg-slate-800 text-white text-xs font-bold outline-none cursor-pointer">
+                        <option value="program">تقرير برنامج (اعتزاز)</option>
+                        <option value="strategy-flipped">تنفيذ استراتيجية (مفصل / الفصل المقلوب)</option>
+                        <option value="strategy-simple">تقرير استراتيجية تعليمية (مبسط)</option>
+                        <option value="event">تقرير فعالية / مناسبة (اليوم الوطني)</option>
+                        <option value="initiative-volunteer">مبادرة تعزيز القيم بالعمل التطوعي</option>
+                        <option value="higher-thinking">دمج مهارات التفكير العليا</option>
+                        <option value="mushaf-madrasati">استخدام تطبيق مصحف مدرستي</option>
+                        <option value="saif-competition">معرض ومسابقة الابتكار (سيف)</option>
+                        <option value="values-life">مبادرة قيمنا حياة</option>
+                    </select>
+                    <button onclick="addNewReport(document.getElementById('reportTypeSelect').value)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>تقرير جديد</span>
+                    </button>
+                </div>
 
                 <!-- زر المعاينة -->
                 <button onclick="togglePreview(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
@@ -476,20 +513,35 @@
             if (snapshot && snapshot.html) {
                 document.getElementById('reportsContainer').innerHTML = snapshot.html;
                 reportCount = Number(snapshot.reportCount) || 0;
-                if (snapshot.theme) document.body.setAttribute('data-theme', snapshot.theme);
-                if (snapshot.font) document.documentElement.style.setProperty('--document-font', snapshot.font);
-                if (snapshot.headingColor) document.documentElement.style.setProperty('--custom-heading-color', snapshot.headingColor);
-                if (snapshot.bodyColor) document.documentElement.style.setProperty('--custom-body-color', snapshot.bodyColor);
+                if (snapshot.theme) {
+                    document.body.setAttribute('data-theme', snapshot.theme);
+                    const themeSel = document.getElementById('themeSelect');
+                    if (themeSel) themeSel.value = snapshot.theme;
+                }
+                if (snapshot.font) {
+                    document.documentElement.style.setProperty('--document-font', snapshot.font);
+                    const fontSel = document.getElementById('fontSelect');
+                    if (fontSel) fontSel.value = snapshot.font;
+                }
+                if (snapshot.headingColor) {
+                    document.documentElement.style.setProperty('--custom-heading-color', snapshot.headingColor);
+                    const hc = document.getElementById('headingColor');
+                    if (hc) hc.value = snapshot.headingColor;
+                }
+                if (snapshot.bodyColor) {
+                    document.documentElement.style.setProperty('--custom-body-color', snapshot.bodyColor);
+                    const bc = document.getElementById('bodyColor');
+                    if (bc) bc.value = snapshot.bodyColor;
+                }
                 if (snapshot.fontSize) documentFontSize = Math.max(12, Math.min(22, Number(snapshot.fontSize)));
                 applyDocumentFontSize();
+                // تحديث عناوين الشواهد القديمة لتستجيب للون العناوين المخصص
+                document.querySelectorAll('.evidence-grid .fieldset-box > div:first-child span').forEach(span => {
+                    span.classList.add('section-title');
+                    span.style.color = 'var(--custom-heading-color, var(--theme-text))';
+                });
                 document.querySelectorAll('.evidence-grid').forEach(grid => {
-                    // إبقاء شبكة الشواهد كما حُفظت، دون إعادة إنشائها أو مسح صورها.
                     if (!grid.children.length) updateEvidenceCount(grid.id, 4);
-                    // تحديث عناوين الشواهد المحفوظة سابقاً لكي تستجيب للون العناوين الجديد.
-                    grid.querySelectorAll('.fieldset-box > div:first-child span').forEach(span => {
-                        span.classList.add('section-title');
-                        span.style.color = 'var(--custom-heading-color, var(--theme-text))';
-                    });
                 });
                 setAutosaveStatus('تم استرجاع آخر حفظ ✓');
                 return true;
@@ -505,7 +557,6 @@
             if (event.target.closest('#reportsContainer')) scheduleAutosave();
         });
         window.addEventListener('beforeunload', () => {
-            // محاولة حفظ فورية قبل إغلاق الصفحة.
             try {
                 const snapshot = getWorkSnapshot();
                 if (reportsDatabase) {
@@ -520,17 +571,20 @@
         // تغيير قالب التصميم
         function changeTheme(theme) {
             document.body.setAttribute('data-theme', theme);
+            scheduleAutosave();
         }
 
         // تغيير نوع الخط في صفحات التقارير والشواهد
         function changeDocumentFont(font) {
             document.documentElement.style.setProperty('--document-font', font);
+            scheduleAutosave();
         }
 
         // تغيير لون العناوين أو النصوص بشكل مستقل
         function changeDocumentColor(type, color) {
             const variable = type === 'heading' ? '--custom-heading-color' : '--custom-body-color';
             document.documentElement.style.setProperty(variable, color);
+            scheduleAutosave();
         }
 
         // تكبير وتصغير خط جميع صفحات التقارير والشواهد
@@ -545,6 +599,7 @@
         function adjustDocumentFontSize(step) {
             documentFontSize = Math.max(12, Math.min(22, documentFontSize + step));
             applyDocumentFontSize();
+            scheduleAutosave();
         }
 
         // إعادة إعدادات الخط والألوان والحجم إلى الوضع الافتراضي
@@ -557,6 +612,7 @@
             document.getElementById('bodyColor').value = '#1e293b';
             documentFontSize = 16;
             applyDocumentFontSize();
+            scheduleAutosave();
         }
 
         // تفعيل أو إلغاء وضع المعاينة
@@ -583,12 +639,776 @@
             </svg>`;
         }
 
-        // إضافة تقرير جديد (صفحة تفاصيل + صفحة شواهد)
-        function addNewReport() {
+        // إضافة تقرير جديد (صفحة تفاصيل + صفحة شواهد) حسب النوع المختار
+        function addNewReport(type = 'program') {
             reportCount++;
             const reportId = `report-${reportCount}`;
             const evContainerId = `ev-grid-${reportCount}`;
             const gridClass = 'grid-cols-2';
+
+            let defaultTitle = 'تقرير تنفيذ برنامج «اعتزاز»';
+            let bodyHTML = '';
+
+            if (type === 'strategy-flipped') {
+                defaultTitle = 'تنفيذ استراتيجية (الفصل المقلوب)';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المادة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="العلوم">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الصف / الفصل</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الصف الثاني المتوسط (1)">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الفئة المستهدفة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الطلاب">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثاني -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>موضوع الدرس</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="موضوع الدرس">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>مكان التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الفصل">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الوقت</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الأحد - 1448/12/12هـ">
+                        </fieldset>
+                    </div>
+                    <!-- الوسائل التعليمية المستخدمة -->
+                    <fieldset class="fieldset-box mb-3 text-center">
+                        <legend>الوسائل التعليمية المستخدمة</legend>
+                        <input type="text" class="clean-input text-center font-bold" value="✓ مقاطع فيديو تعليمية  ✓ منصة تعليم إلكتروني  ✓ أنشطة تطبيقية داخل الصف">
+                    </fieldset>
+                    <!-- وصف الاستراتيجية -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>وصف الاستراتيجية</legend>
+                        <textarea rows="4" class="clean-textarea">هي استراتيجية تعليمية تقوم على نقل مرحلة التعلم النظري إلى المنزل من خلال مشاهدة الطلاب للمحتوى التعليمي مسبقًا، بينما يُخصص وقت الحصة للأنشطة التطبيقية والتجارب العملية والمناقشات التفاعلية، مما يعزز مهارات الفهم العميق والتطبيق والتعلم الذاتي.</textarea>
+                    </fieldset>
+                    <!-- أهداف وخطوات تنفيذ الاستراتيجية -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>أهداف الاستراتيجية</legend>
+                            <textarea rows="8" class="clean-textarea flex-1">1. تمكين الطلاب من التعلم الذاتي.
+2. تعزيز دور الطالب كمشارك فعّال داخل الصف.
+3. رفع مستوى الأنشطة التطبيقية داخل الحصة.
+4. تحسين مهارات التفكير الناقد من خلال النقاشات.
+5. استثمار وقت المعلم في التوجيه ودعم الطلاب.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>خطوات تنفيذ الاستراتيجية</legend>
+                            <textarea rows="8" class="clean-textarea flex-1">1. إعداد فيديو تعليمي أو مادة رقمية لشرح المفهوم.
+2. مشاركة المحتوى مع الطلاب قبل موعد الحصة.
+3. تكليف الطلاب بالمشاهدة وإعداد الملاحظات.
+4. البدء في الحصة بمناقشة سريعة لأبرز الاستفسارات.
+5. تنظيم عمل مجموعات للتطبيق والمشاريع الصغيرة.
+6. تقديم التغذية الراجعة وتقييم مستوى الاستيعاب.</textarea>
+                        </fieldset>
+                    </div>`;
+            } else if (type === 'strategy-simple') {
+                defaultTitle = 'تقرير تنفيذ استراتيجية تعليمية';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الاستراتيجية</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="التعلم المبني على حل المشكلات">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المادة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الرياضيات">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>تاريخ التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="1448/12/12هـ">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثاني -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المرحلة الدراسية</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الأول متوسط">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الصف / الفصل</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="جميع الفصول">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد المستفيدين</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="30 طالبًا">
+                        </fieldset>
+                    </div>
+                    <!-- الدرس -->
+                    <fieldset class="fieldset-box mb-3 text-center">
+                        <legend>الدرس</legend>
+                        <input type="text" class="clean-input text-center font-bold" value="المعادلات الخطية">
+                    </fieldset>
+                    <!-- الأهداف -->
+                    <fieldset class="fieldset-box mb-3 flex-1 flex flex-col">
+                        <legend>الأهداف</legend>
+                        <textarea rows="8" class="clean-textarea flex-1">1. تنمية مهارة التفكير الناقد عند الطلاب.
+2. ربط محتوى الدرس بموقف واقعي يعيشه الطالب.
+3. نقل الطالب من متلقي للمعلومة إلى منتج لها.
+4. تدريب الطلاب على العمل ضمن مجموعة واحدة.
+5. قياس أثر الاستراتيجية في فهم الدرس.</textarea>
+                    </fieldset>
+                    <!-- الأدوات والوسائل التعليمية -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>الأدوات والوسائل التعليمية</legend>
+                        <div class="tools-checklist flex flex-wrap items-center justify-center gap-2 py-1 text-xs sm:text-sm font-bold">
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> جهاز عرض</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> جهاز حاسب</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700 hidden">✓</span> صور توضيحية</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700 hidden">✓</span> أدوات رياضية</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> كتاب</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700 hidden">✓</span> سبورة تقليدية</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> سبورة ذكية</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700 hidden">✓</span> بطاقات تعليمية</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> أوراق عمل</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> عرض تقديمي</span>
+                            </label>
+                        </div>
+                    </fieldset>`;
+            } else if (type === 'event') {
+                defaultTitle = 'تقرير الاحتفاء باليوم الوطني 95';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المنفذ/ون:</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="جميع منسوبي المدرسة">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المشارك/ون:</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="أولياء الأمور">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثاني -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>مكان التنفيذ:</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="فناء المدرسة">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>مدة التنفيذ:</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="يوم واحد">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>تاريخ التنفيذ:</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="1448/4/1هـ">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثالث -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المستفيدون / العدد:</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="منسوبي المدرسة / أولياء الأمور">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المجال:</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="المواطنة">
+                        </fieldset>
+                    </div>
+                    <!-- الأهداف وخطوات التنفيذ -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الأهداف:</legend>
+                            <textarea rows="12" class="clean-textarea flex-1">تعزيز الهوية الوطنية والانتماء والولاء للوطن، وتجديد الفخر بالإنجازات التاريخية والمستقبلية، بالإضافة إلى ترسيخ قيم التماسك والتآخي بين أفراد المجتمع:
+1. الاعتزاز بالدين الإسلامي الحنيف.
+2. تعزيز الهوية الوطنية.
+3. ترسيخ الانتماء والولاء.
+4. تفعيل دور الأسرة والمجتمع.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>خطوات التنفيذ / الوصف:</legend>
+                            <textarea rows="12" class="clean-textarea flex-1">1. إذاعة صباحية متنوعة عن اليوم الوطني.
+2. عمل مسابقات متنوعة.
+3. إلقاء قصائد بمشاركة (المعلمين والطلاب وأولياء الأمور).
+4. تكريم المشاركين وتوزيع شهادات الشكر.</textarea>
+                        </fieldset>
+                    </div>`;
+            } else if (type === 'initiative-volunteer') {
+                defaultTitle = 'تقرير تنفيذ مبادرة تعزيز القيم بالعمل التطوعي';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>القيمة المستهدفة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="التعاون">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الفئة المستهدفة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الطلاب والمنسوبون">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>مكان التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="المدرسة والحي">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>تاريخ التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="20 جمادى الآخرة 1448هـ">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثاني -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد المستهدفين</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="150">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد المشاركات</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="112">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>القياس القبلي</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="59%">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>القياس البعدي</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="71%">
+                        </fieldset>
+                    </div>
+                    <!-- المقدمة -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>المقدمة</legend>
+                        <textarea rows="4" class="clean-textarea">تتوسع المبادرة في أنشطة العمل التطوعي طريقًا عمليًا لترسيخ القيم، ضمن مشروع ترسيخ القيم وتعزيز الهوية الوطنية، مع الالتزام بالسياسات المعتمدة للتطوع وتوثيق الساعات في المنصة الوطنية للعمل التطوعي. ونفذت المدرسة فرصًا تطوعية مناسبة لأعمار الطلاب واهتماماتهم، بقيمة التعاون محورًا، وتم قياس التعاون ببطاقة ملاحظة قبل التنفيذ وبعد التنفيذ.</textarea>
+                    </fieldset>
+                    <!-- الأهداف والإجراءات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الأهداف</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. تحويل قيمة التعاون إلى خدمة ملموسة للمجتمع.
+2. توسيع الفرص التطوعية لتشمل كل الصفوف.
+3. الالتزام بضوابط التطوع وتوثيق الساعات المعتمدة.
+4. تنمية المسؤولية الاجتماعية والانتماء الوطني.
+5. رفع نسبة المشاركة التطوعية 5 نقاط مئوية.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الإجراءات المنفذة</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. حصر الفرص التطوعية المناسبة لكل مرحلة.
+2. اعتماد الفرص من فريق العمل التطوعي قبل التنفيذ.
+3. حملة نظافة وتشجير في فناء المدرسة.
+4. زيارة دار رعاية بالتنسيق مع الجهة المختصة.
+5. توثيق ساعات المشاركات في المنصة الوطنية.</textarea>
+                        </fieldset>
+                    </div>
+                    <!-- النتائج والتحديات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>النتائج والأثر</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">1. مشاركة 112 طالبًا في 6 فرص تطوعية.
+2. توثيق 448 ساعة تطوعية معتمدة.
+3. ارتفاع مؤشر التعاون من 59% إلى 71%.
+4. تأسيس فريق تطوعي طلابي دائم في المدرسة.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>التحديات وإجراءات التحسين</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">1. محدودية الفرص للصفوف الأولية: يتم تصميم فرص داخل المدرسة.
+2. تأخر اعتماد بعض الفرص: يتم رفع الخطة الشهرية مبكرًا.
+3. نقص التوثيق: يتم تعيين مسؤول توثيق لكل فرصة.</textarea>
+                        </fieldset>
+                    </div>`;
+            } else if (type === 'higher-thinking') {
+                defaultTitle = 'تقرير دمج مهارات التفكير العليا';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المادة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الرياضيات">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الصفوف</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الأول والثاني الثانوي">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد المستفيدين</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="52 طالبًا">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثاني -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الوحدات المطبق فيها</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="العمليات، الكسور، الأنماط، الهندسة">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>فترة التطبيق</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الفصل الدراسي الأول">
+                        </fieldset>
+                    </div>
+                    <!-- مهارات التفكير المستهدفة -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>مهارات التفكير المستهدفة</legend>
+                        <div class="tools-checklist flex flex-wrap items-center justify-center gap-2 py-1 text-xs sm:text-sm font-bold">
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> التحليل</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> المقارنة والتصنيف</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> التبرير</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> التقييم</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> اكتشاف الأنماط</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> تأليف مسألة جديدة</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <!-- الأساليب المتبعة -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>الأساليب المتبعة</legend>
+                        <div class="tools-checklist flex flex-wrap items-center justify-center gap-2 py-1 text-xs sm:text-sm font-bold">
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> الأسئلة المفتوحة</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> الحل بأكثر من طريقة</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> الألغاز الرياضية</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> اكتشاف الخطأ وتصحيحه</span>
+                            </label>
+                            <label class="tool-chip inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-100 transition select-none">
+                                <input type="checkbox" checked class="accent-teal-700 w-3.5 h-3.5" onchange="toggleToolCheck(this)">
+                                <span><span class="check-mark text-emerald-700">✓</span> ما الذي لا ينتمي؟</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <!-- الأهداف وأثر التطبيق -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الأهداف</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">1. تعويد الطلاب على التفكير في المسألة قبل حلها.
+2. تنمية قدرة الطلاب على تبرير إجاباتهم.
+3. تشجيع الحل بأكثر من طريقة في كل وحدة.
+4. ربط المفاهيم الرياضية بمواقف من حياة الطالب.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>أثر التطبيق</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">1. زيادة ثقة الطلاب في عرض حلولهم ومناقشتها.
+2. تحسن قدرة الطلاب على اكتشاف الأخطاء وتصحيحها.
+3. ارتفاع درجات الطلاب في أسئلة مهارات التفكير العليا.
+4. إقبال الطلاب على الألغاز والأنشطة الرياضية.</textarea>
+                        </fieldset>
+                    </div>
+                    <!-- نماذج من الأنشطة المطبقة -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>نماذج من الأنشطة المطبقة</legend>
+                        <textarea rows="4" class="clean-textarea">1. العمليات: حلّ زميلك مسألة جمع وأخطأ في إعادة التجميع، أين الخطأ؟ (تحليل)
+2. الكسور: أيهما أكبر، نصف الكعكة أم ثلثها؟ برّر إجابتك بالرسم. (تبرير)
+3. الأنماط: اكتشف قاعدة النمط ثم أكمله. (تعميم)
+4. الهندسة: صمّم شكلاً من مربعات ومثلثات واحسب محيطه. (إبداع)</textarea>
+                    </fieldset>
+                    <!-- التوصيات -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>التوصيات</legend>
+                        <textarea rows="2" class="clean-textarea">1. تخصيص نشاط واحد على الأقل لمهارات التفكير العليا في كل وحدة.
+2. تبادل الأنشطة الناجحة في مهارات التفكير العليا بين معلمي الرياضيات بالمدرسة.</textarea>
+                    </fieldset>`;
+            } else if (type === 'mushaf-madrasati') {
+                defaultTitle = 'تقرير استخدام تطبيق مصحف مدرستي';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المادة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="القرآن الكريم والدراسات الإسلامية">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الفئة المستهدفة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الطلاب">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>وقت الاستخدام</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="أثناء حصص الحفظ والتلاوة">
+                        </fieldset>
+                    </div>
+                    <!-- وصف الاستخدام -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>وصف الاستخدام</legend>
+                        <textarea rows="4" class="clean-textarea">يُستخدم تطبيق مصحف مدرستي على الأجهزة اللوحية والذكية، يعرض للطالب السور المطلوبة منه في الخطة الدراسية لمقرر القرآن الكريم حفظًا وتلاوةً، ويتيح اختيار المقرئ وتكرار الآيات والاطلاع على تفسيرها، وحفظ التسجيل الصوتي وإرساله للمعلم، وحل الواجبات المرسلة في المقرر.</textarea>
+                    </fieldset>
+                    <!-- أهداف الاستخدام وخطوات الاستخدام -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>أهداف الاستخدام</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. تمكين الطالب من استعراض السور المطلوبة منه.
+2. دعم الحفظ والتلاوة بأدوات رقمية ميسّرة.
+3. إتاحة التعلم الذاتي في أي وقت ومكان.
+4. ربط الطالب بمعلمه في متابعة الأداء.
+5. تعزيز فهم المعاني بالاطلاع على تفسير الآيات.
+6. تحسين جودة التلاوة عبر التكرار والاستماع المتأني.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>خطوات وآلية الاستخدام</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. تحميل التطبيق على الجهاز اللوحي أو الذكي.
+2. الدخول بالحساب الموحد واختيار مقرر القرآن.
+3. اختيار السورة المطلوبة من الخطة والمقرئ المفضل.
+4. تكرار الآيات والاطلاع على تفسيرها عند الحاجة.
+5. تسجيل التلاوة صوتيًا وإرسالها للمعلم.
+6. حل الواجبات المرسلة ومتابعة الملحوظات.</textarea>
+                        </fieldset>
+                    </div>
+                    <!-- الأثر التعليمي والتوصيات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الأثر التعليمي</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">✓ ارتفاع إتقان الطلاب للسور المطلوبة منهم.
+✓ تعزيز التعلم الذاتي والمبادرة في الحفظ.
+✓ تمكين المعلم من متابعة التلاوة صوتيًا.
+✓ تصحيح أخطاء النطق أولاً بأول بدقة.
+✓ تعميق فهم الطلاب لمعاني الآيات المطلوبة.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>التوصيات</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">• تدريب الطلاب على مزايا التطبيق كافة.
+• تشجيع الاستماع اليومي إلى المقرئ المختار.
+• متابعة التسجيلات الصوتية وتقديم التغذية الراجعة.
+• توظيف التفسير في التمهيد لحصص التلاوة.
+• توعية أولياء الأمور بمتابعة أبنائهم عبر التطبيق.</textarea>
+                        </fieldset>
+                    </div>`;
+            } else if (type === 'saif-competition') {
+                defaultTitle = 'تقرير معرض ومسابقة الأمن والابتكار العالمية سيف';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-2">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المجال</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="العلوم والتقنية">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>نوع المشاركة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="فردية وجماعية">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>طبيعة المشاركة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="حضورية وافتراضية">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>مستوى التفعيل</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="وطني ودولي">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثاني -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الجهة المنظمة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="وزارة التعليم (الإدارة العامة لبرامج الموهوبين) ومنظمو سيف">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>فترة التسجيل</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="1448/02/08 - 1448/04/17هـ">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثالث -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الصفوف المستهدفة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="جميع المراحل والصفوف">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>آلية التقديم</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="تسجيل ذاتي من الطالب عبر موقع معرض سيف">
+                        </fieldset>
+                    </div>
+                    <!-- التعريف والهدف -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>التعريف بالمسابقة</legend>
+                            <textarea rows="4" class="clean-textarea flex-1">معرض ومسابقة دولية تجمع المبتكرين والباحثين وأصحاب المشروعات لعرض حلول وابتكارات ضمن مجالات تقنية وابتكارية متنوعة، وتقييمها عبر التسجيل والتحكيم الأولي ثم المعرض والتحكيم النهائي حضوريًا في مدينة الرياض.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الهدف العام</legend>
+                            <textarea rows="4" class="clean-textarea flex-1">إتاحة منصة دولية لطلاب التعليم العام لعرض مشروعاتهم الابتكارية، وتنمية قدراتهم في البحث والتصميم والتطوير والاختبار والعرض، وربط الحلول التقنية بالتحديات الواقعية والأثر القابل للتطبيق.</textarea>
+                        </fieldset>
+                    </div>
+                    <!-- مسارات المسابقة وإعداد الطلاب -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>مسارات المسابقة ومراحلها</legend>
+                            <textarea rows="4" class="clean-textarea flex-1">• التسجيل الإلكتروني ورفع فكرة المشروع عبر موقع سيف
+• التحكيم الأولي للمشاريع المسجلة
+• عرض المشاريع المتأهلة في المعرض بمدينة الرياض
+• التحكيم النهائي وإعلان النتائج</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>إعداد الطلاب وتأهيلهم</legend>
+                            <textarea rows="4" class="clean-textarea flex-1">1. تم التعريف بالمعرض ومجالاته للطلاب المهتمين بالابتكار
+2. تم اختيار فكرة كل مشروع وربطها بتحدٍ واقعي
+3. تم تنفيذ جلسات إرشاد في البحث والتصميم وبناء النموذج الأولي ضمن حصص النشاط
+4. تم تدريب الطلاب على عرض المشروع أمام لجنة التحكيم</textarea>
+                        </fieldset>
+                    </div>
+                    <!-- الإحصائيات -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-2">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>حصص الإعداد والتأهيل</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="8">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد المشاركات</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="12">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المتأهلون للمرحلة التالية</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="4">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد الفائزين</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="1">
+                        </fieldset>
+                    </div>
+                    <!-- أدوات التقويم ونواتج المشاركة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>أدوات التقويم</legend>
+                            <textarea rows="3" class="clean-textarea flex-1">• بطاقة متابعة مراحل إنجاز المشروع
+• نموذج تحكيم داخلي وفق معايير المعرض
+• بروفة عرض بتغذية راجعة مكتوبة</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>نواتج المشاركة</legend>
+                            <textarea rows="3" class="clean-textarea flex-1">1. تم تسجيل 4 مشاريع طلابية في المعرض
+2. تأهل مشروعان إلى التحكيم النهائي
+3. اكتسب الطلاب خبرة في عرض الابتكار أمام المحكمين</textarea>
+                        </fieldset>
+                    </div>`;
+            } else if (type === 'values-life') {
+                defaultTitle = 'تقرير تنفيذ مبادرة قيمنا حياة';
+                bodyHTML = `
+                    <!-- الصف الأول -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>القيمة المستهدفة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="التعاون">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الفئة المستهدفة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الصف الثاني الثانوي">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>مكان التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الفصول ومركز مصادر التعلم">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>تاريخ التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="17 ربيع الآخر 1448هـ">
+                        </fieldset>
+                    </div>
+                    <!-- الصف الثاني -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد المستهدفين</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="96">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد المشاركات</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="91">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>القياس القبلي</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="64%">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>القياس البعدي</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="78%">
+                        </fieldset>
+                    </div>
+                    <!-- المقدمة -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>المقدمة</legend>
+                        <textarea rows="4" class="clean-textarea">تأتي مبادرة «قيمنا حياة» في مقدمة مبادرات مشروع ترسيخ القيم وتعزيز الهوية الوطنية، وتستهدف السادس الابتدائي والثالث المتوسط والثاني الثانوي بمواقف تطبيقية وحوارات ومهام جماعية تربط القيم الست بالسلوك اليومي للطالب. ونفذت المدرسة المبادرة في حصص النشاط بقيمة التعاون محورًا للشهر، مع قياس السلوك قبل التنفيذ وبعد التنفيذ.</textarea>
+                    </fieldset>
+                    <!-- الأهداف والإجراءات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الأهداف</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. تحويل التعاون إلى سلوك ظاهر في الفصل والنشاط.
+2. تنمية العمل في فريق وتوزيع الأدوار.
+3. تدريب الطلاب على الحوار في المواقف القيمية.
+4. ربط القيم الست بالحياة اليومية.
+5. رفع السلوك التعاوني 5 نقاط مئوية على الأقل.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الإجراءات المنفذة</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. تطبيق بطاقة ملاحظة قبلية لسلوك التعاون.
+2. حوار قيمي حول مواقف من الحياة المدرسية.
+3. مهام جماعية بدور محدد لكل طالب في الفريق.
+4. لعب أدوار لمواقف تتطلب المساعدة والمشاركة.
+5. إعادة تطبيق بطاقة الملاحظة بعد 4 أسابيع.</textarea>
+                        </fieldset>
+                    </div>
+                    <!-- النتائج والتحديات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>النتائج والأثر</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">1. ارتفاع السلوك التعاوني من 64% إلى 78%.
+2. مشاركة 91 طالبًا من 96 مستهدفًا.
+3. إنجاز 12 مهمة جماعية بمنتج موثق.
+4. تحسن واضح في توزيع الأدوار داخل الفرق.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>التحديات وإجراءات التحسين</legend>
+                            <textarea rows="5" class="clean-textarea flex-1">1. ضيق زمن الحصة: يتم توزيع المهمة على حصتين.
+2. اعتماد بعض الطلاب على الزملاء: يتم تدوير الأدوار في كل مهمة.
+3. نقل الأثر إلى المنزل: يتم إرسال رسالة أسبوعية لأولياء الأمور.</textarea>
+                        </fieldset>
+                    </div>`;
+            } else {
+                // التصميم الافتراضي: تقرير برنامج اعتزاز
+                defaultTitle = 'تقرير تنفيذ برنامج «اعتزاز»';
+                bodyHTML = `
+                    <!-- الصف الأول من البيانات -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المجال</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="الهوية الوطنية">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الشعار</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="يامال العز">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>الصف</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="جميع الصفوف">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>زمن التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="خلال اليوم الدراسي">
+                        </fieldset>
+                    </div>
+
+                    <!-- الصف الثاني من البيانات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>مكان التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="فناء المدرسة والفصول">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>أيقونة منصة مدرستي</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="قيمنا الغالية">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>تاريخ التنفيذ</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="5 رجب 1448هـ">
+                        </fieldset>
+                    </div>
+
+                    <!-- الصف الثالث من البيانات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد الطلاب المشاركين</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="250">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>المشاركون من ذوي الإعاقة</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="3">
+                        </fieldset>
+                        <fieldset class="fieldset-box text-center">
+                            <legend>عدد أولياء الأمور المشاركين</legend>
+                            <input type="text" class="clean-input text-center font-bold" value="15">
+                        </fieldset>
+                    </div>
+
+                    <!-- صندوق المقدمة -->
+                    <fieldset class="fieldset-box mb-3 flex flex-col">
+                        <legend>المقدمة</legend>
+                        <textarea rows="4" class="clean-textarea">أطلقت وزارة الدفاع برنامج «اعتزاز» تقديرًا لمنسوبي الوزارة من حماة الوطن، وأطلق البرنامج الحملة الوطنية «يامال العز» لنشر رسائل التقدير والامتنان لهم. وانطلاقًا من رسالة التعليم في ترسيخ الهوية الوطنية، نفّذت المدرسة البرنامج حضوريًا عبر الإذاعة والأنشطة الصفية؛ لتعميق تقدير الطلاب لتضحيات حماة الوطن وأسرهم.</textarea>
+                    </fieldset>
+
+                    <!-- الأهداف والأنشطة المنفذة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الأهداف</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. التعريف ببرنامج «اعتزاز» وحملة «يامال العز».
+2. تعزيز تقدير الطلاب لتضحيات حماة الوطن.
+3. ترسيخ الولاء لله ثم للمليك والوطن.
+4. إبراز دور القوات المسلحة في حفظ أمن الوطن.
+5. تنمية روح التلاحم بين المجتمع وحماة الوطن.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>الأنشطة المنفذة</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. إذاعة صباحية يقدّمها الطلاب بشعار «يامال العز».
+2. بطاقات شكر ورسائل امتنان يكتبها الطلاب لحماة الوطن.
+3. ركن «اعتزاز» لعرض رسومات الطلاب وعباراتهم الوطنية.
+4. حلقة نقاش صفية عن تضحيات حماة الوطن وأسرهم.</textarea>
+                        </fieldset>
+                    </div>
+
+                    <!-- النتائج والتوصيات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>النتائج</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. معرفة الطلاب ببرنامج «اعتزاز» وأهداف حملة «يامال العز».
+2. تعمّق تقدير الطلاب لتضحيات حماة الوطن وأسرهم.
+3. إسهام الطلاب في نشر رسائل الامتنان لحماة الوطن.
+4. تفاعل واسع مع الإذاعة والأنشطة الصفية.</textarea>
+                        </fieldset>
+                        <fieldset class="fieldset-box flex flex-col">
+                            <legend>التوصيات</legend>
+                            <textarea rows="6" class="clean-textarea flex-1">1. استمرار تفعيل البرنامج في المناسبات الوطنية.
+2. نشر رسائل الامتنان عبر حسابات المدرسة بوسم الحملة.
+3. تخصيص ركن دائم لحماة الوطن في ممرات المدرسة.
+4. إشراك أولياء الأمور في كتابة رسائل التقدير.</textarea>
+                        </fieldset>
+                    </div>`;
+            }
 
             const reportHTML = `
             <div id="${reportId}" class="report-wrapper relative">
@@ -619,107 +1439,14 @@
                             </div>
                         </div>
                         <!-- عنوان التقرير المتداخل -->
-                        <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-8 py-2 min-w-[260px] text-center">
-                            <input type="text" class="bg-transparent text-white font-extrabold text-base sm:text-lg text-center outline-none w-full" value="تقرير تنفيذ برنامج «اعتزاز»">
+                        <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-8 py-2 min-w-[280px] text-center">
+                            <input type="text" class="bg-transparent text-white font-extrabold text-base sm:text-lg text-center outline-none w-full" value="${defaultTitle}">
                         </div>
                     </div>
 
                     <!-- محتوى التقرير -->
                     <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
-                        <!-- الصف الأول من البيانات -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-                            <fieldset class="fieldset-box text-center">
-                                <legend>المجال</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="الهوية الوطنية">
-                            </fieldset>
-                            <fieldset class="fieldset-box text-center">
-                                <legend>الشعار</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="يامال العز">
-                            </fieldset>
-                            <fieldset class="fieldset-box text-center">
-                                <legend>الصف</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="جميع الصفوف">
-                            </fieldset>
-                            <fieldset class="fieldset-box text-center">
-                                <legend>زمن التنفيذ</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="خلال اليوم الدراسي">
-                            </fieldset>
-                        </div>
-
-                        <!-- الصف الثاني من البيانات -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-                            <fieldset class="fieldset-box text-center">
-                                <legend>مكان التنفيذ</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="فناء المدرسة والفصول">
-                            </fieldset>
-                            <fieldset class="fieldset-box text-center">
-                                <legend>أيقونة منصة مدرستي</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="قيمنا الغالية">
-                            </fieldset>
-                            <fieldset class="fieldset-box text-center">
-                                <legend>تاريخ التنفيذ</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="5 رجب 1448هـ">
-                            </fieldset>
-                        </div>
-
-                        <!-- الصف الثالث من البيانات -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-                            <fieldset class="fieldset-box text-center">
-                                <legend>عدد الطلاب المشاركين</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="250">
-                            </fieldset>
-                            <fieldset class="fieldset-box text-center">
-                                <legend>المشاركون من ذوي الإعاقة</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="3">
-                            </fieldset>
-                            <fieldset class="fieldset-box text-center">
-                                <legend>عدد أولياء الأمور المشاركين</legend>
-                                <input type="text" class="clean-input text-center font-bold" value="15">
-                            </fieldset>
-                        </div>
-
-                        <!-- صندوق المقدمة -->
-                        <fieldset class="fieldset-box mb-3 flex flex-col">
-                            <legend>المقدمة</legend>
-                            <textarea rows="4" class="clean-textarea">أطلقت وزارة الدفاع برنامج «اعتزاز» تقديرًا لمنسوبي الوزارة من حماة الوطن، وأطلق البرنامج الحملة الوطنية «يامال العز» لنشر رسائل التقدير والامتنان لهم. وانطلاقًا من رسالة التعليم في ترسيخ الهوية الوطنية، نفّذت المدرسة البرنامج حضوريًا عبر الإذاعة والأنشطة الصفية؛ لتعميق تقدير الطلاب لتضحيات حماة الوطن وأسرهم.</textarea>
-                        </fieldset>
-
-                        <!-- الأهداف والأنشطة المنفذة -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
-                            <fieldset class="fieldset-box flex flex-col">
-                                <legend>الأهداف</legend>
-                                <textarea rows="6" class="clean-textarea flex-1">1. التعريف ببرنامج «اعتزاز» وحملة «يامال العز».
-2. تعزيز تقدير الطلاب لتضحيات حماة الوطن.
-3. ترسيخ الولاء لله ثم للمليك والوطن.
-4. إبراز دور القوات المسلحة في حفظ أمن الوطن.
-5. تنمية روح التلاحم بين المجتمع وحماة الوطن.</textarea>
-                            </fieldset>
-                            <fieldset class="fieldset-box flex flex-col">
-                                <legend>الأنشطة المنفذة</legend>
-                                <textarea rows="6" class="clean-textarea flex-1">1. إذاعة صباحية يقدّمها الطلاب بشعار «يامال العز».
-2. بطاقات شكر ورسائل امتنان يكتبها الطلاب لحماة الوطن.
-3. ركن «اعتزاز» لعرض رسومات الطلاب وعباراتهم الوطنية.
-4. حلقة نقاش صفية عن تضحيات حماة الوطن وأسرهم.</textarea>
-                            </fieldset>
-                        </div>
-
-                        <!-- النتائج والتوصيات -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
-                            <fieldset class="fieldset-box flex flex-col">
-                                <legend>النتائج</legend>
-                                <textarea rows="6" class="clean-textarea flex-1">1. معرفة الطلاب ببرنامج «اعتزاز» وأهداف حملة «يامال العز».
-2. تعمّق تقدير الطلاب لتضحيات حماة الوطن وأسرهم.
-3. إسهام الطلاب في نشر رسائل الامتنان لحماة الوطن.
-4. تفاعل واسع مع الإذاعة والأنشطة الصفية.</textarea>
-                            </fieldset>
-                            <fieldset class="fieldset-box flex flex-col">
-                                <legend>التوصيات</legend>
-                                <textarea rows="6" class="clean-textarea flex-1">1. استمرار تفعيل البرنامج في المناسبات الوطنية.
-2. نشر رسائل الامتنان عبر حسابات المدرسة بوسم الحملة.
-3. تخصيص ركن دائم لحماة الوطن في ممرات المدرسة.
-4. إشراك أولياء الأمور في كتابة رسائل التقدير.</textarea>
-                            </fieldset>
-                        </div>
+                        ${bodyHTML}
 
                         <!-- تذييل التوقيعات -->
                         <div class="mt-auto pt-3 border-t border-slate-100 flex justify-between items-center text-center font-bold text-sm text-slate-800 px-2 gap-4">
@@ -794,14 +1521,10 @@
 
             document.getElementById('reportsContainer').insertAdjacentHTML('beforeend', reportHTML);
 
-            // التقرير الأول يبقى نموذج "اعتزاز" المكتمل.
-            // التقارير اللاحقة تُفرّغ حقول ومحتوى التقرير فقط، مع إبقاء
-            // الترويسة الرسمية وبيانات التوقيع والتذييل ثابتة كما في النموذج الأول.
+            // نسخ الترويسة والتذييل من التقرير الأول كما هما (بما في ذلك أي تعديل أجراه المستخدم).
             const newReport = document.getElementById(reportId);
             if (reportCount > 1) {
                 const firstReport = document.getElementById('report-1');
-
-                // نسخ الترويسة والتذييل من التقرير الأول كما هما (بما في ذلك أي تعديل أجراه المستخدم).
                 if (firstReport) {
                     const sourceHeaders = firstReport.querySelectorAll('.header-input');
                     const targetHeaders = newReport.querySelectorAll('.header-input');
@@ -816,14 +1539,17 @@
                     });
                 }
 
-                // تفريغ بيانات ومحتوى التقرير فقط، دون المساس بالترويسة والتذييل.
-                newReport.querySelectorAll('.clean-input, .clean-textarea').forEach(field => {
-                    field.value = '';
-                    field.removeAttribute('value');
-                    field.textContent = '';
-                });
-                const reportTitle = newReport.querySelector('.title-badge input');
-                if (reportTitle) reportTitle.value = '';
+                // تفريغ الحقول فقط إذا كان التقرير المضاف من نوع "برنامج اعتزاز" (ليبقى نموذجاً فارغاً)
+                // أما الاستراتيجيات والفعاليات فتأتي معبأة بنص نموذجي جاهز للتعديل.
+                if (type === 'program') {
+                    newReport.querySelectorAll('.clean-input, .clean-textarea').forEach(field => {
+                        field.value = '';
+                        field.removeAttribute('value');
+                        field.textContent = '';
+                    });
+                    const reportTitle = newReport.querySelector('.title-badge input');
+                    if (reportTitle) reportTitle.value = '';
+                }
             }
 
             applyDocumentFontSize();
@@ -897,6 +1623,21 @@
                 el.remove();
                 scheduleAutosave();
             }
+        }
+
+        // تحديث علامة الصح عند اختيار/إلغاء أداة أو وسيلة تعليمية وحفظ الحالة
+        function toggleToolCheck(checkbox) {
+            if (checkbox.checked) {
+                checkbox.setAttribute('checked', 'checked');
+            } else {
+                checkbox.removeAttribute('checked');
+            }
+            const label = checkbox.closest('.tool-chip');
+            const mark = label ? label.querySelector('.check-mark') : null;
+            if (mark) {
+                mark.classList.toggle('hidden', !checkbox.checked);
+            }
+            scheduleAutosave();
         }
 
         // تشغيل الصفحة واستعادة آخر عمل محفوظ؛ ينشئ تقريراً فارغاً عند أول استخدام فقط.
