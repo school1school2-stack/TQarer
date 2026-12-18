@@ -352,6 +352,8 @@
                     <button type="button" onclick="resetTypography()" class="text-xs text-white bg-slate-600 hover:bg-slate-500 px-2 py-1.5 rounded">إعادة الافتراضي</button>
                 </div>
 
+                <span id="autosaveStatus" class="text-xs font-bold text-emerald-200 px-2" role="status">الحفظ التلقائي مفعّل</span>
+
                 <!-- إضافة تقرير جديد -->
                 <button onclick="addNewReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
                     <i class="fa-solid fa-plus"></i>
@@ -384,6 +386,134 @@
 
     <script>
         let reportCount = 0;
+
+        // حفظ التقارير تلقائياً على الجهاز واستعادتها عند فتح الملف مرة أخرى.
+        const REPORTS_DB_NAME = 'ReportsEvidenceBuilderDB';
+        const REPORTS_STORE_NAME = 'saved-work';
+        const REPORTS_RECORD_KEY = 'main-document';
+        let autosaveTimer = null;
+        let reportsDatabase = null;
+
+        function openReportsDatabase() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('IndexedDB غير متاح'));
+                const request = indexedDB.open(REPORTS_DB_NAME, 1);
+                request.onupgradeneeded = () => {
+                    const db = request.result;
+                    if (!db.objectStoreNames.contains(REPORTS_STORE_NAME)) {
+                        db.createObjectStore(REPORTS_STORE_NAME);
+                    }
+                };
+                request.onsuccess = () => {
+                    reportsDatabase = request.result;
+                    resolve(reportsDatabase);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function setAutosaveStatus(message, isError = false) {
+            const status = document.getElementById('autosaveStatus');
+            if (!status) return;
+            status.textContent = message;
+            status.className = `text-xs font-bold px-2 ${isError ? 'text-rose-200' : 'text-emerald-200'}`;
+        }
+
+        function getWorkSnapshot() {
+            return {
+                html: document.getElementById('reportsContainer').innerHTML,
+                reportCount,
+                theme: document.body.getAttribute('data-theme') || '',
+                font: document.documentElement.style.getPropertyValue('--document-font') || '',
+                headingColor: document.documentElement.style.getPropertyValue('--custom-heading-color') || '',
+                bodyColor: document.documentElement.style.getPropertyValue('--custom-body-color') || '',
+                fontSize: documentFontSize,
+                savedAt: new Date().toISOString()
+            };
+        }
+
+        async function persistWork(snapshot) {
+            try {
+                const db = reportsDatabase || await openReportsDatabase();
+                await new Promise((resolve, reject) => {
+                    const transaction = db.transaction(REPORTS_STORE_NAME, 'readwrite');
+                    transaction.objectStore(REPORTS_STORE_NAME).put(snapshot, REPORTS_RECORD_KEY);
+                    transaction.oncomplete = resolve;
+                    transaction.onerror = () => reject(transaction.error);
+                    transaction.onabort = () => reject(transaction.error);
+                });
+                setAutosaveStatus('تم الحفظ تلقائياً ✓');
+            } catch (error) {
+                // نسخة احتياطية للبيانات النصية إذا تعذر استخدام IndexedDB.
+                try {
+                    localStorage.setItem('reportsEvidenceBuilderBackup', JSON.stringify(snapshot));
+                    setAutosaveStatus('تم الحفظ الاحتياطي ✓');
+                } catch (backupError) {
+                    setAutosaveStatus('تعذر الحفظ — مساحة التخزين ممتلئة', true);
+                }
+            }
+        }
+
+        function scheduleAutosave() {
+            setAutosaveStatus('جارٍ الحفظ…');
+            clearTimeout(autosaveTimer);
+            autosaveTimer = setTimeout(() => persistWork(getWorkSnapshot()), 650);
+        }
+
+        async function restoreSavedWork() {
+            let snapshot = null;
+            try {
+                const db = await openReportsDatabase();
+                snapshot = await new Promise((resolve, reject) => {
+                    const request = db.transaction(REPORTS_STORE_NAME, 'readonly')
+                        .objectStore(REPORTS_STORE_NAME).get(REPORTS_RECORD_KEY);
+                    request.onsuccess = () => resolve(request.result || null);
+                    request.onerror = () => reject(request.error);
+                });
+            } catch (error) {
+                try {
+                    snapshot = JSON.parse(localStorage.getItem('reportsEvidenceBuilderBackup') || 'null');
+                } catch (_) {}
+            }
+
+            if (snapshot && snapshot.html) {
+                document.getElementById('reportsContainer').innerHTML = snapshot.html;
+                reportCount = Number(snapshot.reportCount) || 0;
+                if (snapshot.theme) document.body.setAttribute('data-theme', snapshot.theme);
+                if (snapshot.font) document.documentElement.style.setProperty('--document-font', snapshot.font);
+                if (snapshot.headingColor) document.documentElement.style.setProperty('--custom-heading-color', snapshot.headingColor);
+                if (snapshot.bodyColor) document.documentElement.style.setProperty('--custom-body-color', snapshot.bodyColor);
+                if (snapshot.fontSize) documentFontSize = Math.max(12, Math.min(22, Number(snapshot.fontSize)));
+                applyDocumentFontSize();
+                document.querySelectorAll('.evidence-grid').forEach(grid => {
+                    // إبقاء شبكة الشواهد كما حُفظت، دون إعادة إنشائها أو مسح صورها.
+                    if (!grid.children.length) updateEvidenceCount(grid.id, 4);
+                });
+                setAutosaveStatus('تم استرجاع آخر حفظ ✓');
+                return true;
+            }
+            return false;
+        }
+
+        // حفظ أي تعديل يكتبه المستخدم أو يغيره، بما في ذلك وصف الشاهد والحقول.
+        document.addEventListener('input', event => {
+            if (event.target.closest('#reportsContainer')) scheduleAutosave();
+        });
+        document.addEventListener('change', event => {
+            if (event.target.closest('#reportsContainer')) scheduleAutosave();
+        });
+        window.addEventListener('beforeunload', () => {
+            // محاولة حفظ فورية قبل إغلاق الصفحة.
+            try {
+                const snapshot = getWorkSnapshot();
+                if (reportsDatabase) {
+                    const transaction = reportsDatabase.transaction(REPORTS_STORE_NAME, 'readwrite');
+                    transaction.objectStore(REPORTS_STORE_NAME).put(snapshot, REPORTS_RECORD_KEY);
+                } else {
+                    localStorage.setItem('reportsEvidenceBuilderBackup', JSON.stringify(snapshot));
+                }
+            } catch (_) {}
+        });
 
         // تغيير قالب التصميم
         function changeTheme(theme) {
@@ -648,8 +778,19 @@
             </div>`;
 
             document.getElementById('reportsContainer').insertAdjacentHTML('beforeend', reportHTML);
+
+            // ضمان أن كل تقرير جديد يبدأ فارغاً بالكامل، بما في ذلك الترويسة
+            // وحقول التوقيع والتذييل، وليس حقول المحتوى فقط.
+            const newReport = document.getElementById(reportId);
+            newReport.querySelectorAll('input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea').forEach(field => {
+                field.value = '';
+                field.removeAttribute('value');
+                field.textContent = '';
+            });
+
             applyDocumentFontSize();
             updateEvidenceCount(evContainerId, 4);
+            scheduleAutosave();
         }
 
         // تحديث عدد الشواهد وتخطيطها (1 إلى 4)
@@ -689,6 +830,7 @@
                 </div>`;
                 container.insertAdjacentHTML('beforeend', card);
             }
+            scheduleAutosave();
         }
 
         // معاينة الصورة المرفوعة داخل الإطار بالملي
@@ -713,12 +855,18 @@
         // حذف تقرير
         function removeReport(reportId) {
             const el = document.getElementById(reportId);
-            if (el) el.remove();
+            if (el) {
+                el.remove();
+                scheduleAutosave();
+            }
         }
 
-        // تشغيل أول تقرير تلقائياً عند التحميل
-        window.onload = function () {
-            addNewReport();
+        // تشغيل الصفحة واستعادة آخر عمل محفوظ؛ ينشئ تقريراً فارغاً عند أول استخدام فقط.
+        window.onload = async function () {
+            const restored = await restoreSavedWork();
+            if (!restored) addNewReport();
+            // تجهيز قاعدة البيانات حتى تكون عمليات الحفظ اللاحقة أسرع.
+            try { await openReportsDatabase(); } catch (_) {}
         };
     </script>
 </body>
