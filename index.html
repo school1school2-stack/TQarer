@@ -198,6 +198,12 @@
             outline: none;
             text-align: center;
             width: 100%;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            line-height: 1.45;
+            padding: 1px 4px;
+            min-height: 1.5em;
         }
         .header-input:focus {
             background: rgba(255,255,255,0.1);
@@ -672,7 +678,7 @@
             if (!container) return;
             const hInputs = container.querySelectorAll('.official-header .header-input');
             if (hInputs.length >= 5) {
-                savedHeader = Array.from(hInputs).slice(0, 5).map(el => el.value);
+                savedHeader = Array.from(hInputs).slice(0, 5).map(el => el.tagName === 'INPUT' ? el.value : el.textContent.trim());
             }
             const fInputs = container.querySelectorAll('.footer-sigs input');
             if (fInputs.length >= 4) {
@@ -695,7 +701,10 @@
                 savedHeader[2] = value;
                 document.querySelectorAll('.official-header').forEach(header => {
                     const inputs = header.querySelectorAll('.header-input');
-                    if (inputs[2]) inputs[2].value = value;
+                    if (inputs[2]) {
+                        if (inputs[2].tagName === 'INPUT') inputs[2].value = value;
+                        else inputs[2].textContent = value;
+                    }
                 });
             } else if (field === 'teacher') {
                 savedFooter[1] = value;
@@ -892,14 +901,14 @@
             <div class="official-header">
                 <div class="grid grid-cols-3 items-center gap-2 text-xs sm:text-sm font-bold">
                     <div class="text-right space-y-0.5">
-                        <input type="text" class="header-input text-right font-bold" value="${savedHeader[0]}">
-                        <input type="text" class="header-input text-right font-bold" value="${savedHeader[1]}">
-                        <input type="text" class="header-input text-right font-bold" value="${savedHeader[2]}">
+                        <div contenteditable="true" class="header-input text-right font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[0]}</div>
+                        <div contenteditable="true" class="header-input text-right font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[1]}</div>
+                        <div contenteditable="true" class="header-input text-right font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[2]}</div>
                     </div>
                     <div class="text-center">${getMoeLogoSVG()}</div>
                     <div class="text-left space-y-0.5">
-                        <input type="text" class="header-input text-left font-bold" value="${savedHeader[3]}">
-                        <input type="text" class="header-input text-left font-bold" value="${savedHeader[4]}">
+                        <div contenteditable="true" class="header-input text-left font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[3]}</div>
+                        <div contenteditable="true" class="header-input text-left font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[4]}</div>
                     </div>
                 </div>
                 <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-6 py-2 text-center">
