@@ -147,6 +147,15 @@
             border: 2px solid rgba(255, 255, 255, 0.35);
             color: white;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            width: max-content;
+            min-width: 300px;
+            max-width: 92%;
+        }
+
+        .title-badge input {
+            width: 100%;
+            min-width: 280px;
+            text-overflow: clip;
         }
 
         /* مربعات الحقول ذات العناوين العائمة */
@@ -1439,8 +1448,8 @@
                             </div>
                         </div>
                         <!-- عنوان التقرير المتداخل -->
-                        <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-8 py-2 min-w-[280px] text-center">
-                            <input type="text" class="bg-transparent text-white font-extrabold text-base sm:text-lg text-center outline-none w-full" value="${defaultTitle}">
+                        <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-6 py-2 text-center">
+                            <input type="text" class="bg-transparent text-white font-extrabold text-base sm:text-lg text-center outline-none w-full" value="${defaultTitle}" size="${Math.max(24, defaultTitle.length + 2)}" oninput="this.size = Math.max(24, this.value.length + 2)">
                         </div>
                     </div>
 
