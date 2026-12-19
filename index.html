@@ -649,20 +649,28 @@
                             <option value="mushaf-madrasati">استخدام تطبيق مصحف مدرستي</option>
                             <option value="digital-platforms">تقرير تفعيل المنصات الرقمية (مدرستي / تيمز)</option>
                             <option value="remedial-plan">تقرير خطة علاجية / إثرائية</option>
+                            <option value="individual-remedial-plan">نموذج خطة علاجية فردية</option>
                             <option value="gifted-care">تقرير رعاية الموهوبين والمتميزين</option>
                             <option value="grade-sheets">تقرير كشوف الدرجات وتوثيق التقويم</option>
+                            <option value="grade-followup-sheet">كشف متابعة الدرجات</option>
                             <option value="exams-assessment">تقرير الاختبارات وأدوات التقويم</option>
                             <option value="results-analysis">تقرير تحليل نتائج الطلاب</option>
                             <option value="classroom-management">تقرير الإدارة الصفية والانضباط</option>
                             <option value="feedback-report">تقرير التغذية الراجعة للطلاب</option>
                             <option value="parent-meeting">تقرير شراكة أسرية / أولياء الأمور</option>
+                            <option value="parent-comm-madrasati">تقرير التواصل مع أولياء الأمور (عبر منصة مدرستي)</option>
                             <option value="school-councils">تقرير مجلس الآباء والمجالس المدرسية</option>
                             <option value="peer-visit">تقرير زيارة تبادلية / صفية</option>
+                            <option value="teacher-peer-exchange">تقرير تبادل زيارات بين المعلمين</option>
+                            <option value="canva-platform">تقرير استخدام منصة كانفا (Canva) لدعم المعلم</option>
+                            <option value="projector-usage">تقرير استخدام البروجيكتور (Projector) في شرح الدروس</option>
                             <option value="workshop">تقرير ورشة عمل / دورة تدريبية</option>
                             <option value="professional-dev">تقرير حضور دورة / تطوير مهني</option>
                         </optgroup>
                         <optgroup label="استراتيجيات التدريس المشهورة">
                             <option value="strategy-flipped">استراتيجية: الفصل المقلوب (مفصل)</option>
+                            <option value="strat-reciprocal">استراتيجية: التدريس التبادلي</option>
+                            <option value="strat-little-teacher">استراتيجية: المعلم الصغير</option>
                             <option value="strat-brainstorming">استراتيجية: العصف الذهني</option>
                             <option value="strat-cooperative">استراتيجية: التعلم التعاوني</option>
                             <option value="strat-think-pair-share">استراتيجية: فكّر - زاوج - شارك</option>
@@ -1771,6 +1779,22 @@
                     'منهجية تعليمية تحاكي عمل العلماء عبر طرح سؤال، وضع فرضيات، جمع أدلة، تحليل النتائج، واستخلاص الاستنتاجات.',
                     '1. تنمية مهارات التفكير العلمي الناقد.\n2. تدريب الطلاب على حل المشكلات بالأدلة.\n3. تعزيز الفهم العميق للظواهر العلمية.\n4. تطوير مهارات العرض والتوثيق.',
                     '1. طرح ظاهرة أو سؤال استقصائي.\n2. صياغة الفرضيات الأولية من الطلاب.\n3. تصميم خطة البحث أو التجربة وجمع البيانات.\n4. تحليل البيانات واختبار صحة الفرضيات.\n5. عرض الاستنتاجات النهائية ومناقشتها.'
+                ),
+                'strat-reciprocal': buildStrategyHTML(
+                    'تنفيذ استراتيجية التدريس التبادلي',
+                    'استراتيجية قرائية يتناوب فيها الطلاب أدوار المعلم الأربعة في نص واحد: التنبؤ والتساؤل والتوضيح والتلخيص، فيقود كل طالب زملاءه في دوره، ويتحول فهم المقروء إلى عملية حوارية منظمة.',
+                    '1. تعميق فهم المقروء عبر معالجته من أربع زوايا.\n2. تدريب الطلاب على مراقبة فهمهم أثناء القراءة.\n3. تنمية مهارة صياغة الأسئلة حول النص.\n4. نقل مسؤولية التعلم من المعلم إلى الطلاب تدريجياً.',
+                    '1. تقسيم الطلاب إلى مجموعات رباعية وتوزيع الأدوار الأربعة.\n2. نمذجة المعلم للأدوار على فقرة قصيرة أمام الفصل.\n3. قراءة الفقرة الأولى وقيام كل طالب بدوره بالترتيب.\n4. تبادل الأدوار عند الانتقال إلى الفقرة التالية.\n5. عرض ملخصات المجموعات ومناقشة الفروق بينها.',
+                    ['نصوص قرائية مطبوعة', 'بطاقات الأدوار الأربعة', 'نموذج تلخيص', 'سبورة تقليدية', 'سبورة ذكية', 'أوراق عمل'],
+                    [0, 1, 2]
+                ),
+                'strat-little-teacher': buildStrategyHTML(
+                    'تنفيذ استراتيجية المعلم الصغير',
+                    'تعتمد هذه الاستراتيجية على تبادل الأدوار، حيث يقوم الطالب بدور المعلم لشرح مفهوم بسيط أو نشاط لزملائه، مما يعزز الثقة بالنفس والقدرة على القيادة تحت إشراف وتوجيه المعلم.',
+                    '1. أن يعبر الطالب عن نفسه أثناء قيامه بدور المعلم.\n2. أن يكتسب الطالب مهارة الشرح وتنظيم الأفكار.\n3. أن يتعرف على مسؤوليات المعلم بطريقة مبسطة.\n4. زيادة ثقة الطلاب بأنفسهم وتنمية مهارات القيادة والتواصل.',
+                    '1. اختيار الطالب وتحديد المحتوى المراد شرحه.\n2. تدريب الطالب مسبقاً على كيفية إدارة الحوار.\n3. تهيئة البيئة الصفية ومنح الطالب الأدوات اللازمة.\n4. يقوم الطالب بالشرح مع تدخل المعلم للتوجيه.\n5. تقديم التغذية الراجعة والحوافز التشجيعية.',
+                    ['باج باسم المعلم الصغير', 'وسائل إيضاح متنوعة', 'سبورة أو جهاز عرض', 'حوافز وجوائز تشجيعية', 'أوراق عمل', 'عرض تقديمي'],
+                    [0, 1, 2, 3]
                 )
             };
 
@@ -1917,6 +1941,158 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
                         <fieldset class="fieldset-box flex flex-col"><legend>أدوات التقويم</legend><textarea rows="3" class="clean-textarea flex-1">1. بطاقة متابعة مراحل إنجاز المشروع.\n2. نموذج تحكيم داخلي وفق معايير المعرض.</textarea></fieldset>
                         <fieldset class="fieldset-box flex flex-col"><legend>نواتج المشاركة</legend><textarea rows="3" class="clean-textarea flex-1">1. تسجيل 4 مشاريع طلابية.\n2. تأهل مشروعين للتحكيم النهائي.</textarea></fieldset>
+                    </div>`
+                };
+            }
+
+            if (type === 'individual-remedial-plan') {
+                return {
+                    title: 'نموذج خطة علاجية فردية',
+                    evidenceTitle: 'شواهد الخطة العلاجية الفردية',
+                    body: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>اسم الطالب</legend><input type="text" class="clean-input text-center font-bold" value="طلاب الفصل"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الصف / الفصل</legend><input type="text" class="clean-input text-center font-bold" value="أول ثانوي"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>المادة</legend><input type="text" class="clean-input text-center font-bold" value="الكفايات اللغوية"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>تاريخ المتابعة</legend><input type="text" class="clean-input text-center font-bold" value="1448/04/10هـ"></fieldset>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>نتيجة التحسن</legend><input type="text" class="clean-input text-center font-bold" value="جيد جداً"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>آلية المتابعة</legend><input type="text" class="clean-input text-center font-bold" value="متابعة أسبوعية + إشعار ولي الأمر"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3"><legend>نقاط الضعف</legend><textarea rows="2" class="clean-textarea">قلة المشاركة الصفية / ضعف المستوى التحصيلي / إهمال الواجبات المنزلية</textarea></fieldset>
+                    <fieldset class="fieldset-box mb-3"><legend>الخطط العلاجية</legend>${buildChecklistHTML(['أوراق عمل إضافية', 'التشجيع على المشاركة', 'إسناد دور للطالب في مجموعة', 'التعلم بالأقران', 'لقاء فردي', 'تواصل مع ولي الأمر'], [0,1,2,3,4])}</fieldset>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col"><legend>الإجراءات المتخذة</legend><textarea rows="5" class="clean-textarea flex-1">1. عقد لقاء فردي مع الطالب لتحديد الصعوبات.\n2. تقديم أوراق عمل إضافية ومتدرجة في الصعوبة.\n3. تفعيل التعلم بالأقران وإسناد دور فاعل للطالب داخل المجموعة.\n4. التشجيع المستمر على المشاركة الصفية ومتابعة الواجبات.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>ملاحظات</legend><textarea rows="5" class="clean-textarea flex-1">يُتابع الطالب أسبوعياً في المهارة المستهدفة، ويُرصد أثر الخطة في درجات التقويم القصير وفي مشاركته الصفية والتزامه بالواجبات. وما لم يتحسّن المستوى بعد أربعة أسابيع تُراجع الخطة وتُبدّل أساليبها، ويُبلغ ولي الأمر بما تحقق.</textarea></fieldset>
+                    </div>`
+                };
+            }
+
+            if (type === 'teacher-peer-exchange') {
+                return {
+                    title: 'تقرير تبادل زيارات بين المعلمين',
+                    evidenceTitle: 'شواهد تقرير تبادل الزيارات بين المعلمين',
+                    body: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>المادة</legend><input type="text" class="clean-input text-center font-bold" value="الكفايات اللغوية"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الصف / الفصل</legend><input type="text" class="clean-input text-center font-bold" value="أول ثانوي"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الوحدة / عنوان الدرس</legend><input type="text" class="clean-input text-center font-bold" value="الفاعل ونائب الفاعل"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>اليوم والتاريخ</legend><input type="text" class="clean-input text-center font-bold" value="الثلاثاء 1448/04/04هـ"></fieldset>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>المعلم المضيف / الاسم</legend><input type="text" class="clean-input text-center font-bold" value="${savedFooter[1]}"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>مدير المدرسة</legend><input type="text" class="clean-input text-center font-bold" value="${savedFooter[3]}"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3 flex flex-col"><legend>أهداف الزيارة</legend><textarea rows="5" class="clean-textarea">1. تبادل الخبرات التربوية بين المعلمين.\n2. الاطلاع على أساليب واستراتيجيات التدريس المختلفة.\n3. تحسين الأداء التدريسي من خلال الاستفادة من الممارسات الناجحة.\n4. تعزيز التعاون والتواصل بين المعلمين في بيئة العمل.\n5. متابعة طرق تفاعل الطلاب مع الدروس واستراتيجيات التقويم.</textarea></fieldset>
+                    ${buildOptionalNamesSectionHTML('المعلمون الزائرون', 'اسم المعلم الزائر', 'التخصص / ملاحظات', true, 'general')}`
+                };
+            }
+
+            if (type === 'parent-comm-madrasati') {
+                return {
+                    title: 'تقرير التواصل مع أولياء الأمور (عبر منصة مدرستي)',
+                    evidenceTitle: 'شواهد التواصل مع أولياء الأمور عبر منصة مدرستي',
+                    body: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>نوع النشاط</legend><input type="text" class="clean-input text-center font-bold" value="التواصل عبر منصة مدرستي"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>وسيلة التواصل</legend><input type="text" class="clean-input text-center font-bold" value="منصة مدرستي"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الفئة المستهدفة</legend><input type="text" class="clean-input text-center font-bold" value="أولياء أمور طلاب الصف"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الفترة الزمنية</legend><input type="text" class="clean-input text-center font-bold" value="الفصل الدراسي الأول"></fieldset>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>المسؤول عن التواصل</legend><input type="text" class="clean-input text-center font-bold" value="معلم المادة / ${savedFooter[1]}"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>المجال</legend><input type="text" class="clean-input text-center font-bold" value="الشراكة بين الأسرة والمدرسة"></fieldset>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col"><legend>الأهداف</legend><textarea rows="6" class="clean-textarea flex-1">1. تعزيز الشراكة الفعالة بين الأسرة والمدرسة.\n2. إبقاء أولياء الأمور على اطلاع دائم بمستوى أبنائهم.\n3. تقديم ملاحظات فورية حول الأداء والسلوك والمواظبة.\n4. تسهيل الرد على استفسارات أولياء الأمور.\n5. إرسال الواجبات والخطط الأسبوعية والإعلانات.\n6. توثيق التواصل الرسمي بشكل منظم عبر المنصة.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>محاور التواصل الرئيسة</legend><textarea rows="6" class="clean-textarea flex-1">• إرسال تقارير الأداء الدراسي.\n• متابعة الحضور والانصراف والتأخر.\n• إشعارات بالاختبارات والواجبات المنزلية.\n• دعوات لاجتماعات أولياء الأمور حضورياً أو عن بُعد.\n• رسائل إرشادية وتوعوية عامة.\n• استقبال الملاحظات والاقتراحات والرد عليها.</textarea></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3"><legend>ملاحظات</legend><textarea rows="2" class="clean-textarea">أسهم هذا التواصل في رفع مستوى الشراكة بين المدرسة والأسرة، ومتابعة تحصيل الطلاب بشكل دوري وفعّال عبر منصة مدرستي.</textarea></fieldset>`
+                };
+            }
+
+            if (type === 'grade-followup-sheet') {
+                return {
+                    title: 'كشف متابعة الدرجات',
+                    evidenceTitle: 'شواهد كشف متابعة الدرجات',
+                    body: `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>المادة</legend><input type="text" class="clean-input text-center font-bold" value="الكفايات اللغوية"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الصف / الفصل</legend><input type="text" class="clean-input text-center font-bold" value="أول ثانوي"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الفترة / الفصل الدراسي</legend><input type="text" class="clean-input text-center font-bold" value="الفصل الدراسي الأول"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3 flex-1">
+                        <legend>جدول رصد ومتابعة درجات الطلاب</legend>
+                        <table class="w-full text-xs border-collapse border border-slate-300 text-center">
+                            <thead>
+                                <tr class="bg-slate-100 font-bold">
+                                    <th class="border border-slate-300 p-1.5 w-8">م</th>
+                                    <th class="border border-slate-300 p-1.5">اسم الطالب</th>
+                                    <th class="border border-slate-300 p-1.5 w-16">الواجبات</th>
+                                    <th class="border border-slate-300 p-1.5 w-16">المشاركة</th>
+                                    <th class="border border-slate-300 p-1.5 w-20">أوراق العمل</th>
+                                    <th class="border border-slate-300 p-1.5 w-16">المشاريع</th>
+                                    <th class="border border-slate-300 p-1.5 w-16">المجموع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${[1,2,3,4,5,6,7,8].map(n => `
+                                <tr>
+                                    <td class="border border-slate-300 p-1 font-bold">${n}</td>
+                                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-right font-bold" placeholder="اسم الطالب..."></td>
+                                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" value=""></td>
+                                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" value=""></td>
+                                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" value=""></td>
+                                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" value=""></td>
+                                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" value=""></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </fieldset>`
+                };
+            }
+
+            if (type === 'canva-platform') {
+                return {
+                    title: 'تقرير استخدام منصة كانفا (Canva) لدعم المعلم',
+                    evidenceTitle: 'شواهد استخدام منصة كانفا (Canva)',
+                    body: `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>المادة</legend><input type="text" class="clean-input text-center font-bold" value="الكفايات اللغوية"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الفئة المستهدفة</legend><input type="text" class="clean-input text-center font-bold" value="الطلاب"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>وقت الاستخدام</legend><input type="text" class="clean-input text-center font-bold" value="أثناء الإعداد / أثناء العرض"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3"><legend>وصف الاستخدام</legend><textarea rows="3" class="clean-textarea">تُستخدم منصة كانفا (Canva) لمساعدة المعلم في تصميم مواد تعليمية جذابة مثل العروض التقديمية وأوراق العمل، وذلك عبر توفير قوالب سهلة الاستخدام يمكن تعديلها بما يتناسب مع الدرس مما يساعد في تحسين جودة الوسائل التعليمية.</textarea></fieldset>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col"><legend>أهداف الاستخدام</legend><textarea rows="5" class="clean-textarea flex-1">1. تصميم مواد تعليمية جذابة بصرياً.\n2. إعداد عروض تقديمية احترافية.\n3. دعم شرح الدروس باستخدام مخططات وإنفوجرافيك.\n4. إنتاج أوراق عمل متنوعة.\n5. توفير الوقت عبر قوالب جاهزة قابلة للتعديل.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>خطوات وآلية الاستخدام</legend><textarea rows="5" class="clean-textarea flex-1">1. اختيار نوع المحتوى المطلوب تصميمه.\n2. تحديد قالب جاهز أو إنشاء تصميم جديد.\n3. إضافة النصوص والصور المناسبة.\n4. تنسيق الألوان بما يناسب الدرس.\n5. حفظ التصميم واستخدامه أثناء الحصة.</textarea></fieldset>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col"><legend>الأثر التعليمي</legend><textarea rows="5" class="clean-textarea flex-1">• رفع جاذبية المحتوى التعليمي.\n• زيادة تفاعل الطلاب عبر تصميمات واضحة.\n• تسهيل فهم المفاهيم بواسطة المخططات.\n• توفير وقت إعداد الوسائل.\n• تحسين احترافية العروض المقدمة.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>التوصيات</legend><textarea rows="5" class="clean-textarea flex-1">• تدريب المعلمين على استخدام أدوات المواقع الإلكترونية.\n• استخدام ألوان وخطوط واضحة.\n• اختيار قوالب مناسبة للمرحلة الدراسية.\n• تجنب الإكثار من العناصر البصرية.\n• تحديث التصاميم وفق احتياجات الدروس.</textarea></fieldset>
+                    </div>`
+                };
+            }
+
+            if (type === 'projector-usage') {
+                return {
+                    title: 'تقرير استخدام البروجيكتور (Projector) في شرح الدروس',
+                    evidenceTitle: 'شواهد استخدام البروجيكتور في شرح الدروس',
+                    body: `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>المادة</legend><input type="text" class="clean-input text-center font-bold" value="الكفايات اللغوية"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الفئة المستهدفة</legend><input type="text" class="clean-input text-center font-bold" value="الطلاب"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>وقت الاستخدام</legend><input type="text" class="clean-input text-center font-bold" value="أثناء الحصص الدراسية"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3"><legend>وصف الاستخدام</legend><textarea rows="3" class="clean-textarea">يُستخدم البروجيكتور كوسيلة تعليمية مساندة لعرض المحتوى المرئي أثناء شرح الدروس، مثل الشرائح التوضيحية، الصور، مقاطع الفيديو التعليمية، والأنشطة التفاعلية. يساهم في تحسين فهم الطلاب من خلال توضيح المفاهيم بصرياً ودعم التعلم النشط.</textarea></fieldset>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col"><legend>أهداف الاستخدام</legend><textarea rows="6" class="clean-textarea flex-1">1. تعزيز فهم الطلاب من خلال الشرح البصري.\n2. توفير عرض منظم وسهل للمحتوى.\n3. جذب انتباه الطلاب وتحفيزهم للمشاركة.\n4. دعم التعلم النشط من خلال عرض أمثلة وأنشطة.\n5. توفير وقت المعلم عبر تنظيم المادة مسبقاً.\n6. عرض تجارب ومحاكاة لا يمكن تنفيذها في الصف.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>خطوات وآلية الاستخدام</legend><textarea rows="6" class="clean-textarea flex-1">1. إعداد شرائح الدرس مسبقاً عبر الكمبيوتر.\n2. تشغيل البروجيكتور والتأكد من وضوح العرض.\n3. استخدام الشرائح والصور ومقاطع الفيديو أثناء الشرح.\n4. توظيف الأنشطة التفاعلية مثل الأسئلة الفورية والعروض التعليمية.\n5. التنقل بين العناصر التعليمية حسب حاجة الدرس.\n6. إغلاق الأجهزة بعد الانتهاء والمحافظة عليها.</textarea></fieldset>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
+                        <fieldset class="fieldset-box flex flex-col"><legend>الأثر التعليمي</legend><textarea rows="5" class="clean-textarea flex-1">• تحسين فهم الطلاب للمفاهيم الصعبة.\n• زيادة تركيز الطلاب أثناء الدرس.\n• رفع مستوى التفاعل والمشاركة الصفية.\n• تسهيل إدارة وقت الحصة عبر عرض منسق للمحتوى.\n• دعم الطلاب البصريين الذين يتعلمون عبر المشاهدة.\n• تعزيز جودة الدروس وتنوع أساليب التدريس.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>التوصيات</legend><textarea rows="5" class="clean-textarea flex-1">• توفير صيانة دورية لأجهزة البروجيكتور.\n• تدريب المعلمين على تصميم عروض تعليمية فعّالة.\n• توظيف الوسائط المتعددة بشكل متوازن داخل الدرس.\n• تحديث المحتوى المعروض بما يناسب احتياجات الطلاب.\n• توفير بيئة صفية مناسبة للعرض مثل الإضاءة المناسبة.</textarea></fieldset>
                     </div>`
                 };
             }
