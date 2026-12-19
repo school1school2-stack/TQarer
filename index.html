@@ -875,7 +875,27 @@
             scheduleAutosave();
         }
 
+        /* مزامنة القيم المكتوبة داخل الحقول (input / textarea / checkbox) إلى HTML قبل الحفظ حتى لا تفرغ عند الفتح */
+        function syncFormValuesToDOM() {
+            const container = document.getElementById('reportsContainer');
+            if (!container) return;
+            container.querySelectorAll('textarea').forEach(ta => {
+                ta.defaultValue = ta.value;
+                ta.textContent = ta.value;
+            });
+            container.querySelectorAll('input').forEach(inp => {
+                if (inp.type === 'checkbox' || inp.type === 'radio') {
+                    if (inp.checked) inp.setAttribute('checked', 'checked');
+                    else inp.removeAttribute('checked');
+                } else if (inp.type !== 'file') {
+                    inp.defaultValue = inp.value;
+                    inp.setAttribute('value', inp.value);
+                }
+            });
+        }
+
         function getWorkSnapshot() {
+            syncFormValuesToDOM();
             const select = document.getElementById('reportTypeSelect');
             return {
                 html: document.getElementById('reportsContainer').innerHTML,
@@ -1111,6 +1131,12 @@
 
             if (snapshot && snapshot.html) {
                 document.getElementById('reportsContainer').innerHTML = snapshot.html;
+                // تأكيد ظهور النصوص داخل جميع حقول textarea بعد الاسترجاع
+                document.querySelectorAll('#reportsContainer textarea').forEach(ta => {
+                    if (!ta.value && ta.textContent) {
+                        ta.value = ta.textContent;
+                    }
+                });
                 if (snapshot.theme) {
                     document.body.setAttribute('data-theme', snapshot.theme);
                     const themeSel = document.getElementById('themeSelect');
