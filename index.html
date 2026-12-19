@@ -190,6 +190,17 @@
             border-radius: 4px;
         }
 
+        /* مربعات النص تتقلص حسب المحتوى بدلاً من ترك مساحة فارغة كبيرة */
+        .a4-page .clean-textarea:not(.flex-1) {
+            display: block;
+            min-height: 2.2em;
+            height: auto;
+            overflow-y: hidden;
+            box-sizing: border-box;
+            white-space: pre-wrap;
+        }
+        /* الحقول flex-1 تحتفظ بارتفاعها النسبي وتوزيعها الأصلي داخل الشبكات */
+
         .header-input {
             background: transparent;
             border: 1px dashed rgba(255,255,255,0.25);
@@ -780,6 +791,7 @@
 
             if (snapshot && snapshot.html) {
                 document.getElementById('reportsContainer').innerHTML = snapshot.html;
+                requestAnimationFrame(() => resizeAllReportTextareas(document.getElementById('reportsContainer')));
                 if (snapshot.theme) {
                     document.body.setAttribute('data-theme', snapshot.theme);
                     const themeSel = document.getElementById('themeSelect');
@@ -828,6 +840,7 @@
 
         document.addEventListener('input', event => {
             if (event.target.closest('#reportsContainer')) {
+                if (event.target.matches('.clean-textarea')) resizeReportTextarea(event.target);
                 captureHeaderAndFooter();
                 scheduleAutosave();
             }
@@ -853,6 +866,7 @@
             document.querySelectorAll('.a4-page').forEach(page => {
                 page.style.setProperty('--document-font-size', `${documentFontSize}px`);
             });
+            requestAnimationFrame(() => resizeAllReportTextareas(document.getElementById('reportsContainer')));
             const indicator = document.getElementById('documentFontSizeValue');
             if (indicator) indicator.textContent = documentFontSize;
         }
@@ -1465,9 +1479,9 @@
                     <fieldset class="fieldset-box text-center"><legend>تاريخ التنفيذ</legend><input type="text" class="clean-input text-center font-bold" value="5 رجب 1448هـ"></fieldset>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-                    <fieldset class="fieldset-box text-center"><legend>عدد المستفيدين</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count1}"></fieldset>
-                    <fieldset class="fieldset-box text-center"><legend>عدد المشاركين</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count2}"></fieldset>
-                    <fieldset class="fieldset-box text-center"><legend>نسبة التحقق</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.rate}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>${cfg.count1Label || 'عدد المستفيدين'}</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count1}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>${cfg.count2Label || 'عدد المشاركين'}</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count2}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>${cfg.rateLabel || 'نسبة التحقق'}</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.rate}"></fieldset>
                 </div>
                 <fieldset class="fieldset-box mb-3 flex flex-col"><legend>الوصف / المقدمة</legend><textarea rows="4" class="clean-textarea">${cfg.intro}</textarea></fieldset>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
@@ -1489,6 +1503,9 @@
                 let count1 = '30';
                 let count2 = '28';
                 let rate = '95%';
+                let count1Label = 'عدد المستفيدين';
+                let count2Label = 'عدد المشاركين';
+                let rateLabel = 'نسبة التحقق';
 
                 if (type.startsWith('perf-1-') || type === 'morning-broadcast' || type === 'student-club' || type === 'school-safety') {
                     domain = 'أداء الواجبات الوظيفية';
@@ -1496,6 +1513,7 @@
                     target = 'منسوبو المدرسة والطلاب';
                     place = 'مرافق المدرسة';
                     doc = 'سجل المتابعة واللجان';
+                    count1Label = 'عدد المستفيدين'; count2Label = 'عدد المنفذين / المشاركين';
                 } else if (type.startsWith('perf-2-') || type === 'applied-lesson' || type === 'workshop' || type === 'peer-visit' || type === 'professional-dev') {
                     domain = 'المجتمع المهني';
                     badge = 'تطوير مهني';
@@ -1503,60 +1521,71 @@
                     place = 'مصادر التعلم / قاعة التدريب';
                     doc = 'شهادة / سجل التطوير المهني';
                     count1 = '15'; count2 = '15';
+                    count1Label = 'عدد المعلمين المستفيدين'; count2Label = 'عدد المعلمين المشاركين';
                 } else if (type.startsWith('perf-3-') || type === 'parent-meeting' || type === 'school-councils') {
                     domain = 'الشراكة الأسرية';
                     badge = 'تواصل فعّال';
                     target = 'أولياء الأمور';
                     place = 'قاعة الاجتماعات / عن بُعد';
                     doc = 'سجل التواصل والاستدعاءات';
+                    count1Label = 'عدد أولياء الأمور المستهدفين'; count2Label = 'عدد أولياء الأمور المتفاعلين';
+                    rateLabel = 'نسبة الاستجابة';
                 } else if (type.startsWith('perf-4-')) {
                     domain = 'استراتيجيات التدريس';
                     badge = 'تعلم نشط';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'ملف الإنجاز والأنشطة';
+                    count1Label = 'عدد الطلاب المستهدفين'; count2Label = 'عدد الطلاب المشاركين';
                 } else if (type.startsWith('perf-5-') || type.startsWith('perf-10-') || type === 'remedial-plan' || type === 'gifted-care' || type === 'results-analysis') {
                     domain = 'تحسين النتائج والتشخيص';
                     badge = 'علاجي / إثرائي';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'نظام نور / تحليل النتائج';
+                    count1Label = 'عدد الطلاب المستهدفين'; count2Label = 'عدد الطلاب الذين شملهم الإجراء';
                 } else if (type.startsWith('perf-6-')) {
                     domain = 'خطة التعلم';
                     badge = 'تخطيط وتنفيذ';
                     target = 'الطلاب';
                     place = 'الفصل / منصة مدرستي';
                     doc = 'التحضير الإلكتروني';
+                    count1Label = 'عدد الطلاب المستفيدين'; count2Label = 'عدد الأنشطة / الدروس المنفذة';
                 } else if (type.startsWith('perf-7-') || type === 'digital-platforms') {
                     domain = 'تقنيات ووسائل التعلم';
                     badge = 'تحول رقمي';
                     target = 'الطلاب';
                     place = 'المعمل / منصة مدرستي';
                     doc = 'تقارير المنصة وتيمز';
+                    count1Label = 'عدد الطلاب المستفيدين'; count2Label = 'عدد الخدمات / التطبيقات المفعلة';
                 } else if (type.startsWith('perf-8-')) {
                     domain = 'بيئة تعليمية آمنة';
                     badge = 'تحفيز وتعاون';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'بطاقة الملاحظة الصفية';
+                    count1Label = 'عدد الطلاب المستهدفين'; count2Label = 'عدد الطلاب المشاركين';
                 } else if (type.startsWith('perf-9-') || type === 'classroom-management') {
                     domain = 'الإدارة الصفية';
                     badge = 'انضباط وتنظيم';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'كشف المتابعة اليومي';
+                    count1Label = 'عدد الطلاب في الفصل'; count2Label = 'عدد الطلاب المتابعين';
                 } else if (type.startsWith('perf-11-') || type === 'grade-sheets' || type === 'feedback-report') {
                     domain = 'أساليب التقويم';
                     badge = 'تقويم شامل';
                     target = 'الطلاب';
                     place = 'الفصل / نظام نور';
                     doc = 'كشوف الدرجات وأدوات التقويم';
+                    count1Label = 'عدد الطلاب المقوّمين'; count2Label = 'عدد المشاركات / أدوات التقويم';
                 } else if (type === 'volunteer-community') {
                     domain = 'العمل التطوعي';
                     badge = 'خدمة مجتمعية';
                     target = 'الطلاب والمجتمع';
                     place = 'المدرسة والحي';
                     doc = 'المنصة الوطنية للعمل التطوعي';
+                    count1Label = 'عدد المستفيدين من المجتمع'; count2Label = 'عدد المتطوعين المشاركين';
                 }
 
                 return {
@@ -1570,6 +1599,9 @@
                         doc,
                         count1,
                         count2,
+                        count1Label,
+                        count2Label,
+                        rateLabel,
                         rate,
                         intro: `تم تنفيذ «${reportTitle}» ضمن مجالات ${domain} بهدف رفع جودة العملية التعليمية وتحقيق نواتج التعلم المستهدفة، وذلك وفق خطة منظمة وموثقة بالشواهد والأدلة المناسبة.`,
                         goals: `1. تحقيق أهداف «${reportTitle}» بدقة وكفاءة.\n2. رفع مستوى الأداء والجودة في مجال ${domain}.\n3. تعزيز مشاركة وتفاعل ${target}.\n4. توثيق المنجزات والأدلة في ملف الإنجاز الوظيفي.`,
@@ -1612,7 +1644,10 @@
         }
 
         // دالة بناء جدول الأسماء والتواقيع الاختياري (متاح لجميع أنواع التقارير مع خيار نقله لصفحة مستقلة رقم 2)
-        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false) {
+        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false, options = {}) {
+            const namePlaceholder = options.namePlaceholder || 'أدخل الاسم...';
+            const rolePlaceholder = options.rolePlaceholder || roleLabel;
+            const signatureLabel = options.signatureLabel || 'التوقيع';
             return `
             <fieldset class="fieldset-box mb-3 optional-section ${defaultChecked ? '' : 'section-hidden'}" data-separate-page="false">
                 <legend class="flex flex-wrap items-center gap-2">
@@ -1633,22 +1668,22 @@
                                 <th class="border border-slate-300 p-1.5 w-10">م</th>
                                 <th class="border border-slate-300 p-1.5">${colLabel}</th>
                                 <th class="border border-slate-300 p-1.5 w-36">${roleLabel}</th>
-                                <th class="border border-slate-300 p-1.5 w-40">التوقيع</th>
+                                <th class="border border-slate-300 p-1.5 w-40">${signatureLabel}</th>
                                 <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
                             </tr>
                         </thead>
                         <tbody id="visitorsTableBody">
                             <tr>
                                 <td class="border border-slate-300 p-1 font-bold visitor-num">1</td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="${namePlaceholder}"></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${rolePlaceholder}"></td>
                                 <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
                                 <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
                             </tr>
                             <tr>
                                 <td class="border border-slate-300 p-1 font-bold visitor-num">2</td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="${namePlaceholder}"></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${rolePlaceholder}"></td>
                                 <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
                                 <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
                             </tr>
@@ -1747,7 +1782,23 @@
             scheduleAutosave();
         }
 
-        // حذف صف من جدول المعلمين الزائرين وإعادة الترقيم
+        // إضافة صف جديد مع المحافظة على عناوين وحقول نوع التقرير الحالي.
+        function addVisitorRow() {
+            const tbody = document.getElementById('visitorsTableBody');
+            if (!tbody) return;
+            const rows = tbody.querySelectorAll('tr');
+            const template = rows[0];
+            if (!template) return;
+            const row = template.cloneNode(true);
+            const number = rows.length + 1;
+            const numberCell = row.querySelector('.visitor-num');
+            if (numberCell) numberCell.textContent = number;
+            row.querySelectorAll('input').forEach(input => { input.value = ''; });
+            tbody.appendChild(row);
+            scheduleAutosave();
+        }
+
+        // حذف صف من جدول الحضور والمشاركين وإعادة الترقيم
         function removeVisitorRow(btn) {
             const tbody = document.getElementById('visitorsTableBody');
             const tr = btn.closest('tr');
@@ -1830,7 +1881,49 @@
             if (wrapper && !wrapper.contains(e.target)) closeReportDropdown();
         });
 
+        // تحديد طبيعة الحضور والمشاركين بحسب نوع التقرير، لتجنب إظهار تخصص المعلم في تقارير الطلاب والأسر.
+        function getReportAudienceConfig(type, title = '') {
+            const t = `${type || ''} ${title || ''}`.toLowerCase();
+            const isParent = /perf-3-|parent|ولي الأمر|أولياء الأمور|استدعاء|اجتماع أولياء/.test(t);
+            const isStaff = /perf-2-|perf-1-6|perf-1-9|perf-1-10|perf-12-|workshop|professional-dev|peer-visit|applied-lesson|معلم|المعلمون|المجتمع المهني|دورة|ورشة|مؤتمر|لجنة|زيارة تبادلية/.test(t);
+            const isStudent = /perf-4-|perf-5-|perf-6-|perf-8-|perf-9-|perf-10-|perf-11-|student|طلاب|الطلاب|طالب|المتعلمين|اختبار|تحصيل|علاجي|إثرائي|تكريم/.test(t);
+
+            if (isParent) {
+                return {
+                    title: /perf-3-5|استدعاء/.test(t) ? 'بيانات الطالب وولي الأمر' : 'أسماء أولياء الأمور / الحضور',
+                    nameLabel: /perf-3-5|استدعاء/.test(t) ? 'اسم الطالب' : 'اسم ولي الأمر / المشارك',
+                    roleLabel: /perf-3-5|استدعاء/.test(t) ? 'اسم ولي الأمر وصلة القرابة' : 'صلة القرابة / وسيلة التواصل',
+                    placeholder: /perf-3-5|استدعاء/.test(t) ? 'اسم الطالب...' : 'اسم ولي الأمر...',
+                    rolePlaceholder: /perf-3-5|استدعاء/.test(t) ? 'ولي الأمر / الأب / الأم...' : 'الأب / الأم / غير ذلك...',
+                    defaultChecked: false, showSignature: true
+                };
+            }
+            if (isStaff) {
+                return { title: 'أسماء وتواقيع المعلمين / المشاركين', nameLabel: 'اسم المعلم / المشارك', roleLabel: 'التخصص / الصفة', placeholder: 'اسم المعلم أو المشارك...', rolePlaceholder: 'التخصص أو الصفة...', defaultChecked: false, showSignature: true };
+            }
+            if (isStudent) {
+                return { title: 'أسماء الطلاب المشاركين / المستفيدين', nameLabel: 'اسم الطالب', roleLabel: 'الصف / الفصل', placeholder: 'اسم الطالب...', rolePlaceholder: 'الصف والفصل...', defaultChecked: false, showSignature: true };
+            }
+            return { title: 'أسماء المشاركين / الحضور', nameLabel: 'الاسم', roleLabel: 'الصفة / الفئة', placeholder: 'أدخل الاسم...', rolePlaceholder: 'الصفة أو الفئة...', defaultChecked: false, showSignature: true };
+        }
+
         // إنشاء وعرض التقرير المختار (الصفحة الأولى للتقرير + الصفحة الأخيرة للشواهد)
+        // ضبط ارتفاع كل مربع نص تلقائياً على قدر النص الموجود بداخله
+        function resizeReportTextarea(textarea) {
+            if (!textarea || !textarea.classList.contains('clean-textarea')) return;
+            // لا نغيّر الحقول المصممة للتمدد وموازنة الارتفاع بين الأعمدة.
+            if (textarea.classList.contains('flex-1')) {
+                textarea.style.removeProperty('height');
+                return;
+            }
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.max(textarea.scrollHeight, 36) + 'px';
+        }
+
+        function resizeAllReportTextareas(root = document) {
+            root.querySelectorAll('.a4-page .clean-textarea').forEach(resizeReportTextarea);
+        }
+
         function addNewReport(type = 'program') {
             captureHeaderAndFooter();
             const select = document.getElementById('reportTypeSelect');
@@ -1843,7 +1936,11 @@
             const tpl = getReportTemplate(type);
             const evidenceTitle = tpl.evidenceTitle || `شواهد ${tpl.title}`;
             const hasOptionalSection = tpl.body.includes('optional-section');
-            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML('أسماء وتواقيع المشاركين / الحضور', 'الاسم', 'الصفة / التخصص', false);
+            const audience = getReportAudienceConfig(type, tpl.title);
+            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML(
+                audience.title, audience.nameLabel, audience.roleLabel, audience.defaultChecked,
+                { namePlaceholder: audience.placeholder, rolePlaceholder: audience.rolePlaceholder }
+            );
 
             const uniqueId = Date.now();
             container.innerHTML = `
@@ -1889,6 +1986,7 @@
             `;
 
             applyDocumentFontSize();
+            requestAnimationFrame(() => resizeAllReportTextareas(container));
             scheduleAutosave();
         }
 
