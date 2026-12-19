@@ -83,6 +83,8 @@
             color: #0369a1;
             font-weight: 800;
         }
+        #customReportMenu [hidden] { display: none !important; }
+        #reportSearchInput::-webkit-search-cancel-button { display: none; }
 
         /* تخصيص الخطوط وألوان النصوص والعناوين */
         .a4-page {
@@ -190,17 +192,6 @@
             border-radius: 4px;
         }
 
-        /* مربعات النص تتقلص حسب المحتوى بدلاً من ترك مساحة فارغة كبيرة */
-        .a4-page .clean-textarea:not(.flex-1) {
-            display: block;
-            min-height: 2.2em;
-            height: auto;
-            overflow-y: hidden;
-            box-sizing: border-box;
-            white-space: pre-wrap;
-        }
-        /* الحقول flex-1 تحتفظ بارتفاعها النسبي وتوزيعها الأصلي داخل الشبكات */
-
         .header-input {
             background: transparent;
             border: 1px dashed rgba(255,255,255,0.25);
@@ -264,6 +255,25 @@
             min-height: 140px;
             max-width: 100%;
             height: 365px;
+        }
+
+        /* عند بقاء شاهدين فقط: يملأ كل شاهد نصف المساحة المتاحة
+           وتبقى الصورة/الأيقونة في منتصف إطار الشاهد دون فراغات غير متوازنة. */
+        .evidence-grid:has(> .evidence-item:nth-child(2):last-child) {
+            flex: 1 1 0%;
+            min-height: 0;
+            grid-template-rows: minmax(0, 1fr);
+            align-items: stretch;
+        }
+        .evidence-grid:has(> .evidence-item:nth-child(2):last-child) > .evidence-item {
+            min-height: 0;
+            height: 100%;
+        }
+        .evidence-grid:has(> .evidence-item:nth-child(2):last-child) .resizable-ev-box {
+            flex: 1 1 0%;
+            height: auto;
+            min-height: 0;
+            resize: none;
         }
 
         /* وضع المعاينة */
@@ -791,7 +801,6 @@
 
             if (snapshot && snapshot.html) {
                 document.getElementById('reportsContainer').innerHTML = snapshot.html;
-                requestAnimationFrame(() => resizeAllReportTextareas(document.getElementById('reportsContainer')));
                 if (snapshot.theme) {
                     document.body.setAttribute('data-theme', snapshot.theme);
                     const themeSel = document.getElementById('themeSelect');
@@ -840,7 +849,6 @@
 
         document.addEventListener('input', event => {
             if (event.target.closest('#reportsContainer')) {
-                if (event.target.matches('.clean-textarea')) resizeReportTextarea(event.target);
                 captureHeaderAndFooter();
                 scheduleAutosave();
             }
@@ -866,7 +874,6 @@
             document.querySelectorAll('.a4-page').forEach(page => {
                 page.style.setProperty('--document-font-size', `${documentFontSize}px`);
             });
-            requestAnimationFrame(() => resizeAllReportTextareas(document.getElementById('reportsContainer')));
             const indicator = document.getElementById('documentFontSizeValue');
             if (indicator) indicator.textContent = documentFontSize;
         }
@@ -1479,9 +1486,9 @@
                     <fieldset class="fieldset-box text-center"><legend>تاريخ التنفيذ</legend><input type="text" class="clean-input text-center font-bold" value="5 رجب 1448هـ"></fieldset>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-                    <fieldset class="fieldset-box text-center"><legend>${cfg.count1Label || 'عدد المستفيدين'}</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count1}"></fieldset>
-                    <fieldset class="fieldset-box text-center"><legend>${cfg.count2Label || 'عدد المشاركين'}</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count2}"></fieldset>
-                    <fieldset class="fieldset-box text-center"><legend>${cfg.rateLabel || 'نسبة التحقق'}</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.rate}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>عدد المستفيدين</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count1}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>عدد المشاركين</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.count2}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>نسبة التحقق</legend><input type="text" class="clean-input text-center font-bold" value="${cfg.rate}"></fieldset>
                 </div>
                 <fieldset class="fieldset-box mb-3 flex flex-col"><legend>الوصف / المقدمة</legend><textarea rows="4" class="clean-textarea">${cfg.intro}</textarea></fieldset>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 flex-1">
@@ -1503,9 +1510,6 @@
                 let count1 = '30';
                 let count2 = '28';
                 let rate = '95%';
-                let count1Label = 'عدد المستفيدين';
-                let count2Label = 'عدد المشاركين';
-                let rateLabel = 'نسبة التحقق';
 
                 if (type.startsWith('perf-1-') || type === 'morning-broadcast' || type === 'student-club' || type === 'school-safety') {
                     domain = 'أداء الواجبات الوظيفية';
@@ -1513,7 +1517,6 @@
                     target = 'منسوبو المدرسة والطلاب';
                     place = 'مرافق المدرسة';
                     doc = 'سجل المتابعة واللجان';
-                    count1Label = 'عدد المستفيدين'; count2Label = 'عدد المنفذين / المشاركين';
                 } else if (type.startsWith('perf-2-') || type === 'applied-lesson' || type === 'workshop' || type === 'peer-visit' || type === 'professional-dev') {
                     domain = 'المجتمع المهني';
                     badge = 'تطوير مهني';
@@ -1521,71 +1524,60 @@
                     place = 'مصادر التعلم / قاعة التدريب';
                     doc = 'شهادة / سجل التطوير المهني';
                     count1 = '15'; count2 = '15';
-                    count1Label = 'عدد المعلمين المستفيدين'; count2Label = 'عدد المعلمين المشاركين';
                 } else if (type.startsWith('perf-3-') || type === 'parent-meeting' || type === 'school-councils') {
                     domain = 'الشراكة الأسرية';
                     badge = 'تواصل فعّال';
                     target = 'أولياء الأمور';
                     place = 'قاعة الاجتماعات / عن بُعد';
                     doc = 'سجل التواصل والاستدعاءات';
-                    count1Label = 'عدد أولياء الأمور المستهدفين'; count2Label = 'عدد أولياء الأمور المتفاعلين';
-                    rateLabel = 'نسبة الاستجابة';
                 } else if (type.startsWith('perf-4-')) {
                     domain = 'استراتيجيات التدريس';
                     badge = 'تعلم نشط';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'ملف الإنجاز والأنشطة';
-                    count1Label = 'عدد الطلاب المستهدفين'; count2Label = 'عدد الطلاب المشاركين';
                 } else if (type.startsWith('perf-5-') || type.startsWith('perf-10-') || type === 'remedial-plan' || type === 'gifted-care' || type === 'results-analysis') {
                     domain = 'تحسين النتائج والتشخيص';
                     badge = 'علاجي / إثرائي';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'نظام نور / تحليل النتائج';
-                    count1Label = 'عدد الطلاب المستهدفين'; count2Label = 'عدد الطلاب الذين شملهم الإجراء';
                 } else if (type.startsWith('perf-6-')) {
                     domain = 'خطة التعلم';
                     badge = 'تخطيط وتنفيذ';
                     target = 'الطلاب';
                     place = 'الفصل / منصة مدرستي';
                     doc = 'التحضير الإلكتروني';
-                    count1Label = 'عدد الطلاب المستفيدين'; count2Label = 'عدد الأنشطة / الدروس المنفذة';
                 } else if (type.startsWith('perf-7-') || type === 'digital-platforms') {
                     domain = 'تقنيات ووسائل التعلم';
                     badge = 'تحول رقمي';
                     target = 'الطلاب';
                     place = 'المعمل / منصة مدرستي';
                     doc = 'تقارير المنصة وتيمز';
-                    count1Label = 'عدد الطلاب المستفيدين'; count2Label = 'عدد الخدمات / التطبيقات المفعلة';
                 } else if (type.startsWith('perf-8-')) {
                     domain = 'بيئة تعليمية آمنة';
                     badge = 'تحفيز وتعاون';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'بطاقة الملاحظة الصفية';
-                    count1Label = 'عدد الطلاب المستهدفين'; count2Label = 'عدد الطلاب المشاركين';
                 } else if (type.startsWith('perf-9-') || type === 'classroom-management') {
                     domain = 'الإدارة الصفية';
                     badge = 'انضباط وتنظيم';
                     target = 'الطلاب';
                     place = 'الفصل الدراسي';
                     doc = 'كشف المتابعة اليومي';
-                    count1Label = 'عدد الطلاب في الفصل'; count2Label = 'عدد الطلاب المتابعين';
                 } else if (type.startsWith('perf-11-') || type === 'grade-sheets' || type === 'feedback-report') {
                     domain = 'أساليب التقويم';
                     badge = 'تقويم شامل';
                     target = 'الطلاب';
                     place = 'الفصل / نظام نور';
                     doc = 'كشوف الدرجات وأدوات التقويم';
-                    count1Label = 'عدد الطلاب المقوّمين'; count2Label = 'عدد المشاركات / أدوات التقويم';
                 } else if (type === 'volunteer-community') {
                     domain = 'العمل التطوعي';
                     badge = 'خدمة مجتمعية';
                     target = 'الطلاب والمجتمع';
                     place = 'المدرسة والحي';
                     doc = 'المنصة الوطنية للعمل التطوعي';
-                    count1Label = 'عدد المستفيدين من المجتمع'; count2Label = 'عدد المتطوعين المشاركين';
                 }
 
                 return {
@@ -1599,9 +1591,6 @@
                         doc,
                         count1,
                         count2,
-                        count1Label,
-                        count2Label,
-                        rateLabel,
                         rate,
                         intro: `تم تنفيذ «${reportTitle}» ضمن مجالات ${domain} بهدف رفع جودة العملية التعليمية وتحقيق نواتج التعلم المستهدفة، وذلك وفق خطة منظمة وموثقة بالشواهد والأدلة المناسبة.`,
                         goals: `1. تحقيق أهداف «${reportTitle}» بدقة وكفاءة.\n2. رفع مستوى الأداء والجودة في مجال ${domain}.\n3. تعزيز مشاركة وتفاعل ${target}.\n4. توثيق المنجزات والأدلة في ملف الإنجاز الوظيفي.`,
@@ -1644,10 +1633,7 @@
         }
 
         // دالة بناء جدول الأسماء والتواقيع الاختياري (متاح لجميع أنواع التقارير مع خيار نقله لصفحة مستقلة رقم 2)
-        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false, options = {}) {
-            const namePlaceholder = options.namePlaceholder || 'أدخل الاسم...';
-            const rolePlaceholder = options.rolePlaceholder || roleLabel;
-            const signatureLabel = options.signatureLabel || 'التوقيع';
+        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false) {
             return `
             <fieldset class="fieldset-box mb-3 optional-section ${defaultChecked ? '' : 'section-hidden'}" data-separate-page="false">
                 <legend class="flex flex-wrap items-center gap-2">
@@ -1668,22 +1654,22 @@
                                 <th class="border border-slate-300 p-1.5 w-10">م</th>
                                 <th class="border border-slate-300 p-1.5">${colLabel}</th>
                                 <th class="border border-slate-300 p-1.5 w-36">${roleLabel}</th>
-                                <th class="border border-slate-300 p-1.5 w-40">${signatureLabel}</th>
+                                <th class="border border-slate-300 p-1.5 w-40">التوقيع</th>
                                 <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
                             </tr>
                         </thead>
                         <tbody id="visitorsTableBody">
                             <tr>
                                 <td class="border border-slate-300 p-1 font-bold visitor-num">1</td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="${namePlaceholder}"></td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${rolePlaceholder}"></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
                                 <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
                                 <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
                             </tr>
                             <tr>
                                 <td class="border border-slate-300 p-1 font-bold visitor-num">2</td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="${namePlaceholder}"></td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${rolePlaceholder}"></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
                                 <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
                                 <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
                             </tr>
@@ -1746,6 +1732,34 @@
             scheduleAutosave();
         }
 
+        // حذف شاهد كامل من صفحة الشواهد مع حفظ فوري وآمن
+        function removeEvidence(btn) {
+            const button = btn && btn.closest ? btn.closest('button') : btn;
+            const evidenceBox = button && button.closest ? button.closest('.evidence-item') : null;
+            if (!evidenceBox) {
+                console.warn('تعذر تحديد مربع الشاهد المراد حذفه.');
+                return false;
+            }
+            if (!window.confirm('هل تريد حذف هذا الشاهد نهائياً من التقرير؟')) return false;
+
+            // إزالة العنصر من الصفحة ثم حفظ الحالة مباشرة حتى لا يعود بعد إعادة فتح الملف.
+            evidenceBox.remove();
+            captureHeaderAndFooter();
+            const snapshot = getWorkSnapshot();
+            persistWork(snapshot);
+            setAutosaveStatus('تم حذف الشاهد وحفظ التعديل ✓');
+            return false;
+        }
+        // إتاحة الدالة صراحةً لأزرار HTML، مع دعم النقر المفوض كخطة احتياطية.
+        window.removeEvidence = removeEvidence;
+        document.addEventListener('click', function (event) {
+            const deleteButton = event.target.closest && event.target.closest('.evidence-item .delete-evidence-btn');
+            if (!deleteButton) return;
+            event.preventDefault();
+            event.stopPropagation();
+            removeEvidence(deleteButton);
+        }, true);
+
         function previewEvidenceImage(input, imgId, placeholderId) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
@@ -1782,23 +1796,7 @@
             scheduleAutosave();
         }
 
-        // إضافة صف جديد مع المحافظة على عناوين وحقول نوع التقرير الحالي.
-        function addVisitorRow() {
-            const tbody = document.getElementById('visitorsTableBody');
-            if (!tbody) return;
-            const rows = tbody.querySelectorAll('tr');
-            const template = rows[0];
-            if (!template) return;
-            const row = template.cloneNode(true);
-            const number = rows.length + 1;
-            const numberCell = row.querySelector('.visitor-num');
-            if (numberCell) numberCell.textContent = number;
-            row.querySelectorAll('input').forEach(input => { input.value = ''; });
-            tbody.appendChild(row);
-            scheduleAutosave();
-        }
-
-        // حذف صف من جدول الحضور والمشاركين وإعادة الترقيم
+        // حذف صف من جدول المعلمين الزائرين وإعادة الترقيم
         function removeVisitorRow(btn) {
             const tbody = document.getElementById('visitorsTableBody');
             const tr = btn.closest('tr');
@@ -1822,17 +1820,83 @@
         }
 
         // بناء وتحديث القائمة المنسدلة المخصصة لأنواع التقارير
+        // تطبيع النص العربي لتسهيل البحث مهما اختلفت الهمزات أو التشكيل أو الياء.
+        function normalizeReportSearchText(value) {
+            return String(value || '')
+                .toLocaleLowerCase('ar')
+                .normalize('NFD')
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/[ىي]/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[ؤ]/g, 'و')
+                .replace(/[ئ]/g, 'ي')
+                .replace(/[^\p{L}\p{N}]+/gu, ' ')
+                .trim();
+        }
+
+        function filterCustomReports(query) {
+            const menu = document.getElementById('customReportMenu');
+            if (!menu) return;
+            const normalized = normalizeReportSearchText(query);
+            const terms = normalized.split(/\s+/).filter(Boolean);
+            let visibleCount = 0;
+
+            menu.querySelectorAll('.report-group-header').forEach(header => {
+                let groupVisible = false;
+                let next = header.nextElementSibling;
+                while (next && !next.classList.contains('report-group-header')) {
+                    if (next.classList.contains('report-menu-item')) {
+                        const haystack = normalizeReportSearchText(
+                            next.textContent + ' ' + (header.dataset.groupLabel || header.textContent)
+                        );
+                        const matches = terms.every(term => haystack.includes(term));
+                        next.hidden = !matches;
+                        if (matches) {
+                            groupVisible = true;
+                            visibleCount++;
+                        }
+                    }
+                    next = next.nextElementSibling;
+                }
+                header.hidden = !groupVisible;
+            });
+
+            let empty = menu.querySelector('.report-search-empty');
+            if (!empty) {
+                empty = document.createElement('div');
+                empty.className = 'report-search-empty text-center text-slate-500 text-sm p-4';
+                empty.textContent = 'لا توجد تقارير مطابقة، جرّب كلمة أخرى.';
+                menu.appendChild(empty);
+            }
+            empty.hidden = visibleCount !== 0;
+        }
+
         function buildCustomReportMenu() {
             const select = document.getElementById('reportTypeSelect');
             const menu = document.getElementById('customReportMenu');
             if (!select || !menu) return;
-            menu.innerHTML = '';
+            menu.innerHTML = `
+                <div class="sticky top-0 z-10 bg-white p-2 border-b border-slate-200">
+                    <label for="reportSearchInput" class="sr-only">ابحث عن تقرير</label>
+                    <div class="flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-2">
+                        <i class="fa-solid fa-magnifying-glass text-sky-700"></i>
+                        <input id="reportSearchInput" type="search" autocomplete="off"
+                            placeholder="ابحث باسم التقرير أو جزء من الكلمة..."
+                            class="w-full bg-transparent text-sm text-slate-800 outline-none"
+                            oninput="filterCustomReports(this.value)">
+                        <button type="button" aria-label="مسح البحث"
+                            onclick="document.getElementById('reportSearchInput').value=''; filterCustomReports(''); document.getElementById('reportSearchInput').focus();"
+                            class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>`;
 
             Array.from(select.children).forEach(group => {
                 if (group.tagName === 'OPTGROUP') {
                     const header = document.createElement('div');
                     header.className = 'report-group-header';
                     header.textContent = group.label;
+                    header.dataset.groupLabel = group.label;
                     menu.appendChild(header);
 
                     Array.from(group.children).forEach(opt => {
@@ -1851,6 +1915,7 @@
                 }
             });
             syncCustomReportDropdown(select.value);
+            filterCustomReports('');
         }
 
         function syncCustomReportDropdown(value) {
@@ -1870,7 +1935,12 @@
 
         function toggleReportDropdown() {
             const menu = document.getElementById('customReportMenu');
-            if (menu) menu.classList.toggle('hidden');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+            if (!menu.classList.contains('hidden')) {
+                const search = document.getElementById('reportSearchInput');
+                if (search) setTimeout(() => search.focus(), 50);
+            }
         }
         function closeReportDropdown() {
             const menu = document.getElementById('customReportMenu');
@@ -1881,49 +1951,7 @@
             if (wrapper && !wrapper.contains(e.target)) closeReportDropdown();
         });
 
-        // تحديد طبيعة الحضور والمشاركين بحسب نوع التقرير، لتجنب إظهار تخصص المعلم في تقارير الطلاب والأسر.
-        function getReportAudienceConfig(type, title = '') {
-            const t = `${type || ''} ${title || ''}`.toLowerCase();
-            const isParent = /perf-3-|parent|ولي الأمر|أولياء الأمور|استدعاء|اجتماع أولياء/.test(t);
-            const isStaff = /perf-2-|perf-1-6|perf-1-9|perf-1-10|perf-12-|workshop|professional-dev|peer-visit|applied-lesson|معلم|المعلمون|المجتمع المهني|دورة|ورشة|مؤتمر|لجنة|زيارة تبادلية/.test(t);
-            const isStudent = /perf-4-|perf-5-|perf-6-|perf-8-|perf-9-|perf-10-|perf-11-|student|طلاب|الطلاب|طالب|المتعلمين|اختبار|تحصيل|علاجي|إثرائي|تكريم/.test(t);
-
-            if (isParent) {
-                return {
-                    title: /perf-3-5|استدعاء/.test(t) ? 'بيانات الطالب وولي الأمر' : 'أسماء أولياء الأمور / الحضور',
-                    nameLabel: /perf-3-5|استدعاء/.test(t) ? 'اسم الطالب' : 'اسم ولي الأمر / المشارك',
-                    roleLabel: /perf-3-5|استدعاء/.test(t) ? 'اسم ولي الأمر وصلة القرابة' : 'صلة القرابة / وسيلة التواصل',
-                    placeholder: /perf-3-5|استدعاء/.test(t) ? 'اسم الطالب...' : 'اسم ولي الأمر...',
-                    rolePlaceholder: /perf-3-5|استدعاء/.test(t) ? 'ولي الأمر / الأب / الأم...' : 'الأب / الأم / غير ذلك...',
-                    defaultChecked: false, showSignature: true
-                };
-            }
-            if (isStaff) {
-                return { title: 'أسماء وتواقيع المعلمين / المشاركين', nameLabel: 'اسم المعلم / المشارك', roleLabel: 'التخصص / الصفة', placeholder: 'اسم المعلم أو المشارك...', rolePlaceholder: 'التخصص أو الصفة...', defaultChecked: false, showSignature: true };
-            }
-            if (isStudent) {
-                return { title: 'أسماء الطلاب المشاركين / المستفيدين', nameLabel: 'اسم الطالب', roleLabel: 'الصف / الفصل', placeholder: 'اسم الطالب...', rolePlaceholder: 'الصف والفصل...', defaultChecked: false, showSignature: true };
-            }
-            return { title: 'أسماء المشاركين / الحضور', nameLabel: 'الاسم', roleLabel: 'الصفة / الفئة', placeholder: 'أدخل الاسم...', rolePlaceholder: 'الصفة أو الفئة...', defaultChecked: false, showSignature: true };
-        }
-
         // إنشاء وعرض التقرير المختار (الصفحة الأولى للتقرير + الصفحة الأخيرة للشواهد)
-        // ضبط ارتفاع كل مربع نص تلقائياً على قدر النص الموجود بداخله
-        function resizeReportTextarea(textarea) {
-            if (!textarea || !textarea.classList.contains('clean-textarea')) return;
-            // لا نغيّر الحقول المصممة للتمدد وموازنة الارتفاع بين الأعمدة.
-            if (textarea.classList.contains('flex-1')) {
-                textarea.style.removeProperty('height');
-                return;
-            }
-            textarea.style.height = 'auto';
-            textarea.style.height = Math.max(textarea.scrollHeight, 36) + 'px';
-        }
-
-        function resizeAllReportTextareas(root = document) {
-            root.querySelectorAll('.a4-page .clean-textarea').forEach(resizeReportTextarea);
-        }
-
         function addNewReport(type = 'program') {
             captureHeaderAndFooter();
             const select = document.getElementById('reportTypeSelect');
@@ -1936,11 +1964,7 @@
             const tpl = getReportTemplate(type);
             const evidenceTitle = tpl.evidenceTitle || `شواهد ${tpl.title}`;
             const hasOptionalSection = tpl.body.includes('optional-section');
-            const audience = getReportAudienceConfig(type, tpl.title);
-            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML(
-                audience.title, audience.nameLabel, audience.roleLabel, audience.defaultChecked,
-                { namePlaceholder: audience.placeholder, rolePlaceholder: audience.rolePlaceholder }
-            );
+            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML('أسماء وتواقيع المشاركين / الحضور', 'الاسم', 'الصفة / التخصص', false);
 
             const uniqueId = Date.now();
             container.innerHTML = `
@@ -1959,15 +1983,20 @@
                     <div class="a4-page">
                         ${buildHeaderHTML(evidenceTitle)}
                         <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
-                            <div class="evidence-grid grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 mb-3">
+                            <div class="evidence-grid grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
                                 ${[1, 2, 3, 4].map(num => `
-                                    <div class="fieldset-box flex flex-col">
-                                        <div class="flex items-center justify-between mb-1.5 px-1">
-                                            <span contenteditable="true" class="evidence-title font-bold text-sm outline-none" oninput="scheduleAutosave()">شاهد رقم (${num})</span>
-                                            <label class="edit-only cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded border border-slate-300">
-                                                <i class="fa-solid fa-image ml-1"></i>إضافة صورة
-                                                <input type="file" accept="image/*" class="hidden" onchange="previewEvidenceImage(this, 'ev-img-${uniqueId}-${num}', 'ev-ph-${uniqueId}-${num}')">
-                                            </label>
+                                    <div class="fieldset-box evidence-item flex flex-col">
+                                        <div class="flex items-center justify-between gap-2 mb-1.5 px-1">
+                                            <span contenteditable="true" class="evidence-title font-bold text-sm outline-none flex-1" oninput="scheduleAutosave()">شاهد رقم (${num})</span>
+                                            <div class="edit-only flex items-center gap-1.5 shrink-0">
+                                                <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded border border-slate-300">
+                                                    <i class="fa-solid fa-image ml-1"></i>إضافة صورة
+                                                    <input type="file" accept="image/*" class="hidden" onchange="previewEvidenceImage(this, 'ev-img-${uniqueId}-${num}', 'ev-ph-${uniqueId}-${num}')">
+                                                </label>
+                                                <button type="button" onclick="removeEvidence(this)" class="delete-evidence-btn bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded border border-rose-200" title="حذف هذا الشاهد" aria-label="حذف هذا الشاهد">
+                                                    <i class="fa-solid fa-trash-can ml-1"></i>حذف
+                                                </button>
+                                            </div>
                                         </div>
                                         <div class="resizable-ev-box border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex items-center justify-center relative flex-1 overflow-hidden">
                                             <div id="ev-ph-${uniqueId}-${num}" class="text-center text-slate-400 text-xs p-3">
@@ -1986,7 +2015,6 @@
             `;
 
             applyDocumentFontSize();
-            requestAnimationFrame(() => resizeAllReportTextareas(container));
             scheduleAutosave();
         }
 
