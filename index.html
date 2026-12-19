@@ -400,6 +400,14 @@
             display: flex;
         }
 
+        /* زر التقويم التفاعلي بجانب حقول التاريخ */
+        .date-picker-trigger {
+            position: absolute;
+            left: 6px;
+            top: 6px;
+            z-index: 5;
+        }
+
         /* إعدادات الطباعة PDF */
         @media print {
             @page {
@@ -821,6 +829,33 @@
                 <span class="text-xs text-slate-500">يتم حفظ كل تقاريرك محلياً داخل المتصفح.</span>
             </div>
             <div id="libraryList" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- نافذة التقويم التفاعلي (هجري / ميلادي) -->
+    <div id="datePickerModal" class="no-print hidden fixed inset-0 z-[1100] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-bold text-sm">
+                    <i class="fa-solid fa-calendar-days text-teal-400"></i>
+                    <span>اختيار التاريخ (هجري / ميلادي)</span>
+                </div>
+                <button type="button" onclick="closeDatePickerModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+            <div class="p-4 space-y-3 text-sm">
+                <div>
+                    <label for="gregorianDateInput" class="block text-xs font-bold text-slate-600 mb-1">اختر اليوم من التقويم:</label>
+                    <input id="gregorianDateInput" type="date" onchange="updateDatePickerPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 outline-none focus:border-teal-600">
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-center">
+                    <div id="previewHijriText" class="font-bold text-teal-800 text-sm">—</div>
+                    <div id="previewGregorianText" class="font-semibold text-slate-600 text-xs">—</div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="applyPickedDate('both')" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded-lg text-xs shadow">إدراج (هجري + ميلادي)</button>
+                    <button type="button" onclick="applyPickedDate('hijri')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-lg text-xs">هجري فقط</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1431,10 +1466,99 @@
                 if (inp.getAttribute('oninput')) ta.setAttribute('oninput', inp.getAttribute('oninput'));
                 inp.replaceWith(ta);
             });
+            attachDatePickerButtons();
         }
         function autoResizeAllTextareas() {
             upgradeCompactInputs();
             document.querySelectorAll('#reportsContainer .clean-textarea').forEach(autoResizeTextarea);
+        }
+
+        /* --- أداة التقويم التفاعلي (هجري / ميلادي) لحقول التاريخ --- */
+        let activeDateField = null;
+
+        function attachDatePickerButtons() {
+            document.querySelectorAll('#reportsContainer .fieldset-box').forEach(box => {
+                const legend = box.querySelector('legend');
+                if (!legend) return;
+                const legendText = legend.textContent || '';
+                if (!legendText.includes('تاريخ') && !legendText.includes('التاريخ')) return;
+                if (box.querySelector('.date-picker-trigger')) return;
+                const field = box.querySelector('.clean-textarea, .clean-input');
+                if (!field) return;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'edit-only date-picker-trigger text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded px-1.5 py-0.5 text-xs';
+                btn.title = 'اختر التاريخ (هجري / ميلادي)';
+                btn.innerHTML = '<i class="fa-solid fa-calendar-days"></i>';
+                btn.onclick = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openDatePickerModal(field);
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        function formatDualDate(dateObj) {
+            const weekday = new Intl.DateTimeFormat('ar-SA', { weekday: 'long' }).format(dateObj);
+            const hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            }).format(dateObj);
+            const greg = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            }).format(dateObj);
+            return {
+                weekday,
+                hijriLine: `${weekday}، ${hijri}`,
+                gregLine: `${greg}`,
+                both: `${weekday}، ${hijri} — الموافق ${greg}`
+            };
+        }
+
+        function openDatePickerModal(field) {
+            activeDateField = field;
+            const modal = document.getElementById('datePickerModal');
+            const input = document.getElementById('gregorianDateInput');
+            if (!modal || !input) return;
+            if (!input.value) {
+                input.value = new Date().toISOString().slice(0, 10);
+            }
+            updateDatePickerPreview();
+            modal.classList.remove('hidden');
+        }
+
+        function closeDatePickerModal() {
+            const modal = document.getElementById('datePickerModal');
+            if (modal) modal.classList.add('hidden');
+            activeDateField = null;
+        }
+
+        function updateDatePickerPreview() {
+            const input = document.getElementById('gregorianDateInput');
+            const hEl = document.getElementById('previewHijriText');
+            const gEl = document.getElementById('previewGregorianText');
+            if (!input || !input.value) return;
+            const d = new Date(input.value + 'T12:00:00');
+            if (Number.isNaN(d.getTime())) return;
+            const f = formatDualDate(d);
+            if (hEl) hEl.textContent = f.hijriLine;
+            if (gEl) gEl.textContent = `الموافق: ${f.gregLine}`;
+        }
+
+        function applyPickedDate(mode = 'both') {
+            const input = document.getElementById('gregorianDateInput');
+            if (!activeDateField || !input || !input.value) return;
+            const d = new Date(input.value + 'T12:00:00');
+            const f = formatDualDate(d);
+            activeDateField.value = mode === 'hijri' ? f.hijriLine : f.both;
+            if (activeDateField.classList.contains('clean-textarea')) {
+                autoResizeTextarea(activeDateField);
+            }
+            captureHeaderAndFooter();
+            scheduleAutosave();
+            closeDatePickerModal();
+            setAutosaveStatus('تم إدراج التاريخ ✓');
         }
 
         function changeTheme(theme) {
