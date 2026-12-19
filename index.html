@@ -63,6 +63,18 @@
             position: sticky;
             top: 0;
             z-index: 2;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s;
+        }
+        .report-group-header:hover {
+            background-color: #fee2e2;
+        }
+        .report-group-header .group-chevron {
+            transition: transform 0.2s ease;
+        }
+        .report-group-header.open .group-chevron {
+            transform: rotate(-180deg);
         }
         .report-menu-item {
             width: 100%;
@@ -2670,9 +2682,11 @@
             if (!menu) return;
             const normalized = normalizeReportSearchText(query);
             const terms = normalized.split(/\s+/).filter(Boolean);
+            const isSearching = terms.length > 0;
             let visibleCount = 0;
 
             menu.querySelectorAll('.report-group-header').forEach(header => {
+                const isOpen = header.classList.contains('open');
                 let groupVisible = false;
                 let next = header.nextElementSibling;
                 while (next && !next.classList.contains('report-group-header')) {
@@ -2681,15 +2695,21 @@
                             next.textContent + ' ' + (header.dataset.groupLabel || header.textContent)
                         );
                         const matches = terms.every(term => haystack.includes(term));
-                        next.hidden = !matches;
-                        if (matches) {
+                        if (isSearching) {
+                            next.hidden = !matches;
+                            if (matches) {
+                                groupVisible = true;
+                                visibleCount++;
+                            }
+                        } else {
+                            next.hidden = !isOpen;
                             groupVisible = true;
                             visibleCount++;
                         }
                     }
                     next = next.nextElementSibling;
                 }
-                header.hidden = !groupVisible;
+                header.hidden = isSearching ? !groupVisible : false;
             });
 
             let empty = menu.querySelector('.report-search-empty');
@@ -2700,6 +2720,17 @@
                 menu.appendChild(empty);
             }
             empty.hidden = visibleCount !== 0;
+        }
+
+        function toggleReportGroup(header) {
+            const isOpen = header.classList.toggle('open');
+            let next = header.nextElementSibling;
+            while (next && !next.classList.contains('report-group-header')) {
+                if (next.classList.contains('report-menu-item')) {
+                    next.hidden = !isOpen;
+                }
+                next = next.nextElementSibling;
+            }
         }
 
         function buildCustomReportMenu() {
@@ -2727,7 +2758,13 @@
                     const header = document.createElement('div');
                     header.className = 'report-group-header flex items-center justify-between gap-2';
                     header.dataset.groupLabel = group.label;
-                    header.innerHTML = `<span>${group.label}</span><span class="bg-red-100 text-red-700 text-xs font-extrabold px-2 py-0.5 rounded-full border border-red-200 shrink-0">${count}</span>`;
+                    header.innerHTML = `
+                        <span class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-chevron-down group-chevron text-[10px]"></i>
+                            <span>${group.label}</span>
+                        </span>
+                        <span class="bg-red-100 text-red-700 text-xs font-extrabold px-2 py-0.5 rounded-full border border-red-200 shrink-0">${count}</span>`;
+                    header.onclick = () => toggleReportGroup(header);
                     menu.appendChild(header);
 
                     Array.from(group.children).forEach(opt => {
@@ -2736,6 +2773,7 @@
                         btn.className = 'report-menu-item' + (opt.value === select.value ? ' active' : '');
                         btn.dataset.value = opt.value;
                         btn.textContent = opt.textContent;
+                        btn.hidden = true;
                         btn.onclick = () => {
                             select.value = opt.value;
                             addNewReport(opt.value);
