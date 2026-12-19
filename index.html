@@ -710,22 +710,24 @@
                     <span>إضافة شاهد</span>
                 </button>
 
-                <!-- زر مكتبة التقارير المحفوظة -->
-                <button type="button" onclick="openLibraryModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="حفظ وعرض جميع تقاريرك في مكان واحد">
+                <!-- زر مكتبة تقاريري المحفوظة -->
+                <button type="button" onclick="openLibraryModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="عرض وإدارة كل تقاريرك المحفوظة">
                     <i class="fa-solid fa-folder-open"></i>
                     <span>تقاريري المحفوظة</span>
-                    <span id="libraryCountBadge" class="bg-slate-900/60 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                    <span id="libraryCountBadge" class="bg-white text-amber-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
                 </button>
 
-                <!-- زرا تصدير واستيراد نسخة احتياطية (JSON) -->
-                <button type="button" onclick="exportBackupJSON()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-600" title="تنزيل نسخة احتياطية واحدة تجمع كل تقاريرك">
-                    <i class="fa-solid fa-download text-amber-300"></i>
+                <!-- زر تصدير نسخة احتياطية -->
+                <button type="button" onclick="exportBackupJSON()" class="bg-cyan-700 hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="تصدير ملف واحد يضم التقرير المفتوح وكامل المكتبة">
+                    <i class="fa-solid fa-download"></i>
                     <span>تصدير نسخة</span>
                 </button>
-                <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-600" title="استرجاع نسخة احتياطية سابقة">
-                    <i class="fa-solid fa-upload text-emerald-300"></i>
+
+                <!-- زر استيراد نسخة احتياطية -->
+                <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="استيراد نسخة احتياطية سابقة">
+                    <i class="fa-solid fa-upload"></i>
                     <span>استيراد نسخة</span>
-                    <input type="file" accept="application/json,.json" class="hidden" onchange="importBackupJSON(this)">
+                    <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(this)">
                 </label>
 
                 <!-- زر حفظ PDF / طباعة -->
@@ -762,26 +764,24 @@
         <span>العودة لوضع التعديل</span>
     </button>
 
-    <!-- نافذة مكتبة التقارير المحفوظة -->
+    <!-- نافذة مكتبة تقاريري المحفوظة -->
     <div id="libraryModal" class="no-print hidden fixed inset-0 z-[1000] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
+        <div class="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
             <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 font-bold text-base">
                     <i class="fa-solid fa-folder-open text-amber-400"></i>
-                    <h2 class="font-bold text-base">مكتبة تقاريري المحفوظة</h2>
+                    <span>تقاريري المحفوظة</span>
                 </div>
-                <button type="button" onclick="closeLibraryModal()" class="text-slate-300 hover:text-white text-lg px-2">✕</button>
+                <button type="button" onclick="closeLibraryModal()" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
             </div>
-            <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs text-slate-600 font-medium">كل الصور المرفقة تُحفظ داخل التقرير، فلو حذفتها من جهازك تبقى موجودة هنا.</p>
-                <button type="button" onclick="saveCurrentToLibrary()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+            <div class="p-4 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="saveCurrentToLibrary()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
                     <i class="fa-solid fa-floppy-disk"></i>
                     <span>حفظ التقرير الحالي في المكتبة</span>
                 </button>
+                <span class="text-xs text-slate-500">يتم حفظ كل تقاريرك محلياً داخل المتصفح.</span>
             </div>
-            <div id="libraryList" class="p-4 overflow-y-auto space-y-2.5 flex-1">
-                <!-- تُعرض التقارير هنا -->
-            </div>
+            <div id="libraryList" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
         </div>
     </div>
 
@@ -792,12 +792,14 @@
         const REPORTS_DB_NAME = 'ReportsEvidenceBuilderDB';
         const REPORTS_STORE_NAME = 'saved-work';
         const REPORTS_RECORD_KEY = 'main-document';
-        const REPORTS_LIBRARY_KEY = 'reports-library';
+        const REPORTS_LIBRARY_KEY = 'saved-library';
         let autosaveTimer = null;
         let reportsDatabase = null;
         let documentFontSize = 16;
         let savedLibrary = [];
         let currentReportId = null;
+
+        // بيانات الترويسة والتذييل الثابتة
         let savedHeader = ['وزارة التعليم', 'تعليم الرياض', 'ثانوية الأمير عبد المجيد بن عبد العزيز ( الرياض )', 'العام الدراسي 1448هـ', 'الفصل الدراسي الأول'];
         let savedFooter = ['معد التقرير', 'أ/ عبدالعزيز بن موسى الفيفي', 'مدير المدرسة', 'د/ عبدالله بن ظافر الشهري'];
 
@@ -872,6 +874,179 @@
                     if (inputs[3]) inputs[3].value = value;
                 });
             }
+            scheduleAutosave();
+        }
+
+        // دالة بناء جدول الأسماء والتواقيع الاختياري (متاح لجميع أنواع التقارير مع خيار نقله لصفحة مستقلة رقم 2 وتخصيصه لطلاب / أولياء أمور / معلمين)
+        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false, tableMode = 'general') {
+            return `
+            <fieldset class="fieldset-box mb-3 optional-section ${defaultChecked ? '' : 'section-hidden'}" data-separate-page="false" data-table-mode="${tableMode}">
+                <legend class="flex flex-wrap items-center gap-2">
+                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-slate-100 px-2 py-0.5 rounded border border-slate-300 text-xs font-bold text-slate-700">
+                        <input type="checkbox" class="optional-toggle accent-teal-700 w-3.5 h-3.5" ${defaultChecked ? 'checked' : ''} onchange="toggleOptionalSection(this)">
+                        <span>إظهار</span>
+                    </label>
+                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-amber-50 px-2 py-0.5 rounded border border-amber-300 text-xs font-bold text-amber-800" title="تفعيل هذا الخيار ينقل الجدول إلى صفحة مستقلة رقم 2 وتصبح الشواهد صفحة 3">
+                        <input type="checkbox" class="separate-page-toggle accent-amber-600 w-3.5 h-3.5" onchange="toggleSeparateNamesPage(this)">
+                        <span>في صفحة مستقلة (رقم 2)</span>
+                    </label>
+                    <select class="edit-only table-mode-select bg-sky-50 border border-sky-300 text-sky-800 text-xs font-bold rounded px-1.5 py-0.5 outline-none cursor-pointer" onchange="changeNamesTableMode(this.value)">
+                        <option value="general" ${tableMode === 'general' ? 'selected' : ''}>معلمون / عام</option>
+                        <option value="parent" ${tableMode === 'parent' ? 'selected' : ''}>أولياء أمور</option>
+                        <option value="student" ${tableMode === 'student' ? 'selected' : ''}>طلاب (المرحلة والفصل)</option>
+                    </select>
+                    <span contenteditable="true" class="outline-none names-section-title" oninput="scheduleAutosave()">${sectionTitle}</span>
+                </legend>
+                <div class="optional-content pt-1" style="opacity: ${defaultChecked ? '1' : '0.4'};">
+                    <table class="w-full text-xs border-collapse border border-slate-300 text-center">
+                        <thead id="visitorsTableHead">
+                            ${getNamesTableHeaderHTML(tableMode, colLabel, roleLabel)}
+                        </thead>
+                        <tbody id="visitorsTableBody">
+                            ${getNamesTableRowHTML(tableMode, 1, roleLabel)}
+                            ${getNamesTableRowHTML(tableMode, 2, roleLabel)}
+                        </tbody>
+                    </table>
+                    <div class="edit-only mt-2 flex justify-start">
+                        <button type="button" onclick="addVisitorRow()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-teal-700"></i>
+                            <span>إضافة اسم</span>
+                        </button>
+                    </div>
+                </div>
+            </fieldset>`;
+        }
+
+        function getNamesTableHeaderHTML(mode = 'general', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص') {
+            if (mode === 'parent') {
+                return `
+                    <tr class="bg-slate-100 font-bold">
+                        <th class="border border-slate-300 p-1.5 w-10">م</th>
+                        <th class="border border-slate-300 p-1.5">اسم ولي الأمر</th>
+                        <th class="border border-slate-300 p-1.5">اسم الابن</th>
+                        <th class="border border-slate-300 p-1.5 w-28">صلة القرابة</th>
+                        <th class="border border-slate-300 p-1.5 w-32">التوقيع</th>
+                        <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
+                    </tr>`;
+            }
+            if (mode === 'student') {
+                return `
+                    <tr class="bg-slate-100 font-bold">
+                        <th class="border border-slate-300 p-1.5 w-10">م</th>
+                        <th class="border border-slate-300 p-1.5">اسم الطالب</th>
+                        <th class="border border-slate-300 p-1.5 w-32">المرحلة</th>
+                        <th class="border border-slate-300 p-1.5 w-24">الفصل</th>
+                        <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
+                    </tr>`;
+            }
+            return `
+                <tr class="bg-slate-100 font-bold">
+                    <th class="border border-slate-300 p-1.5 w-10">م</th>
+                    <th class="border border-slate-300 p-1.5">${colLabel}</th>
+                    <th class="border border-slate-300 p-1.5 w-36">${roleLabel}</th>
+                    <th class="border border-slate-300 p-1.5 w-40">التوقيع</th>
+                    <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
+                </tr>`;
+        }
+
+        function getClassOptionsHTML(grade = 'أول ثانوي') {
+            const count = grade === 'ثالث ثانوي' ? 4 : (grade === 'ثاني ثانوي' ? 5 : 7);
+            let html = '';
+            for (let i = 1; i <= count; i++) {
+                html += `<option value="${i}">${i}</option>`;
+            }
+            return html;
+        }
+
+        function updateStudentClassOptions(gradeSelect) {
+            const tr = gradeSelect.closest('tr');
+            if (!tr) return;
+            const classSelect = tr.querySelector('.student-class-select');
+            if (!classSelect) return;
+            classSelect.innerHTML = getClassOptionsHTML(gradeSelect.value);
+            scheduleAutosave();
+        }
+
+        function getNamesTableRowHTML(mode = 'general', num = 1, roleLabel = 'الصفة / التخصص') {
+            if (mode === 'parent') {
+                return `
+                    <tr>
+                        <td class="border border-slate-300 p-1 font-bold visitor-num">${num}</td>
+                        <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="اسم ولي الأمر..."></td>
+                        <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="اسم الابن..."></td>
+                        <td class="border border-slate-300 p-1">
+                            <select class="w-full bg-transparent text-center font-bold outline-none cursor-pointer" onchange="scheduleAutosave()">
+                                <option value="الأب">الأب</option>
+                                <option value="الأم">الأم</option>
+                                <option value="الأخ">الأخ</option>
+                                <option value="العم">العم</option>
+                                <option value="الخال">الخال</option>
+                                <option value="ولي الأمر">ولي الأمر</option>
+                            </select>
+                        </td>
+                        <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                        <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+                    </tr>`;
+            }
+            if (mode === 'student') {
+                return `
+                    <tr>
+                        <td class="border border-slate-300 p-1 font-bold visitor-num">${num}</td>
+                        <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="اسم الطالب..."></td>
+                        <td class="border border-slate-300 p-1">
+                            <select class="student-grade-select w-full bg-transparent text-center font-bold outline-none cursor-pointer" onchange="updateStudentClassOptions(this)">
+                                <option value="أول ثانوي">أول ثانوي</option>
+                                <option value="ثاني ثانوي">ثاني ثانوي</option>
+                                <option value="ثالث ثانوي">ثالث ثانوي</option>
+                            </select>
+                        </td>
+                        <td class="border border-slate-300 p-1">
+                            <select class="student-class-select w-full bg-transparent text-center font-bold outline-none cursor-pointer" onchange="scheduleAutosave()">
+                                ${getClassOptionsHTML('أول ثانوي')}
+                            </select>
+                        </td>
+                        <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+                    </tr>`;
+            }
+            return `
+                <tr>
+                    <td class="border border-slate-300 p-1 font-bold visitor-num">${num}</td>
+                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                    <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
+                    <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                    <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+                </tr>`;
+        }
+
+        function changeNamesTableMode(mode) {
+            const section = document.querySelector('.optional-section');
+            const thead = document.getElementById('visitorsTableHead');
+            const tbody = document.getElementById('visitorsTableBody');
+            if (!section || !thead || !tbody) return;
+            section.dataset.tableMode = mode;
+            const titleEl = section.querySelector('.names-section-title');
+            if (titleEl) {
+                titleEl.textContent = mode === 'parent'
+                    ? 'أسماء وتواقيع أولياء الأمور'
+                    : (mode === 'student' ? 'كشف أسماء الطلاب المشاركين' : 'أسماء وتواقيع المشاركين / الحضور');
+            }
+            thead.innerHTML = getNamesTableHeaderHTML(mode);
+            const rowCount = Math.max(tbody.querySelectorAll('tr').length, 2);
+            let rowsHtml = '';
+            for (let i = 1; i <= rowCount; i++) {
+                rowsHtml += getNamesTableRowHTML(mode, i);
+            }
+            tbody.innerHTML = rowsHtml;
+            scheduleAutosave();
+        }
+
+        function addVisitorRow() {
+            const tbody = document.getElementById('visitorsTableBody');
+            const section = tbody ? tbody.closest('.optional-section') : null;
+            if (!tbody) return;
+            const mode = (section && section.dataset.tableMode) || 'general';
+            const nextNum = tbody.querySelectorAll('tr').length + 1;
+            tbody.insertAdjacentHTML('beforeend', getNamesTableRowHTML(mode, nextNum));
             scheduleAutosave();
         }
 
@@ -2000,59 +2175,6 @@
             };
         }
 
-        // دالة بناء جدول الأسماء والتواقيع الاختياري (متاح لجميع أنواع التقارير مع خيار نقله لصفحة مستقلة رقم 2)
-        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false) {
-            return `
-            <fieldset class="fieldset-box mb-3 optional-section ${defaultChecked ? '' : 'section-hidden'}" data-separate-page="false">
-                <legend class="flex flex-wrap items-center gap-2">
-                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-slate-100 px-2 py-0.5 rounded border border-slate-300 text-xs font-bold text-slate-700">
-                        <input type="checkbox" class="optional-toggle accent-teal-700 w-3.5 h-3.5" ${defaultChecked ? 'checked' : ''} onchange="toggleOptionalSection(this)">
-                        <span>إظهار</span>
-                    </label>
-                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-amber-50 px-2 py-0.5 rounded border border-amber-300 text-xs font-bold text-amber-800" title="تفعيل هذا الخيار ينقل الجدول إلى صفحة مستقلة رقم 2 وتصبح الشواهد صفحة 3">
-                        <input type="checkbox" class="separate-page-toggle accent-amber-600 w-3.5 h-3.5" onchange="toggleSeparateNamesPage(this)">
-                        <span>في صفحة مستقلة (رقم 2)</span>
-                    </label>
-                    <span contenteditable="true" class="outline-none" oninput="scheduleAutosave()">${sectionTitle}</span>
-                </legend>
-                <div class="optional-content pt-1" style="opacity: ${defaultChecked ? '1' : '0.4'};">
-                    <table class="w-full text-xs border-collapse border border-slate-300 text-center">
-                        <thead>
-                            <tr class="bg-slate-100 font-bold">
-                                <th class="border border-slate-300 p-1.5 w-10">م</th>
-                                <th class="border border-slate-300 p-1.5">${colLabel}</th>
-                                <th class="border border-slate-300 p-1.5 w-36">${roleLabel}</th>
-                                <th class="border border-slate-300 p-1.5 w-40">التوقيع</th>
-                                <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
-                            </tr>
-                        </thead>
-                        <tbody id="visitorsTableBody">
-                            <tr>
-                                <td class="border border-slate-300 p-1 font-bold visitor-num">1</td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
-                                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
-                                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
-                            </tr>
-                            <tr>
-                                <td class="border border-slate-300 p-1 font-bold visitor-num">2</td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
-                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
-                                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
-                                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div class="edit-only mt-2 flex justify-start">
-                        <button type="button" onclick="addVisitorRow()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-1">
-                            <i class="fa-solid fa-plus text-teal-700"></i>
-                            <span>إضافة اسم</span>
-                        </button>
-                    </div>
-                </div>
-            </fieldset>`;
-        }
-
         // نقل جدول الأسماء إلى صفحة مستقلة رقم 2 (وتصبح الشواهد صفحة 3) أو إعادته للصفحة الأولى
         function toggleSeparateNamesPage(checkbox) {
             const section = checkbox.closest('.optional-section');
@@ -2447,7 +2569,11 @@
             const tpl = getReportTemplate(type);
             const evidenceTitle = tpl.evidenceTitle || `شواهد ${tpl.title}`;
             const hasOptionalSection = tpl.body.includes('optional-section');
-            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML('أسماء وتواقيع المشاركين / الحضور', 'الاسم', 'الصفة / التخصص', false);
+            const isParentReport = type.startsWith('perf-3-') || ['parent-meeting', 'school-councils'].includes(type);
+            const isTeacherReport = type.startsWith('perf-2-') || ['applied-lesson', 'workshop', 'peer-visit', 'professional-dev'].includes(type);
+            const defaultTableMode = isParentReport ? 'parent' : (isTeacherReport ? 'general' : 'student');
+            const defaultSectionTitle = isParentReport ? 'أسماء وتواقيع أولياء الأمور' : (isTeacherReport ? 'أسماء وتواقيع المشاركين / الحضور' : 'كشف أسماء الطلاب المشاركين');
+            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML(defaultSectionTitle, 'الاسم', 'الصفة / التخصص', false, defaultTableMode);
 
             const uniqueId = Date.now();
             container.innerHTML = `
