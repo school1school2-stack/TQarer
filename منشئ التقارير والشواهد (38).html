@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منشئ التقارير والشواهد</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Almarai:wght@300;400;700;800&family=Alexandria:wght@300;400;500;600;700;800&family=El+Messiri:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Mada:wght@400;500;600;700;900&family=Ruwudu:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #64748b;
+        }
+
+        :root {
+            --theme-primary: #0b5a6f;
+            --theme-secondary: #124055;
+            --theme-border: #1e737b;
+            --theme-text: #0f4c5c;
+            --theme-accent: #e6f4f1;
+        }
+
+        body[data-theme="teal"] { --theme-primary: #0b5a6f; --theme-secondary: #124055; --theme-border: #1e737b; --theme-text: #0f4c5c; --theme-accent: #e6f4f1; }
+        body[data-theme="navy"] { --theme-primary: #1e3a8a; --theme-secondary: #0f172a; --theme-border: #2563eb; --theme-text: #1e3a8a; --theme-accent: #eff6ff; }
+        body[data-theme="maroon"] { --theme-primary: #7f1d1d; --theme-secondary: #450a0a; --theme-border: #b45309; --theme-text: #7f1d1d; --theme-accent: #fef2f2; }
+        body[data-theme="purple"] { --theme-primary: #581c87; --theme-secondary: #3b0764; --theme-border: #7e22ce; --theme-text: #581c87; --theme-accent: #faf5ff; }
+        body[data-theme="emerald"] { --theme-primary:#047857; --theme-secondary:#064e3b; --theme-border:#10b981; --theme-text:#065f46; --theme-accent:#ecfdf5; }
+        body[data-theme="rose"] { --theme-primary:#be185d; --theme-secondary:#831843; --theme-border:#f472b6; --theme-text:#9d174d; --theme-accent:#fff1f2; }
+        body[data-theme="gold"] { --theme-primary:#a16207; --theme-secondary:#713f12; --theme-border:#d4a017; --theme-text:#854d0e; --theme-accent:#fefce8; }
+        body[data-theme="sky"] { --theme-primary:#0369a1; --theme-secondary:#0c4a6e; --theme-border:#38bdf8; --theme-text:#075985; --theme-accent:#f0f9ff; }
+        body[data-theme="gray"] { --theme-primary:#475569; --theme-secondary:#1e293b; --theme-border:#94a3b8; --theme-text:#334155; --theme-accent:#f1f5f9; }
+        body[data-theme="olive"] { --theme-primary:#64732f; --theme-secondary:#3f4d1f; --theme-border:#9aa65a; --theme-text:#556326; --theme-accent:#f5f7e9; }
+        body[data-theme="indigo"] { --theme-primary:#4338ca; --theme-secondary:#1e1b4b; --theme-border:#818cf8; --theme-text:#3730a3; --theme-accent:#eef2ff; }
+        body[data-theme="copper"] { --theme-primary:#9a3412; --theme-secondary:#431407; --theme-border:#ea580c; --theme-text:#7c2d12; --theme-accent:#fff7ed; }
+        body[data-theme="mint"] { --theme-primary:#0f766e; --theme-secondary:#134e4a; --theme-border:#5eead4; --theme-text:#115e59; --theme-accent:#f0fdfa; }
+        body[data-theme="lavender"] { --theme-primary:#7c3aed; --theme-secondary:#4c1d95; --theme-border:#c4b5fd; --theme-text:#6d28d9; --theme-accent:#f5f3ff; }
+        body[data-theme="coral"] { --theme-primary:#c2410c; --theme-secondary:#7c2d12; --theme-border:#fb923c; --theme-text:#9a3412; --theme-accent:#fff7ed; }
+        body[data-theme="tealblue"] { --theme-primary:#155e75; --theme-secondary:#164e63; --theme-border:#22d3ee; --theme-text:#164e63; --theme-accent:#ecfeff; }
+        body[data-theme="plum"] { --theme-primary:#86198f; --theme-secondary:#4a044e; --theme-border:#d946ef; --theme-text:#701a75; --theme-accent:#fdf4ff; }
+        body[data-theme="charcoal"] { --theme-primary:#374151; --theme-secondary:#111827; --theme-border:#9ca3af; --theme-text:#1f2937; --theme-accent:#f3f4f6; }
+        body[data-theme="orange"] { --theme-primary:#ea580c; --theme-secondary:#7c2d12; --theme-border:#fdba74; --theme-text:#9a3412; --theme-accent:#fff7ed; }
+        body[data-theme="amber"] { --theme-primary:#b45309; --theme-secondary:#78350f; --theme-border:#fbbf24; --theme-text:#92400e; --theme-accent:#fffbeb; }
+        body[data-theme="tangerine"] { --theme-primary:#f97316; --theme-secondary:#9a3412; --theme-border:#fb923c; --theme-text:#c2410c; --theme-accent:#fff7ed; }
+
+        #customReportMenu { scrollbar-width: thin; }
+        .report-group-header {
+            color: #dc2626;
+            font-weight: 800;
+            background-color: #fef2f2;
+            border-bottom: 1px solid #fecaca;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .report-menu-item {
+            width: 100%;
+            text-align: right;
+            padding: 9px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e293b;
+            background-color: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background-color 0.15s;
+        }
+        .report-menu-item:hover { background-color: #f1f5f9; }
+        .report-menu-item.active {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-weight: 800;
+        }
+
+        .a4-page {
+            font-family: var(--document-font, 'Tajawal'), sans-serif;
+            --document-font-size: 16px;
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 20px auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            page-break-after: always;
+            box-sizing: border-box;
+        }
+        .a4-page:last-of-type { page-break-after: auto; }
+        .a4-page .clean-input, .a4-page .clean-textarea { font-size: var(--document-font-size, 16px) !important; }
+        .a4-page .fieldset-box legend { font-size: calc(var(--document-font-size, 16px) * 0.95) !important; }
+        .a4-page .header-input { font-size: calc(var(--document-font-size, 16px) * 0.78) !important; }
+        .a4-page .title-badge div, .a4-page .title-badge input, .a4-page .title-badge span { font-size: calc(var(--document-font-size, 16px) * 0.95) !important; }
+        .a4-page .fieldset-box legend, .a4-page .evidence-title, .a4-page .section-title, .a4-page h1, .a4-page h2, .a4-page h3 {
+            color: var(--custom-heading-color, var(--theme-text)) !important;
+        }
+        .a4-page .title-badge { color: #fff; }
+        .a4-page .clean-input, .a4-page .clean-textarea, .a4-page .tool-chip span, .a4-page p, .a4-page li {
+            color: var(--custom-body-color, #1e293b) !important;
+        }
+        .a4-page .official-header .header-input { color: #fff !important; }
+
+        .official-header {
+            background: linear-gradient(135deg, var(--theme-secondary) 0%, var(--theme-primary) 100%);
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            color: white;
+            position: relative;
+            padding: 18px 28px 34px 28px;
+        }
+
+        .title-badge {
+            background: var(--theme-secondary);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            width: fit-content;
+            min-width: 280px;
+            max-width: 94%;
+            white-space: normal;
+            line-height: 1.4;
+        }
+
+        .fieldset-box {
+            border: 1.5px solid var(--theme-border);
+            border-radius: 10px;
+            padding: 6px 12px 10px 12px;
+            background: #ffffff;
+            position: relative;
+            height: fit-content;
+        }
+        .fieldset-box legend {
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 0 8px;
+            margin-right: 6px;
+        }
+
+        .clean-input, .clean-textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            resize: none;
+            overflow: hidden;
+        }
+        .clean-input:focus, .clean-textarea:focus {
+            background-color: #f8fafc;
+            border-radius: 4px;
+        }
+
+        .header-input {
+            background: transparent;
+            border: 1px dashed rgba(255,255,255,0.25);
+            border-radius: 4px;
+            color: white;
+            outline: none;
+            text-align: center;
+            width: 100%;
+            white-space: nowrap;
+            line-height: 1.45;
+            padding: 1px 4px;
+            min-height: 1.5em;
+        }
+        .header-input:focus {
+            background: rgba(255,255,255,0.1);
+            border-color: white;
+        }
+
+        .tools-checklist {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 4px 0;
+        }
+        .tool-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .tool-chip input[type="checkbox"] {
+            accent-color: var(--theme-primary);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+        .tool-chip .check-mark {
+            display: none;
+            color: var(--theme-primary);
+            font-weight: 900;
+        }
+        .tool-chip:has(input:checked) {
+            background: var(--theme-accent);
+            border-color: var(--theme-border);
+        }
+
+        .resizable-ev-box {
+            resize: both;
+            overflow: auto;
+            min-width: 140px;
+            min-height: 140px;
+            max-width: 100%;
+            height: 365px;
+        }
+
+        body.preview-mode { background-color: #cbd5e1; }
+        body.preview-mode .no-print, body.preview-mode .edit-only { display: none !important; }
+        body.preview-mode .optional-section:has(.optional-toggle:not(:checked)),
+        body.preview-mode .optional-section.section-hidden { display: none !important; }
+        body.preview-mode .evidence-card:has(img.hidden) { display: none !important; }
+        body.preview-mode .tool-chip { border: none !important; background: transparent !important; padding: 2px 6px !important; }
+        body.preview-mode .tool-chip input[type="checkbox"] { display: none !important; }
+        body.preview-mode .tool-chip .check-mark { display: inline !important; }
+        .hidden-by-pack { display: none !important; }
+
+        #exitPreviewBtn { display: none; }
+        body.preview-mode #exitPreviewBtn { display: flex; }
+
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, .edit-only, #exitPreviewBtn { display: none !important; }
+            .optional-section:has(.optional-toggle:not(:checked)),
+            .optional-section.section-hidden { display: none !important; }
+            .evidence-card:has(img.hidden) { display: none !important; }
+            .a4-page.hidden-by-pack,
+            .hidden-by-pack { display: none !important; }
+            .a4-page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                page-break-after: always !important;
+                border-radius: 0 !important;
+            }
+            .a4-page.names-standalone-page { height: auto !important; max-height: none !important; overflow: visible !important; }
+            .header-input { border: none !important; }
+            .resizable-ev-box { resize: none !important; overflow: hidden !important; }
+            .tool-chip:has(input:not(:checked)) { display: none !important; }
+            .tool-chip { border: none !important; background: transparent !important; padding: 2px 6px !important; }
+            .tool-chip input[type="checkbox"] { display: none !important; }
+            .tool-chip .check-mark { display: inline !important; }
+        }
+
+        @media (max-width: 820px) {
+            .a4-page { width: 98%; min-height: auto; margin: 12px auto; }
+        }
+    </style>
+</head>
+<body data-theme="teal" class="pb-12">
+
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-xl border-b border-slate-700 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-file-lines text-teal-400 text-xl"></i>
+                <h1 class="font-bold text-base sm:text-lg">منشئ التقارير والشواهد</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
+                    <i class="fa-solid fa-palette text-amber-400 text-sm"></i>
+                    <label for="themeSelect" class="text-xs text-slate-300 hidden sm:inline">التصميم:</label>
+                    <select id="themeSelect" onchange="changeTheme(this.value)" class="bg-slate-800 text-white text-xs font-bold outline-none cursor-pointer">
+                        <option value="teal">الأخضر التعليمي</option>
+                        <option value="navy">الكحلي الرسمي</option>
+                        <option value="maroon">العنابي والذهبي</option>
+                        <option value="purple">البنفسجي الحديث</option>
+                        <option value="emerald">الأخضر الزمردي</option>
+                        <option value="rose">الوردي الأنيق</option>
+                        <option value="gold">الذهبي الفاخر</option>
+                        <option value="sky">الأزرق السماوي</option>
+                        <option value="gray">الرمادي الهادئ</option>
+                        <option value="olive">الزيتي الهادئ</option>
+                        <option value="indigo">النيلي الملكي</option>
+                        <option value="copper">النحاسي الدافئ</option>
+                        <option value="mint">النعناعي المنعش</option>
+                        <option value="lavender">اللافندر</option>
+                        <option value="coral">المرجاني</option>
+                        <option value="tealblue">البترولي</option>
+                        <option value="plum">البرقوقي</option>
+                        <option value="charcoal">الفحمي</option>
+                        <option value="orange">البرتقالي الحيوي</option>
+                        <option value="amber">العنبر الذهبي</option>
+                        <option value="tangerine">اليوسفي المشرق</option>
+                    </select>
+                </div>
+
+                <div class="relative flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700" id="customReportDropdownWrapper">
+                    <span class="text-xs text-slate-300 hidden sm:inline">نوع التقرير:</span>
+                    <button type="button" id="customReportTrigger" onclick="toggleReportDropdown()" class="bg-slate-800 text-white text-xs font-bold outline-none cursor-pointer flex items-center gap-2 max-w-[200px] sm:max-w-[240px]">
+                        <span id="customReportSelectedLabel" class="truncate">تقرير برنامج (اعتزاز)</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-300 shrink-0"></i>
+                    </button>
+                    <div id="customReportMenu" class="hidden fixed sm:absolute top-16 sm:top-full right-2 left-2 sm:left-auto sm:right-0 sm:mt-2 sm:w-72 max-h-[75vh] sm:max-h-[65vh] overflow-y-auto bg-white rounded-xl shadow-2xl border border-slate-200 z-[999]"></div>
+                    <select id="reportTypeSelect" onchange="addNewReport(this.value)" class="hidden">
+                        <optgroup label="1. أداء الواجبات الوظيفية">
+                            <option value="perf-1-1">تقرير حصة النشاط</option>
+                            <option value="perf-1-2">تقرير تنفيذ إذاعة مدرسية</option>
+                            <option value="perf-1-3">تقرير الحفاظ على الدوام</option>
+                            <option value="perf-1-4">تقرير رفع الإجازات وفق النظام</option>
+                            <option value="perf-1-5">تقرير شغل حصص الانتظار</option>
+                            <option value="perf-1-6">تقرير المشاركة في اللجان المدرسية</option>
+                            <option value="perf-1-7">تقرير الالتزام بالمناوبة اليومية</option>
+                            <option value="perf-1-8">تقرير المشاركة في المناسبات الوطنية</option>
+                            <option value="perf-1-9">تقرير التواصل مع الإدارة المدرسية</option>
+                            <option value="perf-1-10">تقرير تقديم مبادرة للمدرسة</option>
+                            <option value="perf-1-11">تقرير الالتزام بالطابور الصباحي</option>
+                            <option value="perf-1-12">تقرير تفعيل منصة مدرستي</option>
+                        </optgroup>
+                        <optgroup label="2. التفاعل مع المجتمع المهني">
+                            <option value="perf-2-1">تقرير تبادل الزيارات</option>
+                            <option value="perf-2-2">تقرير مجتمعات التعلم</option>
+                            <option value="perf-2-3">تقرير تنفيذ درس تطبيقي</option>
+                            <option value="perf-2-4">تقرير حضور دورات وورش تدريبية</option>
+                            <option value="perf-2-5">تقرير تنفيذ برنامج تدريبي</option>
+                            <option value="perf-2-6">تقرير حضور المؤتمرات</option>
+                            <option value="perf-2-7">تقرير إنتاج معرفي ووسائل تعليمية</option>
+                            <option value="perf-2-8">تقرير ساعات التطوع</option>
+                            <option value="perf-2-9">تقرير الرخصة المهنية</option>
+                        </optgroup>
+                        <optgroup label="3. التفاعل مع أولياء الأمور">
+                            <option value="perf-3-1">تقرير التواصل مع ولي الأمر</option>
+                            <option value="perf-3-2">تقرير إشعار ولي الأمر عن مستوى ابنه</option>
+                            <option value="perf-3-3">تقرير حضور اجتماع أولياء الأمور</option>
+                            <option value="perf-3-4">تقرير تفعيل الخطة الأسبوعية</option>
+                            <option value="perf-3-5">تقرير إرسال استمارات الاستدعاء</option>
+                            <option value="perf-3-6">تقرير مشاركة أولياء الأمور في العملية التعليمية</option>
+                            <option value="perf-3-7">تقرير تفعيل سجل المتابعة</option>
+                        </optgroup>
+                        <optgroup label="4. التنوع في استراتيجيات التدريس">
+                            <option value="perf-4-1">تقرير تنفيذ استراتيجية</option>
+                            <option value="perf-4-2">تقرير تنفيذ أنشطة داخل الفصل</option>
+                            <option value="perf-4-3">تقرير دمج مهارات التفكير</option>
+                            <option value="perf-4-4">تقرير استراتيجيات الفهم القرائي</option>
+                            <option value="perf-4-5">تقرير ربط الدرس بالواقع</option>
+                        </optgroup>
+                        <optgroup label="5. تحسين نتائج المتعلمين">
+                            <option value="perf-5-1">تقرير نشاط إثرائي</option>
+                            <option value="perf-5-2">تقرير خطة علاجية</option>
+                            <option value="perf-5-3">تقرير تكريم المتميزين</option>
+                            <option value="perf-5-4">تقرير الاختبارات التشخيصية</option>
+                            <option value="perf-5-5">تقرير تحديد المهارات المفقودة</option>
+                            <option value="perf-5-6">تقرير ملفات الإنجاز</option>
+                            <option value="perf-5-7">تقرير تصحيح الكتب الدراسية</option>
+                            <option value="perf-5-8">تقرير تحليل النتائج وإعداد التقارير</option>
+                            <option value="perf-5-9">تقرير الاختبارات الوطنية ونافس</option>
+                        </optgroup>
+                        <optgroup label="6. إعداد وتنفيذ خطة التعلم">
+                            <option value="perf-6-1">تقرير أنشطة صفية</option>
+                            <option value="perf-6-2">تقرير خطة أسبوعية</option>
+                            <option value="perf-6-3">تقرير توزيع المنهج</option>
+                            <option value="perf-6-4">تقرير تحضير الدروس في المنصة</option>
+                            <option value="perf-6-5">تقرير تنفيذ الخطة العلاجية</option>
+                            <option value="perf-6-6">تقرير تنفيذ الخطة الإثرائية</option>
+                            <option value="perf-6-7">تقرير تنفيذ خطة النشاط</option>
+                        </optgroup>
+                        <optgroup label="7. توظيف تقنيات ووسائل التعلم المناسبة">
+                            <option value="perf-7-1">تقرير استخدام برنامج تقني</option>
+                            <option value="perf-7-2">تقرير دروس منصة مدرسية</option>
+                            <option value="perf-7-3">تقرير سجل مصادر التعلم</option>
+                            <option value="perf-7-4">تقرير وسائل وتقنيات التعلم</option>
+                            <option value="perf-7-5">تقرير تنمية مهارات التأمل والتفكير</option>
+                            <option value="perf-7-6">تقرير تطبيقات الذكاء الاصطناعي</option>
+                            <option value="perf-7-7">تقرير تفعيل قنوات عين</option>
+                            <option value="perf-7-8">تقرير الواجبات والاختبارات في منصة مدرستي</option>
+                        </optgroup>
+                        <optgroup label="8. تهيئة بيئة تعليمية">
+                            <option value="perf-8-1">تقرير درس تم تنفيذه</option>
+                            <option value="perf-8-2">تقرير تعليم تعاوني بين الطلاب</option>
+                            <option value="perf-8-3">تقرير تصنيف الطلاب</option>
+                            <option value="perf-8-4">تقرير تحفيز الطلاب</option>
+                            <option value="perf-8-5">تقرير بيئة تعليمية آمنة</option>
+                            <option value="perf-8-6">تقرير الأمان النفسي والاحترام المتبادل</option>
+                            <option value="perf-8-7">تقرير تعبير الطلاب ومشاركة أفكارهم</option>
+                            <option value="perf-8-8">تقرير إثارة الدافعية بأساليب التعلم</option>
+                        </optgroup>
+                        <optgroup label="9. الإدارة الصفية">
+                            <option value="perf-9-1">تقرير لكشف المتابعة</option>
+                            <option value="perf-9-2">تقرير توزيع وقت الحصة</option>
+                            <option value="perf-9-3">تقرير عرض القوانين الصفية</option>
+                            <option value="perf-9-4">تقرير تطبيق القوانين الصفية</option>
+                            <option value="perf-9-5">تقرير تعزيز الانضباط</option>
+                            <option value="perf-9-6">تقرير تنوع نبرات الصوت</option>
+                            <option value="perf-9-7">تقرير تنظيم الطلاب داخل الفصل</option>
+                        </optgroup>
+                        <optgroup label="10. تحليل نتائج المتعلمين وتشخيص مستواهم">
+                            <option value="perf-10-1">تقرير تحليل نتائج الطلاب</option>
+                            <option value="perf-10-2">تقرير تشخيص الطلاب حسب مستوياتهم</option>
+                            <option value="perf-10-3">تقرير فعالية التدريس</option>
+                            <option value="perf-10-4">تقرير تحديد نقاط القوة والضعف</option>
+                            <option value="perf-10-5">تقرير إشراك الطلاب في النتائج</option>
+                        </optgroup>
+                        <optgroup label="11. تنوع أساليب التقويم">
+                            <option value="perf-11-1">تقرير تنفيذ اختبار تحسن</option>
+                            <option value="perf-11-2">تقرير المشاركات بين الطلاب</option>
+                            <option value="perf-11-3">تقرير تنوع مصادر التقويم</option>
+                            <option value="perf-11-4">تقرير تنوع أساليب التقويم</option>
+                            <option value="perf-11-5">تقرير التغذية الراجعة</option>
+                            <option value="perf-11-6">تقرير التقويم التكويني والبنائي</option>
+                            <option value="perf-11-7">تقرير التقويم الختامي</option>
+                            <option value="perf-11-8">تقرير بناء الاختبارات الفصلية والنهائية</option>
+                        </optgroup>
+                        <optgroup label="التقارير الأساسية والفعاليات">
+                            <option value="program">تقرير برنامج (اعتزاز)</option>
+                            <option value="event">تقرير فعالية / مناسبة (اليوم الوطني)</option>
+                            <option value="initiative-volunteer">مبادرة تعزيز القيم بالعمل التطوعي</option>
+                            <option value="values-life">مبادرة قيمنا حياة</option>
+                            <option value="volunteer-community">تقرير مبادرة تطوعية / خدمة مجتمعية</option>
+                            <option value="saif-competition">معرض ومسابقة الابتكار (سيف)</option>
+                            <option value="morning-broadcast">تقرير إذاعة مدرسية / برنامج صباحي</option>
+                            <option value="student-club">تقرير نادي طلابي / نشاط لا صفي</option>
+                            <option value="school-safety">تقرير الأمن والسلامة / خطة إخلاء</option>
+                        </optgroup>
+                        <optgroup label="التقارير التعليمية وملف الإنجاز">
+                            <option value="applied-lesson">تقرير حصة تطبيقية / درس تطبيقي</option>
+                            <option value="higher-thinking">دمج مهارات التفكير العليا</option>
+                            <option value="mushaf-madrasati">استخدام تطبيق مصحف مدرستي</option>
+                            <option value="digital-platforms">تقرير تفعيل المنصات الرقمية (مدرستي / تيمز)</option>
+                            <option value="remedial-plan">تقرير خطة علاجية / إثرائية</option>
+                            <option value="gifted-care">تقرير رعاية الموهوبين والمتميزين</option>
+                            <option value="grade-sheets">تقرير كشوف الدرجات وتوثيق التقويم</option>
+                            <option value="exams-assessment">تقرير الاختبارات وأدوات التقويم</option>
+                            <option value="results-analysis">تقرير تحليل نتائج الطلاب</option>
+                            <option value="classroom-management">تقرير الإدارة الصفية والانضباط</option>
+                            <option value="feedback-report">تقرير التغذية الراجعة للطلاب</option>
+                            <option value="parent-meeting">تقرير شراكة أسرية / أولياء الأمور</option>
+                            <option value="school-councils">تقرير مجلس الآباء والمجالس المدرسية</option>
+                            <option value="peer-visit">تقرير زيارة تبادلية / صفية</option>
+                            <option value="workshop">تقرير ورشة عمل / دورة تدريبية</option>
+                            <option value="professional-dev">تقرير حضور دورة / تطوير مهني</option>
+                        </optgroup>
+                        <optgroup label="استراتيجيات التدريس المشهورة">
+                            <option value="strategy-flipped">استراتيجية: الفصل المقلوب (مفصل)</option>
+                            <option value="strat-brainstorming">استراتيجية: العصف الذهني</option>
+                            <option value="strat-cooperative">استراتيجية: التعلم التعاوني</option>
+                            <option value="strat-think-pair-share">استراتيجية: فكّر - زاوج - شارك</option>
+                            <option value="strat-role-play">استراتيجية: لعب الأدوار</option>
+                            <option value="strat-mind-map">استراتيجية: الخرائط الذهنية</option>
+                            <option value="strat-six-hats">استراتيجية: القبعات الست</option>
+                            <option value="strat-hot-seat">استراتيجية: الكرسي الساخن</option>
+                            <option value="strat-kwl">استراتيجية: جدول التعلم (KWL)</option>
+                            <option value="strat-discovery">استراتيجية: التعلم بالاكتشاف</option>
+                            <option value="strat-gamification">استراتيجية: التعلم باللعب</option>
+                            <option value="strat-jigsaw">استراتيجية: جيجسو (المجموعات المتكاملة)</option>
+                            <option value="strat-inquiry">استراتيجية: الاستقصاء العلمي</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
+                    <label for="fontSelect" class="text-xs text-slate-300">الخط:</label>
+                    <select id="fontSelect" onchange="changeDocumentFont(this.value)" class="bg-slate-800 text-white text-xs font-bold outline-none">
+                        <option value="'Tajawal', sans-serif">تجوّل</option>
+                        <option value="'Cairo', sans-serif">القاهرة</option>
+                        <option value="'Amiri', serif">أميري</option>
+                        <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex</option>
+                        <option value="'Noto Naskh Arabic', serif">نسخ عربي</option>
+                        <option value="'Aref Ruqaa', serif">الرقعة الأنيق</option>
+                        <option value="'Ruwudu', serif">النسخ الفخم</option>
+                        <option value="'Almarai', sans-serif">المراعي الواضح</option>
+                        <option value="'Alexandria', sans-serif">الإسكندرية الفاخر</option>
+                        <option value="'El Messiri', sans-serif">المسيري الأنيق</option>
+                        <option value="'Reem Kufi', sans-serif">الكوفي الراقي</option>
+                        <option value="'Readex Pro', sans-serif">ريديكس برو</option>
+                        <option value="'Mada', sans-serif">مدى العصري</option>
+                    </select>
+                    <div class="flex items-center gap-1 border-r border-slate-600 pr-2 mr-1">
+                        <span class="text-xs text-slate-300">حجم الخط:</span>
+                        <button type="button" onclick="adjustDocumentFontSize(-1)" class="w-7 h-7 rounded-md bg-slate-600 hover:bg-slate-500 text-white font-extrabold text-base">−</button>
+                        <span id="documentFontSizeValue" class="text-xs text-white font-bold min-w-[26px] text-center">16</span>
+                        <button type="button" onclick="adjustDocumentFontSize(1)" class="w-7 h-7 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-base">+</button>
+                    </div>
+                    <label for="headingColor" class="text-xs text-slate-300">العناوين</label>
+                    <input id="headingColor" type="color" value="#0f4c5c" onchange="changeDocumentColor('heading', this.value)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
+                    <label for="bodyColor" class="text-xs text-slate-300">النصوص</label>
+                    <input id="bodyColor" type="color" value="#1e293b" onchange="changeDocumentColor('body', this.value)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
+                    <button type="button" onclick="resetTypography()" class="text-xs text-white bg-slate-600 hover:bg-slate-500 px-2 py-1 rounded">الافتراضي</button>
+                </div>
+
+                <span id="autosaveStatus" class="text-xs font-bold text-emerald-200 px-1" role="status">الحفظ التلقائي مفعّل</span>
+
+                <button onclick="togglePreview(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>معاينة</span>
+                </button>
+
+                <button onclick="autoResizeAllTextareas(); packEvidenceIntoFirstPage(); setTimeout(() => window.print(), 80);" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>حفظ PDF / طباعة</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-slate-700/80 flex flex-wrap items-center justify-center gap-3 text-xs">
+            <span class="text-teal-300 font-bold flex items-center gap-1">
+                <i class="fa-solid fa-user-check"></i>
+                بيانات ثابتة لكل التقارير:
+            </span>
+            <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                <label for="globalSchoolInput" class="text-slate-300 font-bold">المدرسة:</label>
+                <input id="globalSchoolInput" type="text" oninput="updateGlobalIdentity('school', this.value)" class="bg-transparent text-white font-bold outline-none w-36 sm:w-44" placeholder="اسم المدرسة">
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                <label for="globalTeacherInput" class="text-slate-300 font-bold">المعلم:</label>
+                <input id="globalTeacherInput" type="text" oninput="updateGlobalIdentity('teacher', this.value)" class="bg-transparent text-white font-bold outline-none w-36 sm:w-44" placeholder="اسم المعلم / معد التقرير">
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                <label for="globalPrincipalInput" class="text-slate-300 font-bold">المدير:</label>
+                <input id="globalPrincipalInput" type="text" oninput="updateGlobalIdentity('principal', this.value)" class="bg-transparent text-white font-bold outline-none w-36 sm:w-44" placeholder="اسم مدير المدرسة">
+            </div>
+        </div>
+    </div>
+
+    <button id="exitPreviewBtn" onclick="togglePreview(false)" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-full shadow-2xl items-center gap-2 border border-slate-600 transition">
+        <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+        <span>العودة لوضع التعديل</span>
+    </button>
+
+    <div id="reportsContainer" class="px-2"></div>
+
+    <script>
+        const REPORTS_DB_NAME = 'ReportsEvidenceBuilderDB';
+        const REPORTS_STORE_NAME = 'saved-work';
+        const REPORTS_RECORD_KEY = 'main-document';
+        let autosaveTimer = null;
+        let reportsDatabase = null;
+        let documentFontSize = 16;
+
+        let savedHeader = ['وزارة التعليم', 'تعليم الرياض', 'ثانوية الأمير عبد المجيد بن عبد العزيز ( الرياض )', 'العام الدراسي 1448هـ', 'الفصل الدراسي الأول'];
+        let savedFooter = ['معد التقرير', 'أ/ عبدالعزيز بن موسى الفيفي', 'مدير المدرسة', 'د/ عبدالله بن ظافر الشهري'];
+
+        function openReportsDatabase() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('IndexedDB غير متاح'));
+                const request = indexedDB.open(REPORTS_DB_NAME, 1);
+                request.onupgradeneeded = () => {
+                    const db = request.result;
+                    if (!db.objectStoreNames.contains(REPORTS_STORE_NAME)) {
+                        db.createObjectStore(REPORTS_STORE_NAME);
+                    }
+                };
+                request.onsuccess = () => { reportsDatabase = request.result; resolve(reportsDatabase); };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function setAutosaveStatus(message, isError = false) {
+            const status = document.getElementById('autosaveStatus');
+            if (!status) return;
+            status.textContent = message;
+            status.className = `text-xs font-bold px-1 ${isError ? 'text-rose-200' : 'text-emerald-200'}`;
+        }
+
+        function autoResizeTextarea(el) {
+            if (!el) return;
+            el.rows = 1;
+            el.style.height = '0px';
+            el.style.height = Math.max(el.scrollHeight, 28) + 'px';
+        }
+
+        function autoResizeAllTextareas() {
+            document.querySelectorAll('#reportsContainer textarea.clean-textarea').forEach(autoResizeTextarea);
+        }
+
+        window.addEventListener('beforeprint', autoResizeAllTextareas);
+
+        function captureHeaderAndFooter() {
+            const container = document.getElementById('reportsContainer');
+            if (!container) return;
+            const hInputs = container.querySelectorAll('.official-header .header-input');
+            if (hInputs.length >= 5) {
+                savedHeader = Array.from(hInputs).slice(0, 5).map(el => el.tagName === 'INPUT' ? el.value : el.textContent.trim());
+            }
+            const fInputs = container.querySelectorAll('.footer-sigs input');
+            if (fInputs.length >= 4) {
+                savedFooter = Array.from(fInputs).slice(0, 4).map(el => el.value);
+            }
+            syncGlobalIdentityInputs();
+        }
+
+        function syncGlobalIdentityInputs() {
+            const schoolEl = document.getElementById('globalSchoolInput');
+            const teacherEl = document.getElementById('globalTeacherInput');
+            const principalEl = document.getElementById('globalPrincipalInput');
+            if (schoolEl && document.activeElement !== schoolEl) schoolEl.value = savedHeader[2] || '';
+            if (teacherEl && document.activeElement !== teacherEl) teacherEl.value = savedFooter[1] || '';
+            if (principalEl && document.activeElement !== principalEl) principalEl.value = savedFooter[3] || '';
+        }
+
+        function updateGlobalIdentity(field, value) {
+            if (field === 'school') {
+                savedHeader[2] = value;
+                document.querySelectorAll('.official-header').forEach(header => {
+                    const inputs = header.querySelectorAll('.header-input');
+                    if (inputs[2]) {
+                        if (inputs[2].tagName === 'INPUT') inputs[2].value = value;
+                        else inputs[2].textContent = value;
+                    }
+                });
+            } else if (field === 'teacher') {
+                savedFooter[1] = value;
+                document.querySelectorAll('.footer-sigs').forEach(footer => {
+                    const inputs = footer.querySelectorAll('input');
+                    if (inputs[1]) inputs[1].value = value;
+                });
+            } else if (field === 'principal') {
+                savedFooter[3] = value;
+                document.querySelectorAll('.footer-sigs').forEach(footer => {
+                    const inputs = footer.querySelectorAll('input');
+                    if (inputs[3]) inputs[3].value = value;
+                });
+            }
+            scheduleAutosave();
+        }
+
+        function getWorkSnapshot() {
+            const select = document.getElementById('reportTypeSelect');
+            return {
+                html: document.getElementById('reportsContainer').innerHTML,
+                reportType: select ? select.value : 'program',
+                savedHeader, savedFooter,
+                theme: document.body.getAttribute('data-theme') || 'teal',
+                font: document.documentElement.style.getPropertyValue('--document-font') || '',
+                headingColor: document.documentElement.style.getPropertyValue('--custom-heading-color') || '',
+                bodyColor: document.documentElement.style.getPropertyValue('--custom-body-color') || '',
+                fontSize: documentFontSize,
+                savedAt: new Date().toISOString()
+            };
+        }
+
+        async function persistWork(snapshot) {
+            try {
+                const db = reportsDatabase || await openReportsDatabase();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(REPORTS_STORE_NAME, 'readwrite');
+                    tx.objectStore(REPORTS_STORE_NAME).put(snapshot, REPORTS_RECORD_KEY);
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+                setAutosaveStatus('تم الحفظ تلقائياً ✓');
+            } catch (error) {
+                try {
+                    localStorage.setItem('reportsEvidenceBuilderBackup', JSON.stringify(snapshot));
+                    setAutosaveStatus('تم الحفظ الاحتياطي ✓');
+                } catch (_) {
+                    setAutosaveStatus('تعذر الحفظ', true);
+                }
+            }
+        }
+
+        function scheduleAutosave() {
+            setAutosaveStatus('جارٍ الحفظ…');
+            clearTimeout(autosaveTimer);
+            autosaveTimer = setTimeout(() => persistWork(getWorkSnapshot()), 650);
+        }
+
+        async function restoreSavedWork() {
+            let snapshot = null;
+            try {
+                const db = await openReportsDatabase();
+                snapshot = await new Promise((resolve, reject) => {
+                    const req = db.transaction(REPORTS_STORE_NAME, 'readonly').objectStore(REPORTS_STORE_NAME).get(REPORTS_RECORD_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (_) {
+                try { snapshot = JSON.parse(localStorage.getItem('reportsEvidenceBuilderBackup') || 'null'); } catch (__) {}
+            }
+
+            if (snapshot && snapshot.html) {
+                document.getElementById('reportsContainer').innerHTML = snapshot.html;
+                if (snapshot.theme) {
+                    document.body.setAttribute('data-theme', snapshot.theme);
+                    const themeSel = document.getElementById('themeSelect');
+                    if (themeSel) themeSel.value = snapshot.theme;
+                }
+                if (snapshot.font) {
+                    document.documentElement.style.setProperty('--document-font', snapshot.font);
+                    const fontSel = document.getElementById('fontSelect');
+                    if (fontSel) fontSel.value = snapshot.font;
+                }
+                if (snapshot.headingColor) {
+                    document.documentElement.style.setProperty('--custom-heading-color', snapshot.headingColor);
+                    const hc = document.getElementById('headingColor');
+                    if (hc) hc.value = snapshot.headingColor;
+                }
+                if (snapshot.bodyColor) {
+                    document.documentElement.style.setProperty('--custom-body-color', snapshot.bodyColor);
+                    const bc = document.getElementById('bodyColor');
+                    if (bc) bc.value = snapshot.bodyColor;
+                }
+                if (snapshot.fontSize) documentFontSize = Math.max(12, Math.min(22, Number(snapshot.fontSize)));
+                if (snapshot.reportType) {
+                    const sel = document.getElementById('reportTypeSelect');
+                    if (sel) sel.value = snapshot.reportType;
+                    syncCustomReportDropdown(snapshot.reportType);
+                }
+                if (Array.isArray(snapshot.savedHeader) && snapshot.savedHeader.length >= 5) savedHeader = snapshot.savedHeader;
+                if (Array.isArray(snapshot.savedFooter) && snapshot.savedFooter.length >= 4) savedFooter = snapshot.savedFooter;
+                captureHeaderAndFooter();
+                syncGlobalIdentityInputs();
+                applyDocumentFontSize();
+                autoResizeAllTextareas();
+                setAutosaveStatus('تم استرجاع آخر حفظ ✓');
+                return true;
+            }
+            return false;
+        }
+
+        document.addEventListener('input', event => {
+            if (event.target.closest('#reportsContainer')) {
+                if (event.target.tagName === 'TEXTAREA') autoResizeTextarea(event.target);
+                captureHeaderAndFooter();
+                scheduleAutosave();
+            }
+        });
+        document.addEventListener('change', event => {
+            if (event.target.closest('#reportsContainer')) scheduleAutosave();
+        });
+
+        function changeTheme(theme) { document.body.setAttribute('data-theme', theme); scheduleAutosave(); }
+        function changeDocumentFont(font) { document.documentElement.style.setProperty('--document-font', font); autoResizeAllTextareas(); scheduleAutosave(); }
+        function changeDocumentColor(type, color) {
+            document.documentElement.style.setProperty(type === 'heading' ? '--custom-heading-color' : '--custom-body-color', color);
+            scheduleAutosave();
+        }
+        function applyDocumentFontSize() {
+            document.querySelectorAll('.a4-page').forEach(page => page.style.setProperty('--document-font-size', `${documentFontSize}px`));
+            const indicator = document.getElementById('documentFontSizeValue');
+            if (indicator) indicator.textContent = documentFontSize;
+            autoResizeAllTextareas();
+        }
+        function adjustDocumentFontSize(step) { documentFontSize = Math.max(12, Math.min(22, documentFontSize + step)); applyDocumentFontSize(); scheduleAutosave(); }
+        function resetTypography() {
+            document.documentElement.style.removeProperty('--document-font');
+            document.documentElement.style.removeProperty('--custom-heading-color');
+            document.documentElement.style.removeProperty('--custom-body-color');
+            document.getElementById('fontSelect').value = "'Tajawal', sans-serif";
+            document.getElementById('headingColor').value = '#0f4c5c';
+            document.getElementById('bodyColor').value = '#1e293b';
+            documentFontSize = 16;
+            applyDocumentFontSize();
+            scheduleAutosave();
+        }
+        function togglePreview(enable) {
+            if (enable) {
+                autoResizeAllTextareas();
+                document.body.classList.add('preview-mode');
+                packEvidenceIntoFirstPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                restoreEvidenceToOwnPage();
+                document.body.classList.remove('preview-mode');
+                setTimeout(autoResizeAllTextareas, 50);
+            }
+        }
+
+        // تصعيد الشواهد تلقائياً إلى الفراغ في الصفحة الأولى عند المعاينة/الطباعة
+        function packEvidenceIntoFirstPage() {
+            const wrapper = document.querySelector('.report-wrapper');
+            if (!wrapper) return;
+            const firstPage = wrapper.querySelector('.a4-page');
+            const evidenceGrid = wrapper.querySelector('.evidence-grid');
+            const evidencePage = evidenceGrid?.closest('.a4-page');
+            if (!firstPage || !evidencePage || !evidenceGrid || evidencePage === firstPage) return;
+
+            // إعادة الشواهد أولاً لو كانت منقولة سابقاً لتجنب التكرار
+            if (firstPage.querySelector('.moved-evidence-wrap')) return;
+
+            const firstBody = firstPage.querySelector('.px-6');
+            const firstFooter = firstBody?.querySelector('.footer-sigs');
+            if (!firstBody || !firstFooter) return;
+
+            // حساب المساحة الفارغة المتاحة في الصفحة الأولى بدقة
+            const a4Height = 1122; // ارتفاع A4 القياسي بالبكسل عند 96dpi
+            const headerHeight = firstPage.querySelector('.official-header')?.getBoundingClientRect().height || 130;
+            let usedHeight = 0;
+            Array.from(firstBody.children).forEach(child => {
+                if (child !== firstFooter) {
+                    const style = window.getComputedStyle(child);
+                    if (style.display !== 'none') {
+                        const rect = child.getBoundingClientRect();
+                        usedHeight += (rect.height || child.offsetHeight || 0) + 12;
+                    }
+                }
+            });
+            const footerHeight = firstFooter.getBoundingClientRect().height || 70;
+            const freeSpace = a4Height - headerHeight - 60 - usedHeight - footerHeight;
+
+            // جلب الشواهد التي تحتوي على صور فقط (أو المحددة يدوياً للتصعيد)
+            const allCards = Array.from(evidenceGrid.querySelectorAll('.evidence-card'));
+            const filledCards = allCards.filter(c => {
+                const img = c.querySelector('img');
+                return img && !img.classList.contains('hidden') && img.getAttribute('src');
+            });
+
+            if (filledCards.length === 0) return;
+
+            // إذا كان هناك فراغ معقول أو شاهد/شاهدين فقط في الصفحة الثانية، صعّدهما فوراً للصفحة الأولى
+            if (freeSpace < 80 && filledCards.length > 2) return;
+
+            const safeFreeSpace = Math.max(220, freeSpace);
+
+            const movedWrap = document.createElement('div');
+            movedWrap.className = `moved-evidence-wrap grid ${filledCards.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-3 mt-2 mb-2`;
+            movedWrap.dataset.movedFromEvidence = 'true';
+            firstBody.insertBefore(movedWrap, firstFooter);
+
+            // ضبط ارتفاع الشواهد لتستغل الفراغ المتاح في الصفحة الأولى تماماً
+            const rowsNeeded = Math.ceil(filledCards.length / 2);
+            const targetBoxHeight = Math.min(460, Math.max(150, Math.floor((safeFreeSpace - (rowsNeeded * 45)) / rowsNeeded)));
+
+            filledCards.forEach(card => {
+                const box = card.querySelector('.resizable-ev-box');
+                if (box) {
+                    card.dataset.originalHeight = box.style.height || '';
+                    box.style.height = targetBoxHeight + 'px';
+                    box.style.minHeight = '120px';
+                    box.style.maxHeight = targetBoxHeight + 'px';
+                }
+                movedWrap.appendChild(card);
+            });
+
+            // إخفاء صفحة الشواهد الثانية تماماً إذا أُفرغت من الشواهد المرفقة
+            const remainingFilled = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).some(c => {
+                const img = c.querySelector('img');
+                return img && !img.classList.contains('hidden') && img.getAttribute('src');
+            });
+            if (!remainingFilled) {
+                evidencePage.classList.add('hidden-by-pack');
+                evidencePage.dataset.hiddenByPack = 'true';
+            }
+        }
+
+        // إعادة الشواهد إلى صفحتها الأصلية عند العودة لوضع التعديل
+        function restoreEvidenceToOwnPage() {
+            const wrapper = document.querySelector('.report-wrapper');
+            if (!wrapper) return;
+            const evidenceGrid = wrapper.querySelector('.evidence-grid');
+            const movedWrap = wrapper.querySelector('.moved-evidence-wrap');
+            if (movedWrap && evidenceGrid) {
+                Array.from(movedWrap.querySelectorAll('.evidence-card')).forEach(card => {
+                    const box = card.querySelector('.resizable-ev-box');
+                    if (box && card.dataset.originalHeight !== undefined) {
+                        box.style.height = card.dataset.originalHeight;
+                    }
+                    evidenceGrid.appendChild(card);
+                });
+                movedWrap.remove();
+            }
+            const hiddenPage = wrapper.querySelector('[data-hidden-by-pack="true"]');
+            if (hiddenPage) {
+                hiddenPage.classList.remove('hidden-by-pack');
+                hiddenPage.style.display = '';
+                delete hiddenPage.dataset.hiddenByPack;
+            }
+        }
+
+        window.addEventListener('beforeprint', () => {
+            autoResizeAllTextareas();
+            packEvidenceIntoFirstPage();
+        });
+        window.addEventListener('afterprint', () => {
+            if (!document.body.classList.contains('preview-mode')) {
+                restoreEvidenceToOwnPage();
+            }
+        });
+
+        function syncCustomReportDropdown(value) {
+            const select = document.getElementById('reportTypeSelect');
+            const label = document.getElementById('customReportSelectedLabel');
+            const menu = document.getElementById('customReportMenu');
+            if (select && label) {
+                const selectedOpt = Array.from(select.options).find(o => o.value === value);
+                if (selectedOpt) label.textContent = selectedOpt.textContent;
+            }
+            if (menu) {
+                menu.querySelectorAll('.report-menu-item').forEach(btn => btn.classList.toggle('active', btn.dataset.value === value));
+            }
+        }
+
+        function buildCustomReportMenu() {
+            const select = document.getElementById('reportTypeSelect');
+            const menu = document.getElementById('customReportMenu');
+            if (!select || !menu) return;
+            menu.innerHTML = '';
+
+            Array.from(select.children).forEach(group => {
+                if (group.tagName === 'OPTGROUP') {
+                    const header = document.createElement('div');
+                    header.className = 'report-group-header';
+                    header.textContent = group.label;
+                    menu.appendChild(header);
+
+                    Array.from(group.children).forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'report-menu-item' + (opt.value === select.value ? ' active' : '');
+                        btn.dataset.value = opt.value;
+                        btn.textContent = opt.textContent;
+                        btn.onclick = () => {
+                            select.value = opt.value;
+                            addNewReport(opt.value);
+                            closeReportDropdown();
+                        };
+                        menu.appendChild(btn);
+                    });
+                }
+            });
+            syncCustomReportDropdown(select.value);
+        }
+
+        function getMoeLogoSVG() {
+            return `
+            <svg viewBox="0 0 180 70" class="w-32 h-14 mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g fill="white" opacity="0.95">
+                    <circle cx="55" cy="14" r="3"/><circle cx="66" cy="12" r="3"/><circle cx="77" cy="11" r="3"/><circle cx="88" cy="12" r="3"/><circle cx="99" cy="14" r="3"/><circle cx="110" cy="12" r="3"/><circle cx="121" cy="14" r="3"/>
+                    <circle cx="50" cy="24" r="3.2"/><circle cx="61" cy="22" r="3.2"/><circle cx="72" cy="21" r="3.2"/><circle cx="83" cy="22" r="3.2"/><circle cx="94" cy="24" r="3.2"/><circle cx="105" cy="22" r="3.2"/><circle cx="116" cy="21" r="3.2"/><circle cx="127" cy="24" r="3.2"/>
+                    <circle cx="55" cy="34" r="3"/><circle cx="66" cy="32" r="3"/><circle cx="77" cy="31" r="3"/><circle cx="88" cy="32" r="3"/><circle cx="99" cy="34" r="3"/><circle cx="110" cy="32" r="3"/><circle cx="121" cy="34" r="3"/>
+                </g>
+                <text x="90" y="54" text-anchor="middle" fill="white" font-family="Tajawal, sans-serif" font-weight="700" font-size="14">وزارة التعليم</text>
+                <text x="90" y="66" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="8.5">Ministry of Education</text>
+            </svg>`;
+        }
+
+        function buildHeaderHTML(titleText) {
+            return `
+            <div class="official-header">
+                <div class="grid grid-cols-[1.5fr_auto_1fr] items-center gap-2 text-xs sm:text-sm font-bold">
+                    <div class="text-right space-y-0.5">
+                        <div contenteditable="true" class="header-input text-right font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[0]}</div>
+                        <div contenteditable="true" class="header-input text-right font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[1]}</div>
+                        <div contenteditable="true" class="header-input text-right font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[2]}</div>
+                    </div>
+                    <div class="text-center px-2">${getMoeLogoSVG()}</div>
+                    <div class="text-left space-y-0.5">
+                        <div contenteditable="true" class="header-input text-left font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[3]}</div>
+                        <div contenteditable="true" class="header-input text-left font-bold" oninput="captureHeaderAndFooter(); scheduleAutosave();">${savedHeader[4]}</div>
+                    </div>
+                </div>
+                <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 title-badge rounded-xl px-6 py-2 text-center">
+                    <div contenteditable="true" class="bg-transparent text-white font-bold text-sm sm:text-base text-center outline-none w-full min-w-[200px]" oninput="scheduleAutosave()">${titleText}</div>
+                </div>
+            </div>`;
+        }
+
+        function buildFooterHTML() {
+            return `
+            <div class="footer-sigs mt-auto pt-3 border-t border-slate-200 flex justify-between items-center text-center font-bold text-sm text-slate-800 px-2 gap-4">
+                <div class="flex flex-col items-center flex-1">
+                    <input type="text" class="w-full text-center font-extrabold outline-none bg-transparent text-slate-900" value="${savedFooter[0]}">
+                    <input type="text" class="w-full text-center font-bold outline-none bg-transparent text-slate-700" value="${savedFooter[1]}">
+                </div>
+                <div class="flex flex-col items-center flex-1">
+                    <input type="text" class="w-full text-center font-extrabold outline-none bg-transparent text-slate-900" value="${savedFooter[2]}">
+                    <input type="text" class="w-full text-center font-bold outline-none bg-transparent text-slate-700" value="${savedFooter[3]}">
+                </div>
+            </div>`;
+        }
+
+        function buildChecklistHTML(items, checkedIndices = [0, 1, 2]) {
+            return `<div class="tools-checklist">` + items.map((item, idx) => `
+                <label class="tool-chip">
+                    <input type="checkbox" ${checkedIndices.includes(idx) ? 'checked' : ''}>
+                    <span class="check-mark">✓</span>
+                    <span>${item}</span>
+                </label>`).join('') + `</div>`;
+        }
+
+        const defaultTools = ['جهاز عرض', 'جهاز حاسب', 'صور توضيحية', 'أدوات رياضية', 'كتاب', 'سبورة تقليدية', 'سبورة ذكية', 'بطاقات تعليمية', 'أوراق عمل', 'عرض تقديمي'];
+
+        function buildStrategyHTML(title, desc, goals, steps, tools = defaultTools, checked = [0, 1, 4, 6, 8]) {
+            return {
+                title,
+                body: `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                    <fieldset class="fieldset-box text-center"><legend>المادة</legend><input type="text" class="clean-input text-center font-bold" value="العلوم"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>الصف / الفصل</legend><input type="text" class="clean-input text-center font-bold" value="الأول ثانوي (1)"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>الفئة المستهدفة</legend><input type="text" class="clean-input text-center font-bold" value="الطلاب"></fieldset>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                    <fieldset class="fieldset-box text-center"><legend>موضوع الدرس</legend><input type="text" class="clean-input text-center font-bold" value="موضوع الدرس"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>مكان التنفيذ</legend><input type="text" class="clean-input text-center font-bold" value="الفصل"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>الوقت / التاريخ</legend><input type="text" class="clean-input text-center font-bold" value="الأحد 1448/05/12هـ"></fieldset>
+                </div>
+                <fieldset class="fieldset-box mb-3"><legend>الوسائل التعليمية المستخدمة</legend>${buildChecklistHTML(tools, checked)}</fieldset>
+                <fieldset class="fieldset-box mb-3"><legend>وصف الاستراتيجية</legend><textarea rows="2" class="clean-textarea">${desc}</textarea></fieldset>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <fieldset class="fieldset-box flex flex-col"><legend>أهداف الاستراتيجية</legend><textarea rows="3" class="clean-textarea">${goals}</textarea></fieldset>
+                    <fieldset class="fieldset-box flex flex-col"><legend>خطوات تنفيذ الاستراتيجية</legend><textarea rows="3" class="clean-textarea">${steps}</textarea></fieldset>
+                </div>`
+            };
+        }
+
+        function getReportTemplate(type) {
+            const strategies = {
+                'strategy-flipped': buildStrategyHTML('تنفيذ استراتيجية (الفصل المقلوب)', 'هي استراتيجية تعليمية تقوم على نقل مرحلة التعلم النظري إلى المنزل عبر مشاهدة المحتوى مسبقاً، ويخصص وقت الحصة للأنشطة التطبيقية والمناقشات التفاعلية.', '1. تمكين الطلاب من التعلم الذاتي.\n2. تعزيز دور الطالب كمشارك فعّال.\n3. رفع مستوى الأنشطة التطبيقية.', '1. إعداد فيديو تعليمي.\n2. مشاركة المحتوى قبل الحصة.\n3. مناقشة سريعة للاستفسارات.\n4. تنظيم عمل مجموعات للتطبيق العملي.', ['مقاطع فيديو تعليمية', 'منصة مدرستي', 'أنشطة تطبيقية', 'جهاز عرض', 'سبورة ذكية', 'أوراق عمل'], [0, 1, 2]),
+                'strat-brainstorming': buildStrategyHTML('تنفيذ استراتيجية (العصف الذهني)', 'توليد أكبر عدد من الأفكار والحلول الإبداعية حول موضوع محدد دون نقد مسبق.', '1. تنمية التفكير الإبداعي.\n2. تشجيع التعبير عن الآراء بحرية.', '1. طرح المشكلة.\n2. استقبال الأفكار وتدوينها.\n3. تصنيف الأفكار واختيار الأفضل.'),
+                'strat-cooperative': buildStrategyHTML('تنفيذ استراتيجية (التعلم التعاوني)', 'تنظيم الطلاب في مجموعات صغيرة للعمل معاً نحو هدف تعليمي مشترك.', '1. تنمية العمل الجماعي.\n2. رفع دافعية التعلم.', '1. تقسيم الطلاب لمجموعات.\n2. شرح المهمة.\n3. عرض نتاجات المجموعات.'),
+                'strat-think-pair-share': buildStrategyHTML('تنفيذ استراتيجية (فكّر - زاوج - شارك)', 'التفكير الفردي ثم المناقشة الثنائية ثم المشاركة مع الصف.', '1. إتاحة فرصة التفكير لكل طالب.\n2. تعزيز مهارة الحوار.', '1. طرح سؤال مفتوح.\n2. تفكير فردي.\n3. مناقشة ثنائية.\n4. مشاركة أمام الصف.'),
+                'strat-role-play': buildStrategyHTML('تنفيذ استراتيجية (لعب الأدوار)', 'تقمص أدوار شخصيات أو مواقف حياتية مرتبطة بالدرس.', '1. تقريب المفاهيم المجردة.\n2. تنمية الإلقاء والتعبير.', '1. اختيار الموقف.\n2. توزيع الأدوار.\n3. تنفيذ المشهد ومناقشته.'),
+                'strat-mind-map': buildStrategyHTML('تنفيذ استراتيجية (الخرائط الذهنية)', 'أداة بصرية لتنظيم المعلومات والأفكار بشكل متفرع.', '1. تسهيل الحفظ والتذكر.\n2. ربط الأفكار بصرياً.', '1. كتابة المفهوم المركزي.\n2. استنتاج الفروع الرئيسية والفرعية.'),
+                'strat-six-hats': buildStrategyHTML('تنفيذ استراتيجية (القبعات الست)', 'إطار تفكيري يقسم التفكير إلى ستة أنماط لتحليل الموضوع بشمولية.', '1. تنمية التفكير الشامل.\n2. تحسين اتخاذ القرار.', '1. عرض الموضوع.\n2. توزيع القبعات.\n3. تدوين الآراء والخروج بقرار.'),
+                'strat-hot-seat': buildStrategyHTML('تنفيذ استراتيجية (الكرسي الساخن)', 'نشاط يجلس فيه طالب في المنتصف ويجيب عن أسئلة زملائه.', '1. تعميق الفهم.\n2. التدريب على صياغة الأسئلة.', '1. اختيار الطالب.\n2. توجيه الأسئلة.\n3. تدوين المعلومات المستخلصة.'),
+                'strat-kwl': buildStrategyHTML('تنفيذ استراتيجية (جدول التعلم KWL)', 'جدول ثلاثي: ماذا أعرف؟ ماذا أريد أن أعرف؟ ماذا تعلمت؟', '1. تفعيل الخبرات السابقة.\n2. متابعة الفهم الذاتي.', '1. تعبئة عمود ماذا أعرف.\n2. تدوين التساؤلات.\n3. تعبئة عمود ماذا تعلمت.'),
+                'strat-discovery': buildStrategyHTML('تنفيذ استراتيجية (التعلم بالاكتشاف)', 'التوصل إلى المفهوم عبر الملاحظة والتجربة والتفكير الموجه.', '1. تنمية البحث العلمي.\n2. زيادة ثبات المعلومات.', '1. تهيئة موقف تعليمي.\n2. جمع البيانات.\n3. صياغة القاعدة.'),
+                'strat-gamification': buildStrategyHTML('تنفيذ استراتيجية (التعلم باللعب)', 'توظيف الألعاب التعليمية لتحقيق أهداف الدرس وزيادة الحماس.', '1. رفع الدافعية.\n2. تعزيز التنافس الشريف.', '1. اختيار اللعبة.\n2. شرح القوانين.\n3. التنفيذ والتكريم.'),
+                'strat-jigsaw': buildStrategyHTML('تنفيذ استراتيجية (جيجسو - المجموعات المتكاملة)', 'توزيع الدرس لأجزاء يتخصص فيها خبراء ثم يعودون لمجموعاتهم الأم.', '1. تعزيز المسؤولية.\n2. تنمية التدريس بين الأقران.', '1. تقسيم الدرس.\n2. تجمع الخبراء.\n3. العودة للمجموعة الأم.'),
+                'strat-inquiry': buildStrategyHTML('تنفيذ استراتيجية (الاستقصاء العلمي)', 'طرح سؤال، وضع فرضيات، جمع أدلة، واستخلاص الاستنتاجات.', '1. تنمية التفكير العلمي.\n2. حل المشكلات بالأدلة.', '1. طرح سؤال استقصائي.\n2. صياغة الفرضيات.\n3. اختبار الفرضيات وعرض النتائج.')
+            };
+            if (strategies[type]) return strategies[type];
+
+            const customTitles = {
+                'perf-1-1': 'تقرير حصة النشاط', 'perf-1-2': 'تقرير تنفيذ إذاعة مدرسية', 'perf-1-3': 'تقرير الحفاظ على الدوام', 'perf-1-4': 'تقرير رفع الإجازات وفق النظام', 'perf-1-5': 'تقرير شغل حصص الانتظار', 'perf-1-6': 'تقرير المشاركة في اللجان المدرسية', 'perf-1-7': 'تقرير الالتزام بالمناوبة اليومية', 'perf-1-8': 'تقرير المشاركة في المناسبات الوطنية', 'perf-1-9': 'تقرير التواصل مع الإدارة المدرسية', 'perf-1-10': 'تقرير تقديم مبادرة للمدرسة', 'perf-1-11': 'تقرير الالتزام بالطابور الصباحي', 'perf-1-12': 'تقرير تفعيل منصة مدرستي',
+                'perf-2-1': 'تقرير تبادل الزيارات', 'perf-2-2': 'تقرير مجتمعات التعلم', 'perf-2-3': 'تقرير تنفيذ درس تطبيقي', 'perf-2-4': 'تقرير حضور دورات وورش تدريبية', 'perf-2-5': 'تقرير تنفيذ برنامج تدريبي', 'perf-2-6': 'تقرير حضور المؤتمرات', 'perf-2-7': 'تقرير إنتاج معرفي ووسائل تعليمية', 'perf-2-8': 'تقرير ساعات التطوع', 'perf-2-9': 'تقرير الرخصة المهنية',
+                'perf-3-1': 'تقرير التواصل مع ولي الأمر', 'perf-3-2': 'تقرير إشعار ولي الأمر عن مستوى ابنه', 'perf-3-3': 'تقرير حضور اجتماع أولياء الأمور', 'perf-3-4': 'تقرير تفعيل الخطة الأسبوعية', 'perf-3-5': 'تقرير إرسال استمارات الاستدعاء', 'perf-3-6': 'تقرير مشاركة أولياء الأمور في العملية التعليمية', 'perf-3-7': 'تقرير تفعيل سجل المتابعة',
+                'perf-4-1': 'تقرير تنفيذ استراتيجية', 'perf-4-2': 'تقرير تنفيذ أنشطة داخل الفصل', 'perf-4-3': 'تقرير دمج مهارات التفكير', 'perf-4-4': 'تقرير استراتيجيات الفهم القرائي', 'perf-4-5': 'تقرير ربط الدرس بالواقع',
+                'perf-5-1': 'تقرير نشاط إثرائي', 'perf-5-2': 'تقرير خطة علاجية', 'perf-5-3': 'تقرير تكريم المتميزين', 'perf-5-4': 'تقرير الاختبارات التشخيصية', 'perf-5-5': 'تقرير تحديد المهارات المفقودة', 'perf-5-6': 'تقرير ملفات الإنجاز', 'perf-5-7': 'تقرير تصحيح الكتب الدراسية', 'perf-5-8': 'تقرير تحليل النتائج وإعداد التقارير', 'perf-5-9': 'تقرير الاختبارات الوطنية ونافس',
+                'perf-6-1': 'تقرير أنشطة صفية', 'perf-6-2': 'تقرير خطة أسبوعية', 'perf-6-3': 'تقرير توزيع المنهج', 'perf-6-4': 'تقرير تحضير الدروس في المنصة', 'perf-6-5': 'تقرير تنفيذ الخطة العلاجية', 'perf-6-6': 'تقرير تنفيذ الخطة الإثرائية', 'perf-6-7': 'تقرير تنفيذ خطة النشاط',
+                'perf-7-1': 'تقرير استخدام برنامج تقني', 'perf-7-2': 'تقرير دروس منصة مدرسية', 'perf-7-3': 'تقرير سجل مصادر التعلم', 'perf-7-4': 'تقرير وسائل وتقنيات التعلم', 'perf-7-5': 'تقرير تنمية مهارات التأمل والتفكير', 'perf-7-6': 'تقرير تطبيقات الذكاء الاصطناعي', 'perf-7-7': 'تقرير تفعيل قنوات عين', 'perf-7-8': 'تقرير الواجبات والاختبارات في منصة مدرستي',
+                'perf-8-1': 'تقرير درس تم تنفيذه', 'perf-8-2': 'تقرير تعليم تعاوني بين الطلاب', 'perf-8-3': 'تقرير تصنيف الطلاب', 'perf-8-4': 'تقرير تحفيز الطلاب', 'perf-8-5': 'تقرير بيئة تعليمية آمنة', 'perf-8-6': 'تقرير الأمان النفسي والاحترام المتبادل', 'perf-8-7': 'تقرير تعبير الطلاب ومشاركة أفكارهم', 'perf-8-8': 'تقرير إثارة الدافعية بأساليب التعلم',
+                'perf-9-1': 'تقرير لكشف المتابعة', 'perf-9-2': 'تقرير توزيع وقت الحصة', 'perf-9-3': 'تقرير عرض القوانين الصفية', 'perf-9-4': 'تقرير تطبيق القوانين الصفية', 'perf-9-5': 'تقرير تعزيز الانضباط', 'perf-9-6': 'تقرير تنوع نبرات الصوت', 'perf-9-7': 'تقرير تنظيم الطلاب داخل الفصل',
+                'perf-10-1': 'تقرير تحليل نتائج الطلاب', 'perf-10-2': 'تقرير تشخيص الطلاب حسب مستوياتهم', 'perf-10-3': 'تقرير فعالية التدريس', 'perf-10-4': 'تقرير تحديد نقاط القوة والضعف', 'perf-10-5': 'تقرير إشراك الطلاب في النتائج',
+                'perf-11-1': 'تقرير تنفيذ اختبار تحسن', 'perf-11-2': 'تقرير المشاركات بين الطلاب', 'perf-11-3': 'تقرير تنوع مصادر التقويم', 'perf-11-4': 'تقرير تنوع أساليب التقويم', 'perf-11-5': 'تقرير التغذية الراجعة', 'perf-11-6': 'تقرير التقويم التكويني والبنائي', 'perf-11-7': 'تقرير التقويم الختامي', 'perf-11-8': 'تقرير بناء الاختبارات الفصلية والنهائية',
+                'applied-lesson': 'تقرير تنفيذ حصة تطبيقية / درس تطبيقي', 'workshop': 'تقرير تنفيذ ورشة عمل / دورة تدريبية', 'remedial-plan': 'تقرير خطة علاجية / إثرائية للطلاب', 'peer-visit': 'تقرير زيارة تبادلية / صفية', 'parent-meeting': 'تقرير شراكة أسرية / لقاء أولياء الأمور', 'results-analysis': 'تقرير تحليل نتائج الطلاب', 'volunteer-community': 'تقرير مبادرة تطوعية / خدمة مجتمعية', 'gifted-care': 'تقرير رعاية الموهوبين والمتميزين', 'morning-broadcast': 'تقرير إذاعة مدرسية / برنامج صباحي', 'digital-platforms': 'تقرير تفعيل المنصات الرقمية (مدرستي / تيمز)', 'school-safety': 'تقرير الأمن والسلامة / خطة إخلاء', 'student-club': 'تقرير نادي طلابي / نشاط لا صفي', 'grade-sheets': 'تقرير كشوف الدرجات وتوثيق التقويم', 'classroom-management': 'تقرير الإدارة الصفية والانضباط', 'feedback-report': 'تقرير التغذية الراجعة للطلاب', 'school-councils': 'تقرير اجتماع مجلس الآباء والمجالس المدرسية', 'professional-dev': 'تقرير حضور دورة / برنامج تطوير مهني', 'event': 'تقرير الاحتفاء باليوم الوطني 96', 'higher-thinking': 'تقرير دمج مهارات التفكير العليا', 'exams-assessment': 'تقرير الاختبارات وأدوات التقويم', 'initiative-volunteer': 'تقرير تنفيذ مبادرة تعزيز القيم بالعمل التطوعي', 'values-life': 'تقرير تنفيذ مبادرة قيمنا حياة', 'mushaf-madrasati': 'تقرير استخدام تطبيق مصحف مدرستي', 'saif-competition': 'تقرير معرض ومسابقة الأمن والابتكار العالمية (سيف)'
+            };
+
+            const reportTitle = customTitles[type] || 'تقرير تنفيذ برنامج «اعتزاز»';
+
+            if (['perf-2-4', 'perf-2-5', 'perf-2-6', 'workshop', 'professional-dev', 'perf-3-3', 'parent-meeting', 'school-councils'].includes(type)) {
+                const isMeeting = ['perf-3-3', 'parent-meeting', 'school-councils'].includes(type);
+                return {
+                    title: reportTitle,
+                    evidenceTitle: `شواهد ${reportTitle}`,
+                    body: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>${isMeeting ? 'نوع الاجتماع' : 'الجهة المنظمة'}</legend><input type="text" class="clean-input text-center font-bold" value="${isMeeting ? 'حضوري / عن بُعد' : 'إدارة التدريب التربوي'}"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>${isMeeting ? 'عدد الحضور' : 'عدد الساعات'}</legend><input type="text" class="clean-input text-center font-bold" value="${isMeeting ? '25' : '15 ساعة'}"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>مقر التنفيذ</legend><input type="text" class="clean-input text-center font-bold" value="${isMeeting ? 'قاعة الاجتماعات' : 'مركز التدريب'}"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>التاريخ</legend><input type="text" class="clean-input text-center font-bold" value="1448/05/12هـ"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3"><legend>أبرز المحاور والموضوعات</legend><textarea rows="2" class="clean-textarea">${isMeeting ? '1. استعراض مستوى الطلاب.\n2. مناقشة الخطط العلاجية والإثرائية.' : '1. أسس التخطيط للتدريس الفعّال.\n2. توظيف التقنية والتعلم النشط.'}</textarea></fieldset>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box flex flex-col"><legend>الأهداف والمخرجات</legend><textarea rows="2" class="clean-textarea">${isMeeting ? '1. توحيد الجهود بين المدرسة والأسرة.\n2. رفع مستوى التحصيل الدراسي.' : '1. اكتساب مهارات تعليمية حديثة.\n2. تحسين جودة التنفيذ داخل الصف.'}</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>${isMeeting ? 'القرارات والتوصيات' : 'التوصيات ونقل الأثر'}</legend><textarea rows="2" class="clean-textarea">${isMeeting ? '1. استمرار التواصل الدوري.\n2. تكريم الطلاب المتحسنين.' : '1. تطبيق المهارات المكتسبة.\n2. نقل الخبرة للزملاء.'}</textarea></fieldset>
+                    </div>`
+                };
+            }
+
+            if (['perf-2-1', 'perf-2-3', 'applied-lesson', 'peer-visit'].includes(type)) {
+                return {
+                    title: reportTitle,
+                    evidenceTitle: `شواهد ${reportTitle}`,
+                    body: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>المادة</legend><input type="text" class="clean-input text-center font-bold" value="الرياضيات"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الصف / الفصل</legend><input type="text" class="clean-input text-center font-bold" value="الثاني ثانوي (1)"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الحصة</legend><input type="text" class="clean-input text-center font-bold" value="الثالثة"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>التاريخ</legend><input type="text" class="clean-input text-center font-bold" value="1448/05/15هـ"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3"><legend>الاستراتيجيات المطبقة</legend>${buildChecklistHTML(['التعلم التعاوني', 'فكّر - زاوج - شارك', 'الخرائط الذهنية', 'العصف الذهني', 'الفصل المقلوب', 'الربط بالواقع'], [0,1,3,5])}</fieldset>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box flex flex-col"><legend>نقاط القوة ومظاهر التميز</legend><textarea rows="2" class="clean-textarea">1. التخطيط الجيد والتهيئة المشوقة.\n2. التنوع في استراتيجيات التعلم النشط.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>التوصيات وفرص التحسين</legend><textarea rows="2" class="clean-textarea">1. تعميم التجربة المتميزة.\n2. الاستمرار في تبادل الزيارات.</textarea></fieldset>
+                    </div>
+                    ${buildOptionalNamesSectionHTML('أسماء وتواقيع المعلمين الزائرين / الحضور', 'اسم المعلم الزائر / الحاضر', 'التخصص', true)}`
+                };
+            }
+
+            if (['perf-3-1', 'perf-3-2', 'perf-3-5', 'perf-3-7'].includes(type)) {
+                return {
+                    title: reportTitle,
+                    evidenceTitle: `شواهد ${reportTitle}`,
+                    body: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <fieldset class="fieldset-box text-center"><legend>عدد الإشعارات</legend><input type="text" class="clean-input text-center font-bold" value="12"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>عدد المستجيبين</legend><input type="text" class="clean-input text-center font-bold" value="11"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>نسبة الاستجابة</legend><input type="text" class="clean-input text-center font-bold" value="91.6%"></fieldset>
+                        <fieldset class="fieldset-box text-center"><legend>الفترة الزمنية</legend><input type="text" class="clean-input text-center font-bold" value="الفصل الأول 1448هـ"></fieldset>
+                    </div>
+                    <fieldset class="fieldset-box mb-3"><legend>وسائل التواصل المعتمدة</legend>${buildChecklistHTML(['منصة مدرستي', 'رسائل نصية / واتساب رسمي', 'اتصال هاتفي', 'خطاب رسمي / استدعاء', 'لقاء حضوري'], [0,1,2,4])}</fieldset>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <fieldset class="fieldset-box flex flex-col"><legend>أغراض وموضوعات التواصل</legend><textarea rows="2" class="clean-textarea">1. إطلاع ولي الأمر على مستوى التحصيل الدراسي.</textarea></fieldset>
+                        <fieldset class="fieldset-box flex flex-col"><legend>الأثر والنتائج والتوصيات</legend><textarea rows="2" class="clean-textarea">1. تحسن ملموس في متابعة الواجبات والاستذكار.</textarea></fieldset>
+                    </div>`
+                };
+            }
+
+            return {
+                title: reportTitle,
+                evidenceTitle: `شواهد ${reportTitle}`,
+                body: `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                    <fieldset class="fieldset-box text-center"><legend>المجال</legend><input type="text" class="clean-input text-center font-bold" value="${type === 'program' ? 'الهوية الوطنية' : 'الأداء الوظيفي'}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>الشعار / النوع</legend><input type="text" class="clean-input text-center font-bold" value="${type === 'program' ? 'يامال العز' : 'توثيق رسمي'}"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>الفئة المستهدفة</legend><input type="text" class="clean-input text-center font-bold" value="الطلاب"></fieldset>
+                    <fieldset class="fieldset-box text-center"><legend>التاريخ</legend><input type="text" class="clean-input text-center font-bold" value="5 رجب 1448هـ"></fieldset>
+                </div>
+                <fieldset class="fieldset-box mb-3"><legend>الوصف / المقدمة</legend><textarea rows="2" class="clean-textarea">تم تنفيذ «${reportTitle}» ضمن مجالات أداء الواجبات الوظيفية بهدف رفع جودة العملية التعليمية وتحقيق نواتج التعلم المستهدفة.</textarea></fieldset>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <fieldset class="fieldset-box flex flex-col"><legend>الأهداف</legend><textarea rows="3" class="clean-textarea">1. تحقيق أهداف «${reportTitle}» بدقة وكفاءة.\n2. رفع مستوى الأداء والجودة.\n3. توثيق المنجزات في ملف الإنجاز.</textarea></fieldset>
+                    <fieldset class="fieldset-box flex flex-col"><legend>الإجراءات / الأنشطة المنفذة</legend><textarea rows="3" class="clean-textarea">1. التخطيط المسبق وإعداد المتطلبات.\n2. التنفيذ والمتابعة.\n3. التوثيق وحفظ الشواهد.</textarea></fieldset>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <fieldset class="fieldset-box flex flex-col"><legend>النتائج والأثر</legend><textarea rows="3" class="clean-textarea">1. تحقق الأهداف المخطط لها بنسبة 95%.\n2. تفاعل إيجابي وملموس من المستفيدين.</textarea></fieldset>
+                    <fieldset class="fieldset-box flex flex-col"><legend>التوصيات</legend><textarea rows="3" class="clean-textarea">1. الاستمرار في التنفيذ والتطوير.\n2. مشاركة الممارسات الناجحة مع الزملاء.</textarea></fieldset>
+                </div>`
+            };
+        }
+
+        function buildOptionalNamesSectionHTML(sectionTitle = 'أسماء وتواقيع المشاركين / الحضور', colLabel = 'الاسم', roleLabel = 'الصفة / التخصص', defaultChecked = false) {
+            return `
+            <fieldset class="fieldset-box mb-3 optional-section ${defaultChecked ? '' : 'section-hidden'}" data-separate-page="false">
+                <legend class="flex flex-wrap items-center gap-2">
+                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-slate-100 px-2 py-0.5 rounded border border-slate-300 text-xs font-bold text-slate-700">
+                        <input type="checkbox" class="optional-toggle accent-teal-700 w-3.5 h-3.5" ${defaultChecked ? 'checked' : ''} onchange="toggleOptionalSection(this)">
+                        <span>إظهار</span>
+                    </label>
+                    <label class="edit-only inline-flex items-center gap-1.5 cursor-pointer bg-amber-50 px-2 py-0.5 rounded border border-amber-300 text-xs font-bold text-amber-800">
+                        <input type="checkbox" class="separate-page-toggle accent-amber-600 w-3.5 h-3.5" onchange="toggleSeparateNamesPage(this)">
+                        <span>في صفحة مستقلة (رقم 2)</span>
+                    </label>
+                    <span contenteditable="true" class="outline-none" oninput="scheduleAutosave()">${sectionTitle}</span>
+                </legend>
+                <div class="optional-content pt-1" style="opacity: ${defaultChecked ? '1' : '0.4'};">
+                    <table class="w-full text-xs border-collapse border border-slate-300 text-center">
+                        <thead>
+                            <tr class="bg-slate-100 font-bold">
+                                <th class="border border-slate-300 p-1.5 w-10">م</th>
+                                <th class="border border-slate-300 p-1.5">${colLabel}</th>
+                                <th class="border border-slate-300 p-1.5 w-36">${roleLabel}</th>
+                                <th class="border border-slate-300 p-1.5 w-40">التوقيع</th>
+                                <th class="border border-slate-300 p-1.5 w-12 edit-only">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visitorsTableBody">
+                            <tr>
+                                <td class="border border-slate-300 p-1 font-bold visitor-num">1</td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="${roleLabel}"></td>
+                                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="edit-only mt-2 flex justify-start">
+                        <button type="button" onclick="addVisitorRow()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-teal-700"></i>
+                            <span>إضافة اسم</span>
+                        </button>
+                    </div>
+                </div>
+            </fieldset>`;
+        }
+
+        function toggleSeparateNamesPage(checkbox) {
+            const section = checkbox.closest('.optional-section');
+            const wrapper = document.querySelector('.report-wrapper');
+            if (!section || !wrapper) return;
+            const firstPage = wrapper.querySelector('.a4-page');
+            const evidencePage = wrapper.querySelector('.evidence-grid')?.closest('.a4-page');
+            const existingNamesPage = wrapper.querySelector('.names-standalone-page');
+
+            if (checkbox.checked) {
+                const showToggle = section.querySelector('.optional-toggle');
+                if (showToggle && !showToggle.checked) { showToggle.checked = true; toggleOptionalSection(showToggle); }
+                if (!existingNamesPage && evidencePage) {
+                    const reportTitle = firstPage.querySelector('.title-badge div')?.textContent.trim() || 'التقرير';
+                    const namesPage = document.createElement('div');
+                    namesPage.className = 'a4-page names-standalone-page';
+                    namesPage.innerHTML = `${buildHeaderHTML('كشف الأسماء والتواقيع - ' + reportTitle)}<div class="px-6 pt-10 pb-5 flex-1 flex flex-col names-page-body">${buildFooterHTML()}</div>`;
+                    wrapper.insertBefore(namesPage, evidencePage);
+                    const body = namesPage.querySelector('.names-page-body');
+                    body.insertBefore(section, body.querySelector('.footer-sigs'));
+                    applyDocumentFontSize();
+                }
+            } else if (existingNamesPage) {
+                const firstPageBody = firstPage.querySelector('.px-6');
+                firstPageBody.insertBefore(section, firstPageBody.querySelector('.footer-sigs'));
+                existingNamesPage.remove();
+            }
+            scheduleAutosave();
+        }
+
+        function previewEvidenceImage(input, imgId, placeholderId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.getElementById(imgId);
+                    const ph = document.getElementById(placeholderId);
+                    if (img) { img.src = e.target.result; img.classList.remove('hidden'); }
+                    if (ph) ph.classList.add('hidden');
+                    scheduleAutosave();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeEvidenceCard(btn) {
+            const card = btn.closest('.evidence-card');
+            if (!card) return;
+            card.remove();
+            scheduleAutosave();
+        }
+
+        function toggleOptionalSection(checkbox) {
+            const section = checkbox.closest('.optional-section');
+            if (!section) return;
+            const content = section.querySelector('.optional-content');
+            if (content) content.style.opacity = checkbox.checked ? '1' : '0.4';
+            section.classList.toggle('section-hidden', !checkbox.checked);
+            if (!checkbox.checked) {
+                const sepToggle = section.querySelector('.separate-page-toggle');
+                if (sepToggle && sepToggle.checked) { sepToggle.checked = false; toggleSeparateNamesPage(sepToggle); }
+            }
+            scheduleAutosave();
+        }
+
+        function addVisitorRow() {
+            const tbody = document.getElementById('visitorsTableBody');
+            if (!tbody) return;
+            const newCount = tbody.querySelectorAll('tr').length + 1;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="border border-slate-300 p-1 font-bold visitor-num">${newCount}</td>
+                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center font-bold" placeholder="أدخل الاسم..."></td>
+                <td class="border border-slate-300 p-1"><input type="text" class="clean-input text-center" placeholder="الصفة / التخصص"></td>
+                <td class="border border-slate-300 p-1"><div class="h-6"></div></td>
+                <td class="border border-slate-300 p-1 edit-only"><button type="button" onclick="removeVisitorRow(this)" class="text-rose-600 hover:text-rose-800 font-bold">✕</button></td>`;
+            tbody.appendChild(tr);
+            const sepToggle = tbody.closest('.optional-section')?.querySelector('.separate-page-toggle');
+            if (newCount > 5 && sepToggle && !sepToggle.checked) { sepToggle.checked = true; toggleSeparateNamesPage(sepToggle); }
+            scheduleAutosave();
+        }
+
+        function removeVisitorRow(btn) {
+            const tbody = document.getElementById('visitorsTableBody');
+            const tr = btn.closest('tr');
+            if (!tbody || !tr || tbody.querySelectorAll('tr').length <= 1) return;
+            tr.remove();
+            const remainingRows = tbody.querySelectorAll('tr');
+            remainingRows.forEach((row, idx) => { const n = row.querySelector('.visitor-num'); if (n) n.textContent = idx + 1; });
+            const sepToggle = tbody.closest('.optional-section')?.querySelector('.separate-page-toggle');
+            if (remainingRows.length <= 5 && sepToggle && sepToggle.checked) { sepToggle.checked = false; toggleSeparateNamesPage(sepToggle); }
+            scheduleAutosave();
+        }
+
+        function toggleReportDropdown() { const menu = document.getElementById('customReportMenu'); if (menu) menu.classList.toggle('hidden'); }
+        function closeReportDropdown() { const menu = document.getElementById('customReportMenu'); if (menu) menu.classList.add('hidden'); }
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('customReportDropdownWrapper');
+            if (wrapper && !wrapper.contains(e.target)) closeReportDropdown();
+        });
+
+        function addNewReport(type = 'program') {
+            captureHeaderAndFooter();
+            const select = document.getElementById('reportTypeSelect');
+            if (select) select.value = type;
+            syncCustomReportDropdown(type);
+
+            const container = document.getElementById('reportsContainer');
+            if (!container) return;
+
+            const tpl = getReportTemplate(type);
+            const evidenceTitle = tpl.evidenceTitle || `شواهد ${tpl.title}`;
+            const hasOptionalSection = tpl.body.includes('optional-section');
+            const extraOptionalSection = hasOptionalSection ? '' : buildOptionalNamesSectionHTML('أسماء وتواقيع المشاركين / الحضور', 'الاسم', 'الصفة / التخصص', false);
+            const uniqueId = Date.now();
+
+            container.innerHTML = `
+                <div class="report-wrapper">
+                    <div class="a4-page">
+                        ${buildHeaderHTML(tpl.title)}
+                        <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
+                            ${tpl.body}
+                            ${extraOptionalSection}
+                            ${buildFooterHTML()}
+                        </div>
+                    </div>
+
+                    <div class="a4-page">
+                        ${buildHeaderHTML(evidenceTitle)}
+                        <div class="px-6 pt-10 pb-5 flex-1 flex flex-col">
+                            <div class="evidence-grid grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
+                                ${[1, 2, 3, 4].map(num => `
+                                    <div class="evidence-card fieldset-box flex flex-col">
+                                        <div class="flex items-center justify-between gap-1 mb-1.5 px-1">
+                                            <span contenteditable="true" class="evidence-title font-bold text-sm outline-none" oninput="scheduleAutosave()">شاهد رقم (${num})</span>
+                                            <div class="edit-only flex items-center gap-1">
+                                                <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded border border-slate-300">
+                                                    <i class="fa-solid fa-image ml-1"></i>إضافة صورة
+                                                    <input type="file" accept="image/*" class="hidden" onchange="previewEvidenceImage(this, 'ev-img-${uniqueId}-${num}', 'ev-ph-${uniqueId}-${num}')">
+                                                </label>
+                                                <button type="button" onclick="removeEvidenceCard(this)" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2 py-1 rounded border border-rose-200" title="حذف هذا الشاهد">✕</button>
+                                            </div>
+                                        </div>
+                                        <div class="resizable-ev-box border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex items-center justify-center relative overflow-hidden">
+                                            <div id="ev-ph-${uniqueId}-${num}" class="text-center text-slate-400 text-xs p-3">
+                                                <i class="fa-regular fa-image text-3xl mb-1 block"></i>
+                                                اضغط "إضافة صورة" لإرفاق الشاهد
+                                            </div>
+                                            <img id="ev-img-${uniqueId}-${num}" src="" alt="شاهد ${num}" class="hidden w-full h-full object-contain">
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ${buildFooterHTML()}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            applyDocumentFontSize();
+            autoResizeAllTextareas();
+            scheduleAutosave();
+        }
+
+        window.onload = async function () {
+            buildCustomReportMenu();
+            const restored = await restoreSavedWork();
+            if (!restored) addNewReport('program');
+            syncGlobalIdentityInputs();
+            autoResizeAllTextareas();
+            setTimeout(autoResizeAllTextareas, 200);
+            try { await openReportsDatabase(); } catch (_) {}
+        };
+    </script>
+</body>
+</html>
