@@ -778,76 +778,80 @@
             }
         }
 
-        // تصعيد الشواهد تلقائياً إلى الفراغ في الصفحة الأولى عند المعاينة/الطباعة
+        // تصعيد الشواهد إلى المساحة الفعلية المتبقية أسفل محتوى الصفحة الأولى
         function packEvidenceIntoFirstPage() {
             const wrapper = document.querySelector('.report-wrapper');
             if (!wrapper) return;
+
             const firstPage = wrapper.querySelector('.a4-page');
             const evidenceGrid = wrapper.querySelector('.evidence-grid');
             const evidencePage = evidenceGrid?.closest('.a4-page');
             if (!firstPage || !evidencePage || !evidenceGrid || evidencePage === firstPage) return;
-
-            // إعادة الشواهد أولاً لو كانت منقولة سابقاً لتجنب التكرار
             if (firstPage.querySelector('.moved-evidence-wrap')) return;
 
             const firstBody = firstPage.querySelector('.px-6');
             const firstFooter = firstBody?.querySelector('.footer-sigs');
             if (!firstBody || !firstFooter) return;
 
-            // حساب المساحة الفارغة المتاحة في الصفحة الأولى بدقة
-            const a4Height = 1122; // ارتفاع A4 القياسي بالبكسل عند 96dpi
-            const headerHeight = firstPage.querySelector('.official-header')?.getBoundingClientRect().height || 130;
-            let usedHeight = 0;
-            Array.from(firstBody.children).forEach(child => {
-                if (child !== firstFooter) {
-                    const style = window.getComputedStyle(child);
-                    if (style.display !== 'none') {
-                        const rect = child.getBoundingClientRect();
-                        usedHeight += (rect.height || child.offsetHeight || 0) + 12;
-                    }
-                }
+            // لا ننقل إلا الشواهد التي تحتوي فعلاً على صورة ظاهرة.
+            const filledCards = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).filter(card => {
+                const img = card.querySelector('img');
+                return img && !img.classList.contains('hidden') &&
+                       img.getAttribute('src') && img.getAttribute('src').trim() !== '';
             });
-            const footerHeight = firstFooter.getBoundingClientRect().height || 70;
-            const freeSpace = a4Height - headerHeight - 60 - usedHeight - footerHeight;
+            if (!filledCards.length) return;
 
-            // جلب الشواهد التي تحتوي على صور فقط (أو المحددة يدوياً للتصعيد)
-            const allCards = Array.from(evidenceGrid.querySelectorAll('.evidence-card'));
-            const filledCards = allCards.filter(c => {
-                const img = c.querySelector('img');
-                return img && !img.classList.contains('hidden') && img.getAttribute('src');
+            // قياس الفراغ الحقيقي بين آخر عنصر في التقرير والتوقيعات،
+            // بدلاً من تقديره من ارتفاع A4 الثابت الذي يختلف بين المعاينة والطباعة.
+            const footerTop = firstFooter.getBoundingClientRect().top;
+            const visibleContent = Array.from(firstBody.children).filter(child => {
+                if (child === firstFooter) return false;
+                const style = getComputedStyle(child);
+                return style.display !== 'none' && style.visibility !== 'hidden';
             });
+            const contentBottom = visibleContent.reduce((bottom, child) => {
+                return Math.max(bottom, child.getBoundingClientRect().bottom);
+            }, firstBody.getBoundingClientRect().top);
 
-            if (filledCards.length === 0) return;
-
-            // إذا كان هناك فراغ معقول أو شاهد/شاهدين فقط في الصفحة الثانية، صعّدهما فوراً للصفحة الأولى
-            if (freeSpace < 80 && filledCards.length > 2) return;
-
-            const safeFreeSpace = Math.max(220, freeSpace);
+            const availableGap = footerTop - contentBottom;
+            // اترك هامشاً آمناً قبل التوقيعات، ولا تصعّد الشواهد إذا لم تتسع.
+            const usableSpace = availableGap - 18;
+            const rowsNeeded = Math.ceil(filledCards.length / 2);
+            const rowGaps = Math.max(0, rowsNeeded - 1) * 12;
+            const cardTitleAllowance = 42;
+            const minImageHeight = 115;
+            const requiredHeight = rowsNeeded * (cardTitleAllowance + minImageHeight) + rowGaps;
+            if (usableSpace < requiredHeight) return;
 
             const movedWrap = document.createElement('div');
             movedWrap.className = `moved-evidence-wrap grid ${filledCards.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-3 mt-2 mb-2`;
             movedWrap.dataset.movedFromEvidence = 'true';
             firstBody.insertBefore(movedWrap, firstFooter);
 
-            // ضبط ارتفاع الشواهد لتستغل الفراغ المتاح في الصفحة الأولى تماماً
-            const rowsNeeded = Math.ceil(filledCards.length / 2);
-            const targetBoxHeight = Math.min(460, Math.max(150, Math.floor((safeFreeSpace - (rowsNeeded * 45)) / rowsNeeded)));
+            const boxHeight = Math.max(
+                minImageHeight,
+                Math.min(420, Math.floor((usableSpace - rowGaps) / rowsNeeded) - cardTitleAllowance)
+            );
 
             filledCards.forEach(card => {
                 const box = card.querySelector('.resizable-ev-box');
                 if (box) {
+                    // حفظ كل القيم الأصلية لإعادتها كما كانت عند إغلاق المعاينة.
                     card.dataset.originalHeight = box.style.height || '';
-                    box.style.height = targetBoxHeight + 'px';
-                    box.style.minHeight = '120px';
-                    box.style.maxHeight = targetBoxHeight + 'px';
+                    card.dataset.originalMinHeight = box.style.minHeight || '';
+                    card.dataset.originalMaxHeight = box.style.maxHeight || '';
+                    box.style.height = boxHeight + 'px';
+                    box.style.minHeight = minImageHeight + 'px';
+                    box.style.maxHeight = boxHeight + 'px';
                 }
                 movedWrap.appendChild(card);
             });
 
-            // إخفاء صفحة الشواهد الثانية تماماً إذا أُفرغت من الشواهد المرفقة
-            const remainingFilled = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).some(c => {
-                const img = c.querySelector('img');
-                return img && !img.classList.contains('hidden') && img.getAttribute('src');
+            // أخفِ صفحة الشواهد فقط إذا لم يبقَ فيها أي شاهد مصوّر.
+            const remainingFilled = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).some(card => {
+                const img = card.querySelector('img');
+                return img && !img.classList.contains('hidden') &&
+                       img.getAttribute('src') && img.getAttribute('src').trim() !== '';
             });
             if (!remainingFilled) {
                 evidencePage.classList.add('hidden-by-pack');
@@ -866,6 +870,11 @@
                     const box = card.querySelector('.resizable-ev-box');
                     if (box && card.dataset.originalHeight !== undefined) {
                         box.style.height = card.dataset.originalHeight;
+                        box.style.minHeight = card.dataset.originalMinHeight || '';
+                        box.style.maxHeight = card.dataset.originalMaxHeight || '';
+                        delete card.dataset.originalHeight;
+                        delete card.dataset.originalMinHeight;
+                        delete card.dataset.originalMaxHeight;
                     }
                     evidenceGrid.appendChild(card);
                 });
