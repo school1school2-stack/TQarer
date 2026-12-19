@@ -148,8 +148,9 @@
             flex: 0 0 auto !important;
         }
         .report-wrapper > .a4-page:first-of-type .clean-textarea {
-            min-height: 85px;
-            overflow-y: hidden;
+            min-height: 48px;
+            overflow-y: auto;
+            box-sizing: border-box;
         }
 
         /* الترويسة الرسمية المتدرجة */
@@ -195,8 +196,11 @@
             border: none;
             outline: none;
             font-size: 0.92rem;
-            line-height: 1.65;
+            line-height: 1.5;
             resize: none;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: break-word;
         }
         .clean-input:focus, .clean-textarea:focus {
             background-color: #f8fafc;
@@ -706,6 +710,24 @@
                     <span>إضافة شاهد</span>
                 </button>
 
+                <!-- زر مكتبة التقارير المحفوظة -->
+                <button type="button" onclick="openLibraryModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="حفظ وعرض جميع تقاريرك في مكان واحد">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>تقاريري المحفوظة</span>
+                    <span id="libraryCountBadge" class="bg-slate-900/60 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+
+                <!-- زرا تصدير واستيراد نسخة احتياطية (JSON) -->
+                <button type="button" onclick="exportBackupJSON()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-600" title="تنزيل نسخة احتياطية واحدة تجمع كل تقاريرك">
+                    <i class="fa-solid fa-download text-amber-300"></i>
+                    <span>تصدير نسخة</span>
+                </button>
+                <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-600" title="استرجاع نسخة احتياطية سابقة">
+                    <i class="fa-solid fa-upload text-emerald-300"></i>
+                    <span>استيراد نسخة</span>
+                    <input type="file" accept="application/json,.json" class="hidden" onchange="importBackupJSON(this)">
+                </label>
+
                 <!-- زر حفظ PDF / طباعة -->
                 <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
                     <i class="fa-solid fa-file-pdf"></i>
@@ -740,6 +762,29 @@
         <span>العودة لوضع التعديل</span>
     </button>
 
+    <!-- نافذة مكتبة التقارير المحفوظة -->
+    <div id="libraryModal" class="no-print hidden fixed inset-0 z-[1000] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-amber-400"></i>
+                    <h2 class="font-bold text-base">مكتبة تقاريري المحفوظة</h2>
+                </div>
+                <button type="button" onclick="closeLibraryModal()" class="text-slate-300 hover:text-white text-lg px-2">✕</button>
+            </div>
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs text-slate-600 font-medium">كل الصور المرفقة تُحفظ داخل التقرير، فلو حذفتها من جهازك تبقى موجودة هنا.</p>
+                <button type="button" onclick="saveCurrentToLibrary()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>حفظ التقرير الحالي في المكتبة</span>
+                </button>
+            </div>
+            <div id="libraryList" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+                <!-- تُعرض التقارير هنا -->
+            </div>
+        </div>
+    </div>
+
     <!-- حاوية التقرير -->
     <div id="reportsContainer" class="px-2"></div>
 
@@ -747,11 +792,12 @@
         const REPORTS_DB_NAME = 'ReportsEvidenceBuilderDB';
         const REPORTS_STORE_NAME = 'saved-work';
         const REPORTS_RECORD_KEY = 'main-document';
+        const REPORTS_LIBRARY_KEY = 'reports-library';
         let autosaveTimer = null;
         let reportsDatabase = null;
         let documentFontSize = 16;
-
-        // بيانات الترويسة والتذييل الثابتة
+        let savedLibrary = [];
+        let currentReportId = null;
         let savedHeader = ['وزارة التعليم', 'تعليم الرياض', 'ثانوية الأمير عبد المجيد بن عبد العزيز ( الرياض )', 'العام الدراسي 1448هـ', 'الفصل الدراسي الأول'];
         let savedFooter = ['معد التقرير', 'أ/ عبدالعزيز بن موسى الفيفي', 'مدير المدرسة', 'د/ عبدالله بن ظافر الشهري'];
 
@@ -871,6 +917,182 @@
             autosaveTimer = setTimeout(() => persistWork(getWorkSnapshot()), 650);
         }
 
+        /* --- إدارة مكتبة التقارير المحفوظة --- */
+        function updateLibraryBadge() {
+            const badge = document.getElementById('libraryCountBadge');
+            if (badge) badge.textContent = savedLibrary.length;
+        }
+
+        async function loadLibrary() {
+            try {
+                const db = reportsDatabase || await openReportsDatabase();
+                const data = await new Promise((resolve, reject) => {
+                    const req = db.transaction(REPORTS_STORE_NAME, 'readonly')
+                        .objectStore(REPORTS_STORE_NAME).get(REPORTS_LIBRARY_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+                savedLibrary = Array.isArray(data) ? data : [];
+            } catch (_) {
+                try {
+                    const raw = localStorage.getItem('reportsEvidenceBuilderLibrary');
+                    savedLibrary = raw ? JSON.parse(raw) : [];
+                } catch (__) {
+                    savedLibrary = [];
+                }
+            }
+            updateLibraryBadge();
+        }
+
+        async function persistLibrary() {
+            try {
+                const db = reportsDatabase || await openReportsDatabase();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(REPORTS_STORE_NAME, 'readwrite');
+                    tx.objectStore(REPORTS_STORE_NAME).put(savedLibrary, REPORTS_LIBRARY_KEY);
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {
+                try {
+                    localStorage.setItem('reportsEvidenceBuilderLibrary', JSON.stringify(savedLibrary));
+                } catch (__) {}
+            }
+            updateLibraryBadge();
+        }
+
+        function getCurrentReportTitle() {
+            const titleEl = document.querySelector('#reportsContainer .a4-page .title-badge div');
+            if (titleEl && titleEl.textContent.trim()) return titleEl.textContent.trim();
+            const label = document.getElementById('customReportSelectedLabel');
+            return label ? label.textContent.trim() : 'تقرير بدون عنوان';
+        }
+
+        async function saveCurrentToLibrary() {
+            captureHeaderAndFooter();
+            const snap = getWorkSnapshot();
+            const title = getCurrentReportTitle();
+            const now = new Date().toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'short' });
+            const existingIdx = currentReportId ? savedLibrary.findIndex(r => r.id === currentReportId) : -1;
+
+            if (existingIdx >= 0) {
+                savedLibrary[existingIdx] = { ...savedLibrary[existingIdx], title, updatedAt: now, snapshot: snap };
+            } else {
+                const id = 'rep-' + Date.now();
+                currentReportId = id;
+                savedLibrary.unshift({ id, title, updatedAt: now, snapshot: snap });
+            }
+            await persistLibrary();
+            renderLibraryList();
+            setAutosaveStatus('تم حفظ التقرير في المكتبة ✓');
+        }
+
+        function renderLibraryList() {
+            const list = document.getElementById('libraryList');
+            if (!list) return;
+            if (!savedLibrary.length) {
+                list.innerHTML = `<div class="text-center text-slate-400 py-10 text-sm">لا توجد تقارير محفوظة بعد.<br>اضغط «حفظ التقرير الحالي في المكتبة» لإضافة أول تقرير.</div>`;
+                return;
+            }
+            list.innerHTML = savedLibrary.map(item => `
+                <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm hover:border-teal-400 transition">
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-slate-800 text-sm truncate">${item.title}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">آخر حفظ: ${item.updatedAt || ''}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openFromLibrary('${item.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">فتح</button>
+                        <button type="button" onclick="deleteFromLibrary('${item.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-200">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function openFromLibrary(id) {
+            const item = savedLibrary.find(r => r.id === id);
+            if (!item || !item.snapshot) return;
+            currentReportId = item.id;
+            await persistWork(item.snapshot);
+            await restoreSavedWork();
+            closeLibraryModal();
+            setAutosaveStatus(`تم فتح: ${item.title} ✓`);
+        }
+
+        async function deleteFromLibrary(id) {
+            savedLibrary = savedLibrary.filter(r => r.id !== id);
+            if (currentReportId === id) currentReportId = null;
+            await persistLibrary();
+            renderLibraryList();
+            setAutosaveStatus('تم حذف التقرير من المكتبة ✓');
+        }
+
+        function openLibraryModal() {
+            const modal = document.getElementById('libraryModal');
+            if (!modal) return;
+            renderLibraryList();
+            modal.classList.remove('hidden');
+        }
+
+        function closeLibraryModal() {
+            const modal = document.getElementById('libraryModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // تصدير نسخة احتياطية واحدة تجمع التقرير المفتوح + كامل المكتبة بصيغة JSON
+        function exportBackupJSON() {
+            try {
+                captureHeaderAndFooter();
+                const payload = {
+                    version: 2,
+                    snapshot: getWorkSnapshot(),
+                    library: savedLibrary,
+                    exportedAt: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const datePart = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `مكتبة-التقارير-والشواهد-${datePart}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                setAutosaveStatus('تم تصدير النسخة الشاملة ✓');
+            } catch (error) {
+                setAutosaveStatus('تعذر تصدير النسخة', true);
+            }
+        }
+
+        // استيراد نسخة احتياطية سابقة (تدعم النسخة الفردية القديمة والنسخة الشاملة للمكتبة)
+        function importBackupJSON(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const snapshot = data && data.snapshot ? data.snapshot : data;
+                    if (!snapshot || !snapshot.html) {
+                        setAutosaveStatus('ملف النسخة الاحتياطية غير صالح', true);
+                        return;
+                    }
+                    if (Array.isArray(data.library)) {
+                        savedLibrary = data.library;
+                        await persistLibrary();
+                    }
+                    await persistWork(snapshot);
+                    await restoreSavedWork();
+                    setAutosaveStatus('تم استيراد النسخة والمكتبة ✓');
+                } catch (error) {
+                    setAutosaveStatus('تعذر قراءة ملف النسخة', true);
+                } finally {
+                    input.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
         async function restoreSavedWork() {
             let snapshot = null;
             try {
@@ -946,17 +1168,32 @@
                 scheduleAutosave();
             }
         });
-        document.addEventListener('change', event => {
-            if (event.target.closest('#reportsContainer')) scheduleAutosave();
-        });
-
-        /* ضبط ارتفاع حقول النص تلقائياً لتتكيف مع كمية النص دون فراغات زائدة */
+        /* ضبط ارتفاع حقول النص تلقائياً لتتكيف مع كمية النص دون قص أو اختفاء أي سطر */
         function autoResizeTextarea(el) {
             if (!el) return;
             el.style.height = 'auto';
-            el.style.height = Math.max(el.scrollHeight, 85) + 'px';
+            const computed = window.getComputedStyle(el);
+            const paddingY = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0);
+            const borderY = (parseFloat(computed.borderTopWidth) || 0) + (parseFloat(computed.borderBottomWidth) || 0);
+            const minH = el.classList.contains('compact-field') ? 28 : 48;
+            const nextHeight = Math.max(el.scrollHeight + paddingY + borderY + 4, minH);
+            el.style.height = nextHeight + 'px';
+        }
+        /* تحويل حقول الإدخال الصغيرة (input) داخل المربعات إلى textarea تلتف تلقائياً حتى لا يختفي النص */
+        function upgradeCompactInputs() {
+            document.querySelectorAll('#reportsContainer .fieldset-box input.clean-input').forEach(inp => {
+                if (inp.closest('table')) return; // إبقاء حقول الجداول كما هي
+                const ta = document.createElement('textarea');
+                ta.className = inp.className.replace('clean-input', 'clean-textarea compact-field');
+                ta.rows = 1;
+                ta.value = inp.value;
+                ta.placeholder = inp.placeholder || '';
+                if (inp.getAttribute('oninput')) ta.setAttribute('oninput', inp.getAttribute('oninput'));
+                inp.replaceWith(ta);
+            });
         }
         function autoResizeAllTextareas() {
+            upgradeCompactInputs();
             document.querySelectorAll('#reportsContainer .clean-textarea').forEach(autoResizeTextarea);
         }
 
@@ -966,6 +1203,7 @@
         }
         function changeDocumentFont(font) {
             document.documentElement.style.setProperty('--document-font', font);
+            setTimeout(autoResizeAllTextareas, 60);
             scheduleAutosave();
         }
         function changeDocumentColor(type, color) {
@@ -979,6 +1217,7 @@
             });
             const indicator = document.getElementById('documentFontSizeValue');
             if (indicator) indicator.textContent = documentFontSize;
+            setTimeout(autoResizeAllTextareas, 30);
         }
         function adjustDocumentFontSize(step) {
             documentFontSize = Math.max(12, Math.min(22, documentFontSize + step));
@@ -2170,6 +2409,7 @@
 
         // إنشاء وعرض التقرير المختار (الصفحة الأولى للتقرير + الصفحة الأخيرة للشواهد)
         function addNewReport(type = 'program') {
+            currentReportId = null;
             captureHeaderAndFooter();
             const select = document.getElementById('reportTypeSelect');
             if (select) select.value = type;
@@ -2239,10 +2479,19 @@
 
         window.onload = async function () {
             buildCustomReportMenu();
+            try { await openReportsDatabase(); } catch (_) {}
+            await loadLibrary();
             const restored = await restoreSavedWork();
             if (!restored) addNewReport('program');
             syncGlobalIdentityInputs();
-            try { await openReportsDatabase(); } catch (_) {}
+            setTimeout(autoResizeAllTextareas, 150);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => autoResizeAllTextareas());
+            }
+            window.addEventListener('resize', () => {
+                clearTimeout(window._resizeTextareaTimer);
+                window._resizeTextareaTimer = setTimeout(autoResizeAllTextareas, 100);
+            });
         };
     </script>
 </body>
