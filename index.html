@@ -211,18 +211,48 @@
 
         .resizable-ev-box {
             resize: both;
-            overflow: auto;
+            overflow: hidden;
             min-width: 140px;
             min-height: 140px;
             max-width: 100%;
-            height: 365px;
+            height: auto;
+            width: 100%;
+            padding: 6px;
         }
+        /* إطار الشاهد يتبع أبعاد الصورة/المحتوى بدلاً من فرض ارتفاع موحد */
+        .resizable-ev-box img:not(.hidden) {
+            display: block;
+            width: auto !important;
+            height: auto !important;
+            max-width: 100% !important;
+            max-height: 420px;
+            object-fit: contain;
+            margin: auto;
+        }
+        .resizable-ev-box:has(img:not(.hidden)) {
+            min-height: 0;
+        }
+
+        .evidence-link { display:block; margin-top:7px; padding:6px 9px; border:1px solid #cbd5e1; border-radius:7px; background:#f8fafc; color:#075985 !important; font-size:11px; line-height:1.5; overflow-wrap:anywhere; text-decoration:underline; }
+        .moved-evidence-wrap { display:block !important; width:100%; flex:0 0 auto !important; margin:10px 0 8px !important; break-inside:avoid; page-break-inside:avoid; }
+        .moved-evidence-wrap .evidence-card { display:grid !important; grid-template-columns:minmax(0, 1fr) minmax(120px, 38%); align-items:center; gap:8px; padding:7px 9px !important; break-inside:avoid; page-break-inside:avoid; }
+        .moved-evidence-wrap .evidence-card > div:first-child { grid-column:1 / -1; margin:0 !important; }
+        .moved-evidence-wrap .resizable-ev-box { grid-column:2; grid-row:2; min-height:0 !important; height:104px !important; max-height:104px !important; padding:3px !important; }
+        .moved-evidence-wrap .evidence-link { grid-column:1; grid-row:2; margin:0 !important; max-height:96px; overflow:hidden; }
+        .moved-evidence-wrap .evidence-link.hidden { display:none !important; }
+        .moved-evidence-wrap .resizable-ev-box:has(img.hidden) { display:none !important; }
+        .moved-evidence-wrap .evidence-card:has(img.hidden) { grid-template-columns:1fr; }
+        .moved-evidence-wrap .evidence-card:has(img.hidden) .evidence-link { grid-column:1 / -1; grid-row:2; }
+        @media print { .moved-evidence-wrap { display:block !important; } .moved-evidence-wrap .evidence-card { break-inside:avoid !important; page-break-inside:avoid !important; } }
+        .evidence-link-input { width:100%; min-width:0; border:1px solid #cbd5e1; border-radius:6px; padding:5px 7px; font-size:11px; direction:ltr; text-align:left; background:#fff; }
+        .evidence-card:has(.evidence-link:not(.hidden)):has(img.hidden) .resizable-ev-box { min-height:48px; height:48px; }
+        @media print { .evidence-link-input { display:none !important; } .evidence-link { display:block !important; color:#075985 !important; } }
 
         body.preview-mode { background-color: #cbd5e1; }
         body.preview-mode .no-print, body.preview-mode .edit-only { display: none !important; }
         body.preview-mode .optional-section:has(.optional-toggle:not(:checked)),
         body.preview-mode .optional-section.section-hidden { display: none !important; }
-        body.preview-mode .evidence-card:has(img.hidden) { display: none !important; }
+        body.preview-mode .evidence-card:has(img.hidden):not(:has(.evidence-link:not(.hidden))) { display: none !important; }
         body.preview-mode .tool-chip { border: none !important; background: transparent !important; padding: 2px 6px !important; }
         body.preview-mode .tool-chip input[type="checkbox"] { display: none !important; }
         body.preview-mode .tool-chip .check-mark { display: inline !important; }
@@ -243,7 +273,7 @@
             .no-print, .edit-only, #exitPreviewBtn { display: none !important; }
             .optional-section:has(.optional-toggle:not(:checked)),
             .optional-section.section-hidden { display: none !important; }
-            .evidence-card:has(img.hidden) { display: none !important; }
+            .evidence-card:has(img.hidden):not(:has(.evidence-link:not(.hidden))) { display: none !important; }
             .a4-page.hidden-by-pack,
             .hidden-by-pack { display: none !important; }
             .a4-page {
@@ -500,14 +530,14 @@
                     <button type="button" onclick="resetTypography()" class="text-xs text-white bg-slate-600 hover:bg-slate-500 px-2 py-1 rounded">الافتراضي</button>
                 </div>
 
-                <span id="autosaveStatus" class="text-xs font-bold text-emerald-200 px-1" role="status">الحفظ التلقائي مفعّل</span>
+                <span id="autosaveStatus" class="text-xs font-bold text-emerald-200 px-1" role="status">لا يُحفظ التقرير في المتصفح — احفظه PDF على جهازك</span>
 
                 <button onclick="togglePreview(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
                     <i class="fa-solid fa-eye"></i>
                     <span>معاينة</span>
                 </button>
 
-                <button onclick="autoResizeAllTextareas(); packEvidenceIntoFirstPage(); setTimeout(() => window.print(), 80);" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+                <button onclick="autoResizeAllTextareas(); packEvidenceIntoFirstPage(); setTimeout(() => window.print(), 250);" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
                     <i class="fa-solid fa-file-pdf"></i>
                     <span>حفظ PDF / طباعة</span>
                 </button>
@@ -671,62 +701,32 @@
             }
         }
 
+        // لا يتم حفظ محتوى التقارير في ذاكرة المتصفح.
+        // الحفظ النهائي يكون عبر طباعة/تصدير PDF إلى جهاز المستخدم فقط.
         function scheduleAutosave() {
-            setAutosaveStatus('جارٍ الحفظ…');
             clearTimeout(autosaveTimer);
-            autosaveTimer = setTimeout(() => persistWork(getWorkSnapshot()), 650);
+            setAutosaveStatus('الحفظ في المتصفح متوقف — احفظ التقرير PDF على جهازك');
+        }
+
+        async function clearOldBrowserWork() {
+            // إزالة النسخة القديمة التي كانت تُسترجع تلقائياً من IndexedDB.
+            try {
+                const db = await openReportsDatabase();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(REPORTS_STORE_NAME, 'readwrite');
+                    tx.objectStore(REPORTS_STORE_NAME).delete(REPORTS_RECORD_KEY);
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {}
+            // إزالة النسخة الاحتياطية القديمة من localStorage.
+            try {
+                localStorage.removeItem('reportsEvidenceBuilderBackup');
+            } catch (_) {}
         }
 
         async function restoreSavedWork() {
-            let snapshot = null;
-            try {
-                const db = await openReportsDatabase();
-                snapshot = await new Promise((resolve, reject) => {
-                    const req = db.transaction(REPORTS_STORE_NAME, 'readonly').objectStore(REPORTS_STORE_NAME).get(REPORTS_RECORD_KEY);
-                    req.onsuccess = () => resolve(req.result || null);
-                    req.onerror = () => reject(req.error);
-                });
-            } catch (_) {
-                try { snapshot = JSON.parse(localStorage.getItem('reportsEvidenceBuilderBackup') || 'null'); } catch (__) {}
-            }
-
-            if (snapshot && snapshot.html) {
-                document.getElementById('reportsContainer').innerHTML = snapshot.html;
-                if (snapshot.theme) {
-                    document.body.setAttribute('data-theme', snapshot.theme);
-                    const themeSel = document.getElementById('themeSelect');
-                    if (themeSel) themeSel.value = snapshot.theme;
-                }
-                if (snapshot.font) {
-                    document.documentElement.style.setProperty('--document-font', snapshot.font);
-                    const fontSel = document.getElementById('fontSelect');
-                    if (fontSel) fontSel.value = snapshot.font;
-                }
-                if (snapshot.headingColor) {
-                    document.documentElement.style.setProperty('--custom-heading-color', snapshot.headingColor);
-                    const hc = document.getElementById('headingColor');
-                    if (hc) hc.value = snapshot.headingColor;
-                }
-                if (snapshot.bodyColor) {
-                    document.documentElement.style.setProperty('--custom-body-color', snapshot.bodyColor);
-                    const bc = document.getElementById('bodyColor');
-                    if (bc) bc.value = snapshot.bodyColor;
-                }
-                if (snapshot.fontSize) documentFontSize = Math.max(12, Math.min(22, Number(snapshot.fontSize)));
-                if (snapshot.reportType) {
-                    const sel = document.getElementById('reportTypeSelect');
-                    if (sel) sel.value = snapshot.reportType;
-                    syncCustomReportDropdown(snapshot.reportType);
-                }
-                if (Array.isArray(snapshot.savedHeader) && snapshot.savedHeader.length >= 5) savedHeader = snapshot.savedHeader;
-                if (Array.isArray(snapshot.savedFooter) && snapshot.savedFooter.length >= 4) savedFooter = snapshot.savedFooter;
-                captureHeaderAndFooter();
-                syncGlobalIdentityInputs();
-                applyDocumentFontSize();
-                autoResizeAllTextareas();
-                setAutosaveStatus('تم استرجاع آخر حفظ ✓');
-                return true;
-            }
+            // تعطيل استرجاع أي تقرير قديم من المتصفح.
             return false;
         }
 
@@ -769,7 +769,7 @@
             if (enable) {
                 autoResizeAllTextareas();
                 document.body.classList.add('preview-mode');
-                packEvidenceIntoFirstPage();
+                requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(packEvidenceIntoFirstPage, 60)));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 restoreEvidenceToOwnPage();
@@ -778,82 +778,93 @@
             }
         }
 
-        // تصعيد الشواهد إلى المساحة الفعلية المتبقية أسفل محتوى الصفحة الأولى
+        // نقل الشواهد إلى الصفحة الأولى عند وجود مساحة فعلية، بتخطيط مختصر ثابت للطباعة.
         function packEvidenceIntoFirstPage() {
             const wrapper = document.querySelector('.report-wrapper');
             if (!wrapper) return;
-
+            // أزل أي نقل سابق أولاً حتى تكون إعادة المحاولة دقيقة.
+            restoreEvidenceToOwnPage();
             const firstPage = wrapper.querySelector('.a4-page');
             const evidenceGrid = wrapper.querySelector('.evidence-grid');
             const evidencePage = evidenceGrid?.closest('.a4-page');
             if (!firstPage || !evidencePage || !evidenceGrid || evidencePage === firstPage) return;
-            if (firstPage.querySelector('.moved-evidence-wrap')) return;
 
             const firstBody = firstPage.querySelector('.px-6');
             const firstFooter = firstBody?.querySelector('.footer-sigs');
             if (!firstBody || !firstFooter) return;
 
-            // لا ننقل إلا الشواهد التي تحتوي فعلاً على صورة ظاهرة.
-            const filledCards = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).filter(card => {
+            const cards = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).filter(card => {
                 const img = card.querySelector('img');
-                return img && !img.classList.contains('hidden') &&
-                       img.getAttribute('src') && img.getAttribute('src').trim() !== '';
+                const hasImage = !!(img && !img.classList.contains('hidden') && img.getAttribute('src')?.trim());
+                const link = card.querySelector('.evidence-link');
+                const hasLink = !!(link && !link.classList.contains('hidden') && link.getAttribute('href'));
+                return hasImage || hasLink;
             });
-            if (!filledCards.length) return;
-
-            // قياس الفراغ الحقيقي بين آخر عنصر في التقرير والتوقيعات،
-            // بدلاً من تقديره من ارتفاع A4 الثابت الذي يختلف بين المعاينة والطباعة.
-            const footerTop = firstFooter.getBoundingClientRect().top;
-            const visibleContent = Array.from(firstBody.children).filter(child => {
-                if (child === firstFooter) return false;
-                const style = getComputedStyle(child);
-                return style.display !== 'none' && style.visibility !== 'hidden';
-            });
-            const contentBottom = visibleContent.reduce((bottom, child) => {
-                return Math.max(bottom, child.getBoundingClientRect().bottom);
-            }, firstBody.getBoundingClientRect().top);
-
-            const availableGap = footerTop - contentBottom;
-            // اترك هامشاً آمناً قبل التوقيعات، ولا تصعّد الشواهد إذا لم تتسع.
-            const usableSpace = availableGap - 18;
-            const rowsNeeded = Math.ceil(filledCards.length / 2);
-            const rowGaps = Math.max(0, rowsNeeded - 1) * 12;
-            const cardTitleAllowance = 42;
-            const minImageHeight = 115;
-            const requiredHeight = rowsNeeded * (cardTitleAllowance + minImageHeight) + rowGaps;
-            if (usableSpace < requiredHeight) return;
+            if (!cards.length) return;
 
             const movedWrap = document.createElement('div');
-            movedWrap.className = `moved-evidence-wrap grid ${filledCards.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-3 mt-2 mb-2`;
+            movedWrap.className = 'moved-evidence-wrap';
             movedWrap.dataset.movedFromEvidence = 'true';
             firstBody.insertBefore(movedWrap, firstFooter);
 
-            const boxHeight = Math.max(
-                minImageHeight,
-                Math.min(420, Math.floor((usableSpace - rowGaps) / rowsNeeded) - cardTitleAllowance)
-            );
-
-            filledCards.forEach(card => {
+            const accepted = [];
+            for (const card of cards) {
                 const box = card.querySelector('.resizable-ev-box');
+                const img = box?.querySelector('img:not(.hidden)');
                 if (box) {
-                    // حفظ كل القيم الأصلية لإعادتها كما كانت عند إغلاق المعاينة.
-                    card.dataset.originalHeight = box.style.height || '';
-                    card.dataset.originalMinHeight = box.style.minHeight || '';
-                    card.dataset.originalMaxHeight = box.style.maxHeight || '';
-                    box.style.height = boxHeight + 'px';
-                    box.style.minHeight = minImageHeight + 'px';
-                    box.style.maxHeight = boxHeight + 'px';
+                    card.dataset.packOriginalStyle = box.getAttribute('style') || '';
+                    box.style.setProperty('height', '104px', 'important');
+                    box.style.setProperty('min-height', '0', 'important');
+                    box.style.setProperty('max-height', '104px', 'important');
+                    box.style.setProperty('width', '100%', 'important');
+                    box.style.setProperty('resize', 'none', 'important');
+                    box.style.setProperty('overflow', 'hidden', 'important');
+                }
+                if (img) {
+                    img.style.setProperty('max-height', '92px', 'important');
+                    img.style.setProperty('max-width', '100%', 'important');
+                    img.style.setProperty('width', 'auto', 'important');
+                    img.style.setProperty('height', 'auto', 'important');
+                    img.style.setProperty('object-fit', 'contain', 'important');
                 }
                 movedWrap.appendChild(card);
-            });
+                void movedWrap.offsetHeight;
 
-            // أخفِ صفحة الشواهد فقط إذا لم يبقَ فيها أي شاهد مصوّر.
-            const remainingFilled = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).some(card => {
+                const pageRect = firstPage.getBoundingClientRect();
+                const footerRect = firstFooter.getBoundingClientRect();
+                const wrapRect = movedWrap.getBoundingClientRect();
+                const fits = wrapRect.bottom <= footerRect.top - 8 && footerRect.bottom <= pageRect.bottom - 6;
+                if (fits) {
+                    accepted.push(card);
+                } else {
+                    if (box) {
+                        box.removeAttribute('style');
+                        if (card.dataset.packOriginalStyle) box.setAttribute('style', card.dataset.packOriginalStyle);
+                        delete card.dataset.packOriginalStyle;
+                    }
+                    if (img) {
+                        img.style.removeProperty('max-height');
+                        img.style.removeProperty('max-width');
+                        img.style.removeProperty('width');
+                        img.style.removeProperty('height');
+                        img.style.removeProperty('object-fit');
+                    }
+                    evidenceGrid.appendChild(card);
+                }
+            }
+
+            if (!accepted.length) {
+                movedWrap.remove();
+                return;
+            }
+            const remaining = Array.from(evidenceGrid.querySelectorAll('.evidence-card')).some(card => {
                 const img = card.querySelector('img');
-                return img && !img.classList.contains('hidden') &&
-                       img.getAttribute('src') && img.getAttribute('src').trim() !== '';
+                const hasImage = !!(img && !img.classList.contains('hidden') && img.getAttribute('src')?.trim());
+                const link = card.querySelector('.evidence-link');
+                const hasLink = !!(link && !link.classList.contains('hidden') && link.getAttribute('href'));
+                return hasImage || hasLink;
             });
-            if (!remainingFilled) {
+            if (!remaining) {
                 evidencePage.classList.add('hidden-by-pack');
                 evidencePage.dataset.hiddenByPack = 'true';
             }
@@ -868,13 +879,26 @@
             if (movedWrap && evidenceGrid) {
                 Array.from(movedWrap.querySelectorAll('.evidence-card')).forEach(card => {
                     const box = card.querySelector('.resizable-ev-box');
+                    const img = box?.querySelector('img');
+                    if (box && card.dataset.packOriginalStyle !== undefined) {
+                        box.removeAttribute('style');
+                        if (card.dataset.packOriginalStyle) box.setAttribute('style', card.dataset.packOriginalStyle);
+                        delete card.dataset.packOriginalStyle;
+                    }
+                    if (img) {
+                        ['max-height','max-width','width','height','object-fit'].forEach(prop => img.style.removeProperty(prop));
+                    }
                     if (box && card.dataset.originalHeight !== undefined) {
                         box.style.height = card.dataset.originalHeight;
                         box.style.minHeight = card.dataset.originalMinHeight || '';
                         box.style.maxHeight = card.dataset.originalMaxHeight || '';
+                        box.style.resize = card.dataset.originalResize || '';
+                        box.style.overflow = card.dataset.originalOverflow || '';
                         delete card.dataset.originalHeight;
                         delete card.dataset.originalMinHeight;
                         delete card.dataset.originalMaxHeight;
+                        delete card.dataset.originalResize;
+                        delete card.dataset.originalOverflow;
                     }
                     evidenceGrid.appendChild(card);
                 });
@@ -1214,6 +1238,36 @@
             scheduleAutosave();
         }
 
+        function updateEvidenceLink(input, linkId) {
+            const anchor = document.getElementById(linkId);
+            if (!anchor) return;
+            const raw = (input.value || '').trim();
+            const card = input.closest('.evidence-card');
+            const placeholder = card?.querySelector('.resizable-ev-box > div[id^=\"ev-ph-\"]');
+            if (!raw) {
+                anchor.removeAttribute('href');
+                anchor.classList.add('hidden');
+                anchor.textContent = '';
+                if (placeholder && card.querySelector('img')?.classList.contains('hidden')) placeholder.classList.remove('hidden');
+                scheduleAutosave();
+                return;
+            }
+            const normalized = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+            try {
+                const parsed = new URL(normalized);
+                if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('invalid');
+                anchor.href = parsed.href;
+                anchor.textContent = 'فتح الرابط المرفق: ' + raw;
+                anchor.classList.remove('hidden');
+                if (placeholder && card.querySelector('img')?.classList.contains('hidden')) placeholder.classList.add('hidden');
+            } catch (_) {
+                anchor.removeAttribute('href');
+                anchor.classList.add('hidden');
+                if (placeholder && card.querySelector('img')?.classList.contains('hidden')) placeholder.classList.remove('hidden');
+            }
+            scheduleAutosave();
+        }
+
         function previewEvidenceImage(input, imgId, placeholderId) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
@@ -1333,6 +1387,10 @@
                                             </div>
                                             <img id="ev-img-${uniqueId}-${num}" src="" alt="شاهد ${num}" class="hidden w-full h-full object-contain">
                                         </div>
+                                        <div class="edit-only mt-2">
+                                            <input type="url" class="evidence-link-input" placeholder="أضف رابط الشاهد (اختياري)" oninput="updateEvidenceLink(this, 'ev-link-${uniqueId}-${num}')">
+                                        </div>
+                                        <a id="ev-link-${uniqueId}-${num}" class="evidence-link hidden" target="_blank" rel="noopener noreferrer"></a>
                                     </div>
                                 `).join('')}
                             </div>
@@ -1349,6 +1407,7 @@
 
         window.onload = async function () {
             buildCustomReportMenu();
+            await clearOldBrowserWork();
             const restored = await restoreSavedWork();
             if (!restored) addNewReport('program');
             syncGlobalIdentityInputs();
