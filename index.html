@@ -3944,6 +3944,54 @@
             const container = document.getElementById('reportsContainer');
             if (!container) return;
 
+            // حفظ المحتوى الأصلي للمحرر حتى نعود إليه عند إغلاق المعاينة
+            if (typeof window._portfolioOriginalHTML !== 'string' || !window._portfolioOriginalHTML) {
+                window._portfolioOriginalHTML = container.innerHTML;
+            }
+
+            // عرض ملف الإنجاز الكامل داخل الصفحة للمعاينة قبل الطباعة
+            container.innerHTML = coverHTML + profileHTML + bodyHTML;
+
+            // إغلاق نافذة إدارة ملف الإنجاز وإظهار شريط المعاينة العلوي
+            closePortfolioModal();
+            document.body.classList.add('preview-mode');
+            const bar = document.getElementById('portfolioPreviewBar');
+            if (bar) bar.classList.remove('hidden');
+            const exitBtn = document.getElementById('exitPreviewBtn');
+            if (exitBtn) exitBtn.style.display = 'none';
+
+            applyDocumentFontSize();
+            autoResizeAllTextareas();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitPortfolioPreview() {
+            const container = document.getElementById('reportsContainer');
+            if (container && typeof window._portfolioOriginalHTML === 'string') {
+                container.innerHTML = window._portfolioOriginalHTML;
+                window._portfolioOriginalHTML = null;
+            }
+            const bar = document.getElementById('portfolioPreviewBar');
+            if (bar) bar.classList.add('hidden');
+            const exitBtn = document.getElementById('exitPreviewBtn');
+            if (exitBtn) exitBtn.style.display = '';
+            document.body.classList.remove('preview-mode');
+            applyDocumentFontSize();
+            autoResizeAllTextareas();
+        }
+
+        // تصدير نسخة احتياطية واحدة تجمع التقرير المفتوح + كامل المكتبة بصيغة JSON
+        // إنشاء وعرض التقرير المختار (الصفحة الأولى للتقرير + الصفحة الأخيرة للشواهد)
+        function addNewReport(type = 'program') {
+            currentReportId = null;
+            captureHeaderAndFooter();
+            const select = document.getElementById('reportTypeSelect');
+            if (select) select.value = type;
+            syncCustomReportDropdown(type);
+
+            const container = document.getElementById('reportsContainer');
+            if (!container) return;
+
             const tpl = getReportTemplate(type);
             const evidenceTitle = tpl.evidenceTitle || `شواهد ${tpl.title}`;
             const hasOptionalSection = tpl.body.includes('optional-section');
