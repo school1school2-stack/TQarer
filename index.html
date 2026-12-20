@@ -823,6 +823,15 @@
                             <span id="libraryCountBadge" class="bg-white text-amber-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
                         </button>
 
+                        <!-- زر ملف إنجاز المعلم الشامل -->
+                        <button type="button" onclick="openPortfolioModal(); closeActionsDropdown();" class="w-full bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center justify-between gap-2 shadow" title="إدارة وطباعة ملف إنجاز المعلم الكامل بفواصله ومقدمته">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-book-open w-4 text-center"></i>
+                                <span>ملف إنجاز المعلم</span>
+                            </span>
+                            <span id="portfolioCountBadge" class="bg-white text-purple-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                        </button>
+
                         <!-- زر تصدير نسخة احتياطية -->
                         <button type="button" onclick="exportBackupJSON(); closeActionsDropdown();" class="w-full bg-cyan-700 hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-2 shadow" title="تصدير ملف واحد يضم التقرير المفتوح وكامل المكتبة">
                             <i class="fa-solid fa-download w-4 text-center"></i>
@@ -945,6 +954,76 @@
         </div>
     </div>
 
+    <!-- نافذة ملف إنجاز المعلم الشامل -->
+    <div id="portfolioModal" class="no-print hidden fixed inset-0 z-[1050] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-bold text-base">
+                    <i class="fa-solid fa-book-open text-amber-400"></i>
+                    <span>ملف إنجاز المعلم الشامل</span>
+                </div>
+                <button type="button" onclick="closePortfolioModal()" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4 flex-1">
+                <!-- أزرار الإجراءات السريعة -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                        <select id="portfolioSectionSelect" class="bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 outline-none"></select>
+                        <button type="button" onclick="addCurrentReportToPortfolio()" class="bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-plus-circle"></i>
+                            <span>حفظ التقرير الحالي في هذا القسم</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="buildAndPrintFullPortfolio()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-print"></i>
+                        <span>عرض وطباعة الملف الكامل PDF</span>
+                    </button>
+                </div>
+
+                <!-- بيانات المعلم (المقدمة / السيرة الذاتية) -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-teal-700"></i>
+                            <span>بيانات المعلم (مقدمة ملف الإنجاز)</span>
+                        </h3>
+                        <button type="button" onclick="savePortfolioProfile()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">حفظ البيانات</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                        <div><label class="block text-slate-500 font-bold mb-1">الاسم الكامل</label><input id="pfName" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">التخصص</label><input id="pfMajor" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">المدرسة</label><input id="pfSchool" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">المؤهل العلمي</label><input id="pfDegree" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">سنوات الخبرة</label><input id="pfYears" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">مادة التدريس</label><input id="pfSubject" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">رقم الجوال</label><input id="pfPhone" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600" placeholder="05xxxxxxxx"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">البريد الإلكتروني</label><input id="pfEmail" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600"></div>
+                        <div><label class="block text-slate-500 font-bold mb-1">رقم الهوية</label><input id="pfIdNum" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none focus:border-teal-600" placeholder="10xxxxxxxx"></div>
+                    </div>
+                </div>
+
+                <!-- قائمة الأقسام والتقارير المدرجة -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-extrabold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-purple-700"></i>
+                                <span>مجالات ملف الإنجاز والشواهد</span>
+                            </h3>
+                            <p class="text-[11px] text-slate-500">افتح أي مجال لعرض تقاريره أو أعد ترتيب المجالات بالأسهم</p>
+                        </div>
+                        <button type="button" onclick="addNewPortfolioSection()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>إضافة مجال جديد</span>
+                        </button>
+                    </div>
+                    <div id="portfolioSectionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- حاوية التقرير -->
     <div id="reportsContainer" class="px-2"></div>
 
@@ -960,11 +1039,47 @@
         const REPORTS_STORE_NAME = 'saved-work';
         const REPORTS_RECORD_KEY = 'main-document';
         const REPORTS_LIBRARY_KEY = 'saved-library';
+        const REPORTS_PORTFOLIO_KEY = 'teacher-portfolio-data';
         let autosaveTimer = null;
         let reportsDatabase = null;
         let documentFontSize = 16;
         let savedLibrary = [];
         let currentReportId = null;
+
+        // بيانات ملف إنجاز المعلم الشامل
+        const PORTFOLIO_SECTIONS = [
+            { id: 'sec-1', title: 'أداء الواجبات الوظيفية', desc: 'توثيق الالتزام بالدوام والأنشطة واللجان والمناوبة والمبادرات.', color: '#e11d48' },
+            { id: 'sec-eval', title: 'عناصر تقييم الأداء الوظيفي', desc: 'توثيق مؤشرات وعناصر تقييم الأداء الوظيفي.', color: '#16a34a' },
+            { id: 'sec-6', title: 'إعداد وتنفيذ خطة التعلم', desc: 'توزيع المنهج، التحضير الإلكتروني، والأنشطة الصفية.', color: '#ea580c' },
+            { id: 'sec-8', title: 'تهيئة البيئة التعليمية والبيئة الصفية', desc: 'التعلم التعاوني، التحفيز، والأمان النفسي داخل الصف.', color: '#9a3412' },
+            { id: 'sec-7', title: 'توظيف تقنيات ووسائل التعليم المناسبة', desc: 'منصة مدرستي، البروجيكتور، كانفا، والذكاء الاصطناعي.', color: '#0284c7' },
+            { id: 'sec-2', title: 'التفاعل مع المجتمع المهني', desc: 'الزيارات التبادلية، الدروس التطبيقية، مجتمعات التعلم، والدورات.', color: '#f97316' },
+            { id: 'sec-3', title: 'التفاعل مع أولياء الأمور', desc: 'التواصل الرسمي، الإشعارات، الاجتماعات، والخطط الأسبوعية.', color: '#0f172a' },
+            { id: 'sec-4', title: 'التنوع في استراتيجيات التدريس', desc: 'التعلم النشط، مهارات التفكير العليا، وربط الدرس بالواقع.', color: '#92400e' },
+            { id: 'sec-11', title: 'تنويع أساليب التقويم', desc: 'الاختبارات التكوينية والختامية، التغذية الراجعة، وكشوف الدرجات.', color: '#475569' },
+            { id: 'sec-10', title: 'تحليل نتائج المتعلمين وتشخيص مستوياتهم', desc: 'قراءة النتائج، نقاط القوة والضعف، وخطط التحسين.', color: '#64748b' },
+            { id: 'sec-5', title: 'تحسين نتائج المتعلمين', desc: 'الخطط العلاجية والإثرائية، التكريم، والاختبارات التشخيصية.', color: '#7c3aed' },
+            { id: 'sec-9', title: 'الإدارة الصفية', desc: 'توزيع وقت الحصة، القوانين الصفية، وتعزيز الانضباط.', color: '#0d9488' },
+            { id: 'sec-other', title: 'تقرير العمل التطوعي', desc: 'البرامج الوطنية، الأندية الطلابية، والعمل التطوعي.', color: '#14b8a6' },
+            { id: 'sec-verbal', title: 'القدرات اللفظية', desc: 'أنشطة وتقارير تنمية القدرات اللفظية واللغوية.', color: '#eab308' }
+        ];
+        const PORTFOLIO_EXTRA_COLORS = ['#0ea5e9', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#6366f1'];
+
+        let portfolioData = {
+            profile: {
+                name: 'عبدالعزيز بن موسى بن حسين الفيفي',
+                major: 'اللغة العربية',
+                school: 'ثانوية الأمير عبدالمجيد بن عبدالعزيز ( الرياض )',
+                degree: 'بكالوريوس',
+                years: '24',
+                subject: 'الكفايات اللغوية',
+                phone: '',
+                email: 't486739@rb.moe.gov.sa',
+                idNum: ''
+            },
+            items: [],
+            sections: null
+        };
 
         // بيانات الترويسة والتذييل الثابتة
         let savedHeader = ['وزارة التعليم', 'تعليم الرياض', 'ثانوية الأمير عبد المجيد بن عبد العزيز ( الرياض )', 'العام الدراسي 1448هـ', 'الفصل الدراسي الأول'];
@@ -1408,6 +1523,337 @@
         function closeLibraryModal() {
             const modal = document.getElementById('libraryModal');
             if (modal) modal.classList.add('hidden');
+        }
+
+        /* --- إدارة ملف إنجاز المعلم الشامل --- */
+        function updatePortfolioBadge() {
+            const badge = document.getElementById('portfolioCountBadge');
+            if (badge) badge.textContent = (portfolioData.items || []).length;
+        }
+
+        async function loadPortfolioData() {
+            try {
+                const db = reportsDatabase || await openReportsDatabase();
+                const data = await new Promise((resolve, reject) => {
+                    const req = db.transaction(REPORTS_STORE_NAME, 'readonly')
+                        .objectStore(REPORTS_STORE_NAME).get(REPORTS_PORTFOLIO_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+                if (data && data.profile && Array.isArray(data.items)) {
+                    portfolioData = data;
+                }
+            } catch (_) {
+                try {
+                    const raw = localStorage.getItem('reportsEvidenceBuilderPortfolio');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.profile && Array.isArray(parsed.items)) {
+                            portfolioData = parsed;
+                        }
+                    }
+                } catch (__) {}
+            }
+            updatePortfolioBadge();
+        }
+
+        async function persistPortfolioData() {
+            try {
+                const db = reportsDatabase || await openReportsDatabase();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(REPORTS_STORE_NAME, 'readwrite');
+                    tx.objectStore(REPORTS_STORE_NAME).put(portfolioData, REPORTS_PORTFOLIO_KEY);
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {
+                try {
+                    localStorage.setItem('reportsEvidenceBuilderPortfolio', JSON.stringify(portfolioData));
+                } catch (__) {}
+            }
+            updatePortfolioBadge();
+        }
+
+        function savePortfolioProfile() {
+            portfolioData.profile = {
+                name: document.getElementById('pfName')?.value || '',
+                major: document.getElementById('pfMajor')?.value || '',
+                school: document.getElementById('pfSchool')?.value || '',
+                degree: document.getElementById('pfDegree')?.value || '',
+                years: document.getElementById('pfYears')?.value || '',
+                subject: document.getElementById('pfSubject')?.value || '',
+                phone: document.getElementById('pfPhone')?.value || '',
+                email: document.getElementById('pfEmail')?.value || '',
+                idNum: document.getElementById('pfIdNum')?.value || ''
+            };
+            persistPortfolioData();
+            setAutosaveStatus('تم حفظ بيانات المعلم ✓');
+        }
+
+        function detectPortfolioSection(type = '') {
+            if (type.startsWith('perf-1-')) return 'sec-1';
+            if (type.startsWith('perf-2-') || ['applied-lesson', 'workshop', 'peer-visit', 'teacher-peer-exchange', 'professional-dev'].includes(type)) return 'sec-2';
+            if (type.startsWith('perf-3-') || ['parent-meeting', 'parent-comm-madrasati', 'school-councils', 'parent-survey'].includes(type)) return 'sec-3';
+            if (type.startsWith('perf-4-') || type.startsWith('strat-') || type === 'strategy-flipped' || type === 'higher-thinking') return 'sec-4';
+            if (type.startsWith('perf-5-') || ['remedial-plan', 'individual-remedial-plan', 'gifted-care'].includes(type)) return 'sec-5';
+            if (type.startsWith('perf-6-')) return 'sec-6';
+            if (type.startsWith('perf-7-') || ['mushaf-madrasati', 'digital-platforms', 'canva-platform', 'projector-usage'].includes(type)) return 'sec-7';
+            if (type.startsWith('perf-8-')) return 'sec-8';
+            if (type.startsWith('perf-9-') || type === 'classroom-management') return 'sec-9';
+            if (type.startsWith('perf-10-') || type === 'results-analysis') return 'sec-10';
+            if (type.startsWith('perf-11-') || ['exams-assessment', 'grade-sheets', 'grade-followup-sheet', 'feedback-report'].includes(type)) return 'sec-11';
+            return 'sec-other';
+        }
+
+        async function addCurrentReportToPortfolio() {
+            const sel = document.getElementById('portfolioSectionSelect');
+            const sectionId = sel ? sel.value : 'sec-other';
+            syncFormValuesToDOM();
+            const container = document.getElementById('reportsContainer');
+            if (!container || !container.innerHTML.trim()) return;
+            const title = getCurrentReportTitle();
+            const now = new Date().toLocaleDateString('ar-SA');
+            portfolioData.items.push({
+                id: 'pf-' + Date.now(),
+                sectionId,
+                title,
+                addedAt: now,
+                html: container.innerHTML
+            });
+            await persistPortfolioData();
+            renderPortfolioList();
+            setAutosaveStatus(`تم إضافة «${title}» إلى ملف الإنجاز ✓`);
+        }
+
+        async function deletePortfolioItem(itemId) {
+            portfolioData.items = portfolioData.items.filter(i => i.id !== itemId);
+            await persistPortfolioData();
+            renderPortfolioList();
+            setAutosaveStatus('تم حذف التقرير من ملف الإنجاز ✓');
+        }
+
+        function closePortfolioModal() {
+            const modal = document.getElementById('portfolioModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function getPortfolioSections() {
+            if (!Array.isArray(portfolioData.sections) || !portfolioData.sections.length) {
+                portfolioData.sections = PORTFOLIO_SECTIONS.map(s => ({ ...s }));
+            }
+            return portfolioData.sections;
+        }
+
+        async function movePortfolioSection(index, dir) {
+            const sections = getPortfolioSections();
+            const target = index + dir;
+            if (target < 0 || target >= sections.length) return;
+            const temp = sections[index];
+            sections[index] = sections[target];
+            sections[target] = temp;
+            await persistPortfolioData();
+            syncPortfolioSectionSelect();
+            renderPortfolioList();
+        }
+
+        async function addNewPortfolioSection() {
+            const title = window.prompt('أدخل اسم المجال الجديد:');
+            if (!title || !title.trim()) return;
+            const sections = getPortfolioSections();
+            const color = PORTFOLIO_EXTRA_COLORS[sections.length % PORTFOLIO_EXTRA_COLORS.length];
+            sections.push({
+                id: 'sec-custom-' + Date.now(),
+                title: title.trim(),
+                desc: 'مجال مخصص في ملف إنجاز المعلم.',
+                color
+            });
+            await persistPortfolioData();
+            syncPortfolioSectionSelect();
+            renderPortfolioList();
+            setAutosaveStatus(`تم إضافة مجال «${title.trim()}» ✓`);
+        }
+
+        function syncPortfolioSectionSelect() {
+            const sel = document.getElementById('portfolioSectionSelect');
+            if (!sel) return;
+            const current = sel.value;
+            sel.innerHTML = getPortfolioSections().map(s => `<option value="${s.id}">${s.title}</option>`).join('');
+            if (current) sel.value = current;
+        }
+
+        function openPortfolioModal() {
+            const modal = document.getElementById('portfolioModal');
+            if (!modal) return;
+            const p = portfolioData.profile;
+            document.getElementById('pfName').value = p.name || '';
+            document.getElementById('pfMajor').value = p.major || '';
+            document.getElementById('pfSchool').value = p.school || '';
+            document.getElementById('pfDegree').value = p.degree || '';
+            document.getElementById('pfYears').value = p.years || '';
+            document.getElementById('pfSubject').value = p.subject || '';
+            document.getElementById('pfPhone').value = p.phone || '';
+            document.getElementById('pfEmail').value = p.email || '';
+            document.getElementById('pfIdNum').value = p.idNum || '';
+
+            const sel = document.getElementById('portfolioSectionSelect');
+            if (sel) {
+                syncPortfolioSectionSelect();
+                const curType = document.getElementById('reportTypeSelect')?.value || '';
+                sel.value = detectPortfolioSection(curType);
+            }
+            renderPortfolioList();
+            modal.classList.remove('hidden');
+        }
+        function togglePortfolioCard(cardId) {
+            const body = document.getElementById(cardId);
+            const icon = document.getElementById('chev-' + cardId);
+            if (!body) return;
+            const isHidden = body.classList.toggle('hidden');
+            if (icon) icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-180deg)';
+        }
+
+        function renderPortfolioList() {
+            const list = document.getElementById('portfolioSectionsList');
+            if (!list) return;
+            const sections = getPortfolioSections();
+            list.innerHTML = sections.map((sec, idx) => {
+                const items = portfolioData.items.filter(i => i.sectionId === sec.id);
+                const cardId = 'pf-card-' + sec.id;
+                const barColor = sec.color || '#0b5a6f';
+                return `
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden transition hover:border-slate-300">
+                    <div class="flex items-center justify-between gap-2 p-3 cursor-pointer" onclick="togglePortfolioCard('${cardId}')">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <span class="w-1.5 h-10 rounded-full shrink-0" style="background:${barColor};"></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-xs sm:text-sm text-slate-800 truncate">${sec.title}</div>
+                                <div class="text-[11px] font-bold text-slate-400 mt-0.5">${items.length} تقارير / ${items.length} شواهد</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <div class="flex flex-col gap-0.5">
+                                <button type="button" onclick="movePortfolioSection(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-600 text-[10px] flex items-center justify-center border border-slate-200" title="تحريك لأعلى">↑</button>
+                                <button type="button" onclick="movePortfolioSection(${idx}, 1)" ${idx === sections.length - 1 ? 'disabled' : ''} class="w-6 h-5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-600 text-[10px] flex items-center justify-center border border-slate-200" title="تحريك لأسفل">↓</button>
+                            </div>
+                            <button type="button" onclick="togglePortfolioCard('${cardId}')" class="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                                <i id="chev-${cardId}" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="${cardId}" class="hidden border-t border-slate-100 bg-slate-50/70 px-3 py-2 space-y-1.5">
+                        ${items.length ? items.map(it => `
+                            <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+                                <span class="font-bold text-slate-800 truncate">${it.title}</span>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="text-slate-400 text-[10px]">${it.addedAt || ''}</span>
+                                    <button type="button" onclick="deletePortfolioItem('${it.id}')" class="text-rose-600 hover:text-rose-800 font-bold">حذف</button>
+                                </div>
+                            </div>
+                        `).join('') : `<div class="text-center text-slate-400 text-[11px] py-2">لا توجد تقارير في هذا المجال بعد.</div>`}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function buildAndPrintFullPortfolio() {
+            savePortfolioProfile();
+            const p = portfolioData.profile;
+            const grouped = getPortfolioSections().map(sec => ({
+                sec,
+                items: portfolioData.items.filter(i => i.sectionId === sec.id)
+            })).filter(g => g.items.length > 0);
+
+            if (!grouped.length) {
+                setAutosaveStatus('أضف تقريراً واحداً على الأقل قبل طباعة الملف الكامل', true);
+                return;
+            }
+
+            const coverHTML = `
+                <div class="a4-page flex flex-col justify-between p-10 text-center" style="background: linear-gradient(160deg, var(--theme-secondary) 0%, var(--theme-primary) 100%); color: #fff;">
+                    <div class="pt-6 space-y-2">
+                        <div class="text-lg font-bold">${savedHeader[0] || 'وزارة التعليم'}</div>
+                        <div class="text-base font-semibold opacity-90">${savedHeader[1] || ''}</div>
+                        <div class="text-base font-semibold opacity-90">${p.school || savedHeader[2] || ''}</div>
+                        <div class="pt-4">${getMoeLogoSVG()}</div>
+                    </div>
+                    <div class="my-auto py-10 px-6 rounded-3xl border-2 border-white/30 bg-white/10 backdrop-blur-sm">
+                        <div class="text-4xl font-extrabold tracking-tight mb-4">ملف الإنجاز المهني للمعلم</div>
+                        <div class="text-xl font-bold text-amber-300 mb-2">${p.name}</div>
+                        <div class="text-base opacity-90">${p.major} — ${p.subject}</div>
+                    </div>
+                    <div class="pb-6 text-sm font-bold opacity-90 space-y-1">
+                        <div>${savedHeader[3] || ''} — ${savedHeader[4] || ''}</div>
+                    </div>
+                </div>`;
+
+            const profileHTML = `
+                <div class="a4-page">
+                    ${buildHeaderHTML('البيانات الشخصية والمهنية للمعلم')}
+                    <div class="px-8 pt-12 pb-6 flex-1 flex flex-col">
+                        <div class="border-2 rounded-2xl overflow-hidden shadow-sm" style="border-color: var(--theme-border);">
+                            <table class="w-full text-sm border-collapse">
+                                <tbody>
+                                    ${[
+                                        ['الاسم', p.name],
+                                        ['التخصص', p.major],
+                                        ['المدرسة', p.school],
+                                        ['المؤهل العلمي', p.degree],
+                                        ['سنوات الخبرة', p.years],
+                                        ['مادة التدريس', p.subject],
+                                        ['رقم الجوال', p.phone],
+                                        ['البريد الإلكتروني', p.email],
+                                        ['رقم الهوية', p.idNum]
+                                    ].map(([k, v], i) => `
+                                        <tr class="${i % 2 === 0 ? 'bg-slate-50' : 'bg-white'}">
+                                            <th class="p-3.5 text-right font-extrabold w-48 border-b border-slate-200" style="color: var(--theme-text);">${k}</th>
+                                            <td class="p-3.5 text-right font-bold text-slate-800 border-b border-slate-200">${v || '—'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-8 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <h3 class="font-extrabold text-base mb-3" style="color: var(--theme-text);">فهرس أقسام ملف الإنجاز</h3>
+                            <ul class="space-y-2 text-sm font-bold text-slate-700">
+                                ${grouped.map(g => `<li class="flex items-center justify-between border-b border-dashed border-slate-300 pb-1.5"><span>${g.sec.title}</span><span class="text-teal-700">${g.items.length} تقرير</span></li>`).join('')}
+                            </ul>
+                        </div>
+                        ${buildFooterHTML()}
+                    </div>
+                </div>`;
+
+            let bodyHTML = '';
+            grouped.forEach(g => {
+                bodyHTML += `
+                    <div class="a4-page flex flex-col justify-center items-center p-12 text-center" style="background: linear-gradient(135deg, #f8fafc 0%, var(--theme-accent) 100%);">
+                        <div class="w-full max-w-xl border-4 rounded-3xl p-10 bg-white shadow-xl" style="border-color: var(--theme-primary);">
+                            <div class="inline-block px-4 py-1.5 rounded-full text-xs font-extrabold text-white mb-5" style="background: var(--theme-primary);">فاصل قسم</div>
+                            <h2 class="text-3xl font-extrabold mb-4" style="color: var(--theme-secondary);">${g.sec.title}</h2>
+                            <p class="text-base font-bold text-slate-600 mb-6">${g.sec.desc}</p>
+                            <div class="text-sm font-extrabold text-slate-500 border-t border-slate-200 pt-4">عدد التقارير والشواهد في هذا القسم: ${g.items.length}</div>
+                        </div>
+                    </div>`;
+                g.items.forEach(it => {
+                    bodyHTML += it.html;
+                });
+            });
+
+            const container = document.getElementById('reportsContainer');
+            if (!container) return;
+            const originalHTML = container.innerHTML;
+            closePortfolioModal();
+            container.innerHTML = coverHTML + profileHTML + bodyHTML;
+            document.body.classList.add('preview-mode');
+            applyDocumentFontSize();
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => {
+                    container.innerHTML = originalHTML;
+                    document.body.classList.remove('preview-mode');
+                    applyDocumentFontSize();
+                    autoResizeAllTextareas();
+                }, 400);
+            }, 300);
         }
 
         // تصدير نسخة احتياطية واحدة تجمع التقرير المفتوح + كامل المكتبة بصيغة JSON
@@ -3311,6 +3757,7 @@
             buildCustomReportMenu();
             try { await openReportsDatabase(); } catch (_) {}
             await loadLibrary();
+            await loadPortfolioData();
             const restored = await restoreSavedWork();
             if (!restored) addNewReport('program');
             syncGlobalIdentityInputs();
