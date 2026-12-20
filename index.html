@@ -860,6 +860,55 @@
         #reportsContainer.portfolio-layout-architect .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:0!important;background:#e2e8f0!important;box-shadow:inset 0 0 0 5px #64748b!important}
         #reportsContainer.portfolio-layout-architect .a4-page h2{border-right:10px solid #475569;border-left:2px solid #cbd5e1;padding:10px 14px}
         #reportsContainer.portfolio-layout-architect .a4-page table th{background:#334155!important;color:white!important}
+
+        /* إصلاح شامل: الزخارف لا تتقدم على النصوص ولا تحجبها في أي تشكيلة */
+        #reportsContainer[class*="portfolio-layout-"] .a4-page {
+            position: relative !important;
+            isolation: isolate !important;
+            overflow: visible !important;
+        }
+        #reportsContainer[class*="portfolio-layout-"] .a4-page::before,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page::after {
+            pointer-events: none !important;
+            z-index: 0 !important;
+        }
+        #reportsContainer[class*="portfolio-layout-"] .a4-page > * {
+            position: relative;
+            z-index: 1;
+        }
+        #reportsContainer[class*="portfolio-layout-"] .a4-page h1,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page h2,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page h3,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page p,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page label,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page legend,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page td,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page th,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page .fieldset-box {
+            overflow-wrap: anywhere !important;
+            word-break: normal !important;
+            clip-path: none;
+            text-overflow: clip !important;
+        }
+        /* لا تسمح للأشكال المائلة أو القصّ الهندسي بقصّ كلمات العناوين */
+        #reportsContainer[class*="portfolio-layout-"] .a4-page h2,
+        #reportsContainer[class*="portfolio-layout-"] .a4-page h3 {
+            transform: none !important;
+            clip-path: none !important;
+            max-width: 100% !important;
+            white-space: normal !important;
+        }
+        #reportsContainer[class*="portfolio-layout-"] .a4-page table {
+            position: relative;
+            z-index: 1;
+            max-width: 100% !important;
+        }
+        @media print {
+            #reportsContainer[class*="portfolio-layout-"] .a4-page { isolation: isolate !important; }
+            #reportsContainer[class*="portfolio-layout-"] .a4-page::before,
+            #reportsContainer[class*="portfolio-layout-"] .a4-page::after { z-index: 0 !important; }
+            #reportsContainer[class*="portfolio-layout-"] .a4-page > * { z-index: 1 !important; }
+        }
 </style>
 </head>
 <body data-theme="teal" class="pb-12">
