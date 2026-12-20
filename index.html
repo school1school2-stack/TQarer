@@ -2102,13 +2102,13 @@
             // الغلاف الخارجي للملف: صفحة مستقلة باسم المعلم تسبق صفحة البسملة
             const teacherCoverHTML = `
                 <div class="a4-page teacher-identity-cover flex flex-col justify-between text-center" dir="rtl">
-                    <div class="teacher-cover-top">
-                        <div class="teacher-cover-ministry">${getMoeLogoSVG()}</div>
-                        <div class="teacher-cover-org">
+                    <div class="teacher-cover-top" style="direction:rtl; justify-content:space-between; text-align:right;">
+                        <div class="teacher-cover-org" style="margin-right:0; margin-left:auto; text-align:right;">
                             <div>${savedHeader[0] || 'وزارة التعليم'}</div>
                             <div>${savedHeader[1] || 'الإدارة العامة للتعليم'}</div>
                             <div>${savedHeader[2] || ''}</div>
                         </div>
+                        <div class="teacher-cover-ministry" style="margin-right:auto; margin-left:0;">${getMoeLogoSVG()}</div>
                     </div>
                     <div class="teacher-cover-main">
                         <div class="teacher-cover-kicker">ملف إنجاز شواهد الأداء الوظيفي</div>
@@ -4176,6 +4176,14 @@
             if (container) container.classList.remove('portfolio-layout-royal', 'portfolio-layout-academic', 'portfolio-layout-modern', 'portfolio-layout-executive', 'portfolio-layout-creative', 'portfolio-layout-minimal', 'portfolio-layout-botanical', 'portfolio-layout-geometric', 'portfolio-layout-heritage', 'portfolio-layout-magazine', 'portfolio-layout-sidebar', 'portfolio-layout-timeline', 'portfolio-layout-gallery', 'portfolio-layout-monochrome', 'portfolio-layout-pastel');
             applyDocumentFontSize();
             autoResizeAllTextareas();
+
+            // العودة إلى نافذة إدارة ملف الإنجاز نفسها، وليس إلى شاشة التقارير الأساسية.
+            // نؤخر فتحها حتى يكتمل استرجاع محتوى المحرر وإزالة وضع المعاينة.
+            requestAnimationFrame(() => {
+                if (typeof openPortfolioModal === 'function') openPortfolioModal();
+                const modal = document.getElementById('portfolioModal');
+                if (modal) modal.classList.remove('hidden');
+            });
         }
 
         // تصدير نسخة احتياطية واحدة تجمع التقرير المفتوح + كامل المكتبة بصيغة JSON
