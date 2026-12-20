@@ -499,6 +499,28 @@
         #reportsContainer.portfolio-layout-pastel .a4-page:first-child { background:linear-gradient(135deg,#fce7f3 0 28%,#fff 28% 72%,#dbeafe 72%)!important; }
         #reportsContainer.portfolio-layout-pastel .a4-page:first-child > div:nth-child(2) > div { border:2px solid #f9a8d4!important; border-radius:24px!important; background:#fff!important; box-shadow:8px 8px 0 #dbeafe!important; }
         #reportsContainer.portfolio-layout-pastel .a4-page h2 { color:#9d174d!important; background:#fce7f3; border-radius:12px; padding:9px 14px; }
+        /* غلاف مستقل باسم المعلم، يسبق صفحة البسملة في جميع التشكيلات */
+        #reportsContainer .teacher-identity-cover {
+            position:relative!important; overflow:hidden!important; min-height:277mm!important;
+            padding:17mm 15mm 14mm!important; border:0!important; border-radius:0!important;
+            background:linear-gradient(180deg,#fff 0%,#fff 72%,#f4f4f4 72%,#f4f4f4 100%)!important;
+            color:#333!important; page-break-after:always!important; break-after:page!important;
+        }
+        #reportsContainer .teacher-identity-cover:before { content:''; position:absolute; inset:7mm; border:1.5px solid #9b927f; pointer-events:none; }
+        #reportsContainer .teacher-identity-cover:after { content:''; position:absolute; top:0; right:0; left:0; height:7mm; background:var(--theme-primary,#334155); }
+        #reportsContainer .teacher-cover-top { display:flex; align-items:center; justify-content:space-between; gap:20px; text-align:right; min-height:42mm; }
+        #reportsContainer .teacher-cover-ministry svg { width:105px!important; height:auto!important; }
+        #reportsContainer .teacher-cover-org { font-weight:800; line-height:2; font-size:12pt; color:#555; }
+        #reportsContainer .teacher-cover-main { margin:12mm 0 8mm; padding:18mm 8mm; border:2px solid var(--theme-primary,#334155); outline:1px solid var(--theme-primary,#334155); outline-offset:5px; background:linear-gradient(135deg,#f7f7f7,#fff); }
+        #reportsContainer .teacher-cover-kicker { font-size:15pt; font-weight:800; margin-bottom:10mm; color:#777; }
+        #reportsContainer .teacher-cover-title { font-family:'Amiri',serif; font-size:30pt; font-weight:900; line-height:1.8; color:#333; }
+        #reportsContainer .teacher-cover-name { margin:12mm auto 4mm; padding:5mm 4mm; max-width:90%; border-top:1px solid #aaa; border-bottom:1px solid #aaa; font-family:'Amiri',serif; font-size:25pt; font-weight:900; color:var(--theme-secondary,#334155); }
+        #reportsContainer .teacher-cover-subject { font-size:17pt; font-weight:800; color:#555; }
+        #reportsContainer .teacher-cover-bottom { line-height:2.2; font-weight:800; }
+        #reportsContainer .teacher-cover-school { font-size:17pt; color:#444; }
+        #reportsContainer .teacher-cover-year { font-size:14pt; color:#666; }
+        #reportsContainer .teacher-cover-note { margin-top:3mm; font-size:10pt; color:#888; }
+        @media print { #reportsContainer .teacher-identity-cover { page-break-after:always!important; break-after:page!important; } }
         #reportsContainer.portfolio-layout-pastel .a4-page table th { background:#be185d!important; color:#fff!important; }
 
         @media print {
@@ -2077,7 +2099,31 @@
                 return;
             }
 
-            // الورقة الأولى: البسملة بتصميم رسمي مطابق للصور المرفقة
+            // الغلاف الخارجي للملف: صفحة مستقلة باسم المعلم تسبق صفحة البسملة
+            const teacherCoverHTML = `
+                <div class="a4-page teacher-identity-cover flex flex-col justify-between text-center" dir="rtl">
+                    <div class="teacher-cover-top">
+                        <div class="teacher-cover-ministry">${getMoeLogoSVG()}</div>
+                        <div class="teacher-cover-org">
+                            <div>${savedHeader[0] || 'وزارة التعليم'}</div>
+                            <div>${savedHeader[1] || 'الإدارة العامة للتعليم'}</div>
+                            <div>${savedHeader[2] || ''}</div>
+                        </div>
+                    </div>
+                    <div class="teacher-cover-main">
+                        <div class="teacher-cover-kicker">ملف إنجاز شواهد الأداء الوظيفي</div>
+                        <div class="teacher-cover-title">ملف الإنجاز المهني<br>للمعلم</div>
+                        <div class="teacher-cover-name">${p.name || 'اسم المعلم'}</div>
+                        <div class="teacher-cover-subject">${p.subject || p.major || 'التخصص / مادة التدريس'}</div>
+                    </div>
+                    <div class="teacher-cover-bottom">
+                        <div class="teacher-cover-school">${p.school || savedHeader[2] || 'اسم المدرسة'}</div>
+                        <div class="teacher-cover-year">العام الدراسي: <span contenteditable="true" oninput="scheduleAutosave()">١٤٤٧هـ – ١٤٤٨هـ</span></div>
+                        <div class="teacher-cover-note">إعداد المعلم وتوثيق منجزاته المهنية</div>
+                    </div>
+                </div>`;
+
+            // الصفحة الثانية: البسملة
             const coverHTML = `
                 <div class="a4-page flex flex-col justify-between bg-white">
                     ${buildHeaderHTML('ملف الإنجاز المهني للمعلم')}
@@ -2246,7 +2292,7 @@
             container.classList.add('portfolio-layout-' + layout);
 
             // عرض ملف الإنجاز الكامل داخل الصفحة للمعاينة قبل الطباعة
-            container.innerHTML = coverHTML + profileHTML + bodyHTML;
+            container.innerHTML = teacherCoverHTML + coverHTML + profileHTML + bodyHTML;
 
             // إغلاق نافذة إدارة ملف الإنجاز وإظهار شريط المعاينة العلوي
             closePortfolioModal();
