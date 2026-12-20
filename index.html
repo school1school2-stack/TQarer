@@ -909,6 +909,34 @@
             #reportsContainer[class*="portfolio-layout-"] .a4-page::after { z-index: 0 !important; }
             #reportsContainer[class*="portfolio-layout-"] .a4-page > * { z-index: 1 !important; }
         }
+
+        /* ملصقات رمزية زخرفية لبعض التشكيلات: تبقى ضمن تدفق العنوان ولا تغطي النص */
+        #reportsContainer[class*="portfolio-layout-"] .a4-page h2::after {
+            display:inline-flex; align-items:center; justify-content:center;
+            vertical-align:middle; margin-right:10px; margin-left:0;
+            min-width:30px; height:30px; padding:0 7px; border-radius:10px;
+            font-family:Arial,sans-serif; font-size:17px; line-height:1;
+            border:1px solid currentColor; background:rgba(255,255,255,.82);
+            box-shadow:0 2px 5px rgba(15,23,42,.10); transform:none;
+            position:static; float:none; pointer-events:none;
+        }
+        #reportsContainer.portfolio-layout-botanical .a4-page h2::after { content:'❀'; color:#386641; background:#edf5e9; border-radius:50%; }
+        #reportsContainer.portfolio-layout-geometric .a4-page h2::after { content:'⬡'; color:#1d4ed8; background:#eff6ff; border-radius:5px; }
+        #reportsContainer.portfolio-layout-heritage .a4-page h2::after { content:'✥'; color:#8b5e3c; background:#f5ead6; border-radius:2px; }
+        #reportsContainer.portfolio-layout-magazine .a4-page h2::after { content:'✦'; color:#b45309; background:#fffbeb; border-radius:50%; }
+        #reportsContainer.portfolio-layout-sidebar .a4-page h2::after { content:'▤'; color:#6d28d9; background:#f5f3ff; }
+        #reportsContainer.portfolio-layout-timeline .a4-page h2::after { content:'➜'; color:#0e7490; background:#ecfeff; border-radius:50%; }
+        #reportsContainer.portfolio-layout-gallery .a4-page h2::after { content:'▧'; color:#6d28d9; background:#ede9fe; }
+        #reportsContainer.portfolio-layout-creative .a4-page h2::after { content:'✹'; color:#0f766e; background:#ccfbf1; border-radius:50%; }
+        #reportsContainer.portfolio-layout-royal .a4-page h2::after { content:'♛'; color:#98733b; background:#fbf7ee; border-radius:50%; }
+        #reportsContainer.portfolio-layout-academic .a4-page h2::after { content:'✎'; color:#263f59; background:#e8eef4; border-radius:5px; }
+        #reportsContainer.portfolio-layout-modern .a4-page h2::after { content:'◈'; color:#0f766e; background:#eaf5f6; border-radius:8px; }
+        #reportsContainer.portfolio-layout-executive .a4-page h2::after { content:'▣'; color:#1e293b; background:#e9eef3; border-radius:4px; }
+        #reportsContainer.portfolio-layout-timeline .a4-page h2::after { margin-right:14px; }
+        @media print {
+            #reportsContainer[class*="portfolio-layout-"] .a4-page h2::after { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+        }
+
 </style>
 </head>
 <body data-theme="teal" class="pb-12">
