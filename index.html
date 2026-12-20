@@ -902,6 +902,26 @@
         <span>العودة لوضع التعديل</span>
     </button>
 
+    <!-- شريط معاينة ملف إنجاز المعلم الكامل (يظهر فقط أثناء المعاينة قبل الطباعة) -->
+    <div id="portfolioPreviewBar" class="no-print hidden sticky top-0 z-[1200] bg-slate-900 text-white shadow-xl border-b border-slate-700 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
+                <i class="fa-solid fa-book-open text-amber-400"></i>
+                <span>معاينة ملف إنجاز المعلم الكامل</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-print"></i>
+                    <span>طباعة / حفظ PDF</span>
+                </button>
+                <button type="button" onclick="exitPortfolioPreview()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>العودة للمحرر</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة مكتبة تقاريري المحفوظة -->
     <div id="libraryModal" class="no-print hidden fixed inset-0 z-[1000] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
@@ -1850,20 +1870,31 @@
 
             const container = document.getElementById('reportsContainer');
             if (!container) return;
-            const originalHTML = container.innerHTML;
+            window._portfolioOriginalHTML = container.innerHTML;
             closePortfolioModal();
             container.innerHTML = coverHTML + profileHTML + bodyHTML;
             document.body.classList.add('preview-mode');
+            const bar = document.getElementById('portfolioPreviewBar');
+            if (bar) bar.classList.remove('hidden');
+            const exitBtn = document.getElementById('exitPreviewBtn');
+            if (exitBtn) exitBtn.style.display = 'none';
             applyDocumentFontSize();
-            setTimeout(() => {
-                window.print();
-                setTimeout(() => {
-                    container.innerHTML = originalHTML;
-                    document.body.classList.remove('preview-mode');
-                    applyDocumentFontSize();
-                    autoResizeAllTextareas();
-                }, 400);
-            }, 300);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitPortfolioPreview() {
+            const container = document.getElementById('reportsContainer');
+            if (container && typeof window._portfolioOriginalHTML === 'string') {
+                container.innerHTML = window._portfolioOriginalHTML;
+                window._portfolioOriginalHTML = null;
+            }
+            const bar = document.getElementById('portfolioPreviewBar');
+            if (bar) bar.classList.add('hidden');
+            const exitBtn = document.getElementById('exitPreviewBtn');
+            if (exitBtn) exitBtn.style.display = '';
+            document.body.classList.remove('preview-mode');
+            applyDocumentFontSize();
+            autoResizeAllTextareas();
         }
 
         // تصدير نسخة احتياطية واحدة تجمع التقرير المفتوح + كامل المكتبة بصيغة JSON
