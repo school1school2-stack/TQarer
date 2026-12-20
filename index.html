@@ -1040,6 +1040,36 @@
                     </div>
                     <div id="portfolioSectionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
+
+                <!-- قسم الشهادات والدورات التدريبية والنمو المهني -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-extrabold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-certificate text-amber-500"></i>
+                                <span>الشهادات والدورات التدريبية والنمو المهني</span>
+                            </h3>
+                            <p class="text-[11px] text-slate-500">أضف دوراتك وشهاداتك هنا ليتم إدراجها تلقائياً بفاصلها الخاص داخل ملف الإنجاز</p>
+                        </div>
+                        <span id="certTotalHoursBadge" class="bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold px-2.5 py-1 rounded-full">0 ساعة تدريبية</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs mb-3">
+                        <input id="certTitleInput" type="text" placeholder="اسم الدورة / الشهادة / النمو المهني" class="border border-slate-300 rounded-lg px-2.5 py-2 font-bold text-slate-800 outline-none focus:border-teal-600 lg:col-span-2">
+                        <input id="certOrgInput" type="text" placeholder="الجهة المنظمة" class="border border-slate-300 rounded-lg px-2.5 py-2 font-bold text-slate-800 outline-none focus:border-teal-600">
+                        <input id="certHoursInput" type="text" placeholder="عدد الساعات" class="border border-slate-300 rounded-lg px-2.5 py-2 font-bold text-slate-800 outline-none focus:border-teal-600">
+                        <input id="certDateInput" type="text" placeholder="التاريخ (مثال: 1448/04/12هـ)" class="border border-slate-300 rounded-lg px-2.5 py-2 font-bold text-slate-800 outline-none focus:border-teal-600">
+                        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg px-2.5 py-2 font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-image text-teal-700"></i>
+                            <span id="certImageLabel" class="truncate">إرفاق صورة الشهادة (اختياري)</span>
+                            <input id="certImageInput" type="file" accept="image/*" class="hidden" onchange="handleCertImageSelect(this)">
+                        </label>
+                        <button type="button" onclick="addPortfolioCertificate()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg px-3 py-2 flex items-center justify-center gap-1.5 shadow lg:col-span-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>إضافة الشهادة / الدورة للملف</span>
+                        </button>
+                    </div>
+                    <div id="portfolioCertificatesList" class="space-y-2"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1098,10 +1128,10 @@
                 idNum: ''
             },
             items: [],
+            certificates: [],
             sections: null
         };
-
-        // بيانات الترويسة والتذييل الثابتة
+        let pendingCertImageData = '';
         let savedHeader = ['وزارة التعليم', 'تعليم الرياض', 'ثانوية الأمير عبد المجيد بن عبد العزيز ( الرياض )', 'العام الدراسي 1448هـ', 'الفصل الدراسي الأول'];
         let savedFooter = ['معد التقرير', 'أ/ عبدالعزيز بن موسى الفيفي', 'مدير المدرسة', 'د/ عبدالله بن ظافر الشهري'];
 
@@ -1424,10 +1454,143 @@
             autosaveTimer = setTimeout(() => persistWork(getWorkSnapshot()), 650);
         }
 
-        /* --- إدارة مكتبة التقارير المحفوظة --- */
+        /* --- إدارة الشهادات والدورات التدريبية والنمو المهني --- */
+        function handleCertImageSelect(input) {
+            const label = document.getElementById('certImageLabel');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    pendingCertImageData = e.target.result || '';
+                    if (label) label.textContent = input.files[0].name;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function getPortfolioCertificates() {
+            if (!Array.isArray(portfolioData.certificates)) portfolioData.certificates = [];
+            return portfolioData.certificates;
+        }
+
+        async function addPortfolioCertificate() {
+            const titleEl = document.getElementById('certTitleInput');
+            const orgEl = document.getElementById('certOrgInput');
+            const hoursEl = document.getElementById('certHoursInput');
+            const dateEl = document.getElementById('certDateInput');
+            const imgInput = document.getElementById('certImageInput');
+            const imgLabel = document.getElementById('certImageLabel');
+
+            const title = (titleEl?.value || '').trim();
+            if (!title) {
+                setAutosaveStatus('أدخل اسم الدورة أو الشهادة أولاً', true);
+                return;
+            }
+            const certs = getPortfolioCertificates();
+            certs.push({
+                id: 'cert-' + Date.now(),
+                title,
+                org: (orgEl?.value || '').trim(),
+                hours: (hoursEl?.value || '').trim(),
+                date: (dateEl?.value || '').trim(),
+                image: pendingCertImageData || ''
+            });
+            pendingCertImageData = '';
+            if (titleEl) titleEl.value = '';
+            if (orgEl) orgEl.value = '';
+            if (hoursEl) hoursEl.value = '';
+            if (dateEl) dateEl.value = '';
+            if (imgInput) imgInput.value = '';
+            if (imgLabel) imgLabel.textContent = 'إرفاق صورة الشهادة (اختياري)';
+
+            await persistPortfolioData();
+            renderPortfolioCertificates();
+            setAutosaveStatus(`تم إضافة «${title}» إلى الشهادات والدورات ✓`);
+        }
+
+        async function deletePortfolioCertificate(certId) {
+            portfolioData.certificates = getPortfolioCertificates().filter(c => c.id !== certId);
+            await persistPortfolioData();
+            renderPortfolioCertificates();
+            setAutosaveStatus('تم حذف الشهادة من ملف الإنجاز ✓');
+        }
+
+        function renderPortfolioCertificates() {
+            const list = document.getElementById('portfolioCertificatesList');
+            const badge = document.getElementById('certTotalHoursBadge');
+            if (!list) return;
+            const certs = getPortfolioCertificates();
+            const totalHours = certs.reduce((sum, c) => sum + (parseFloat(c.hours) || 0), 0);
+            if (badge) badge.textContent = `${totalHours} ساعة تدريبية`;
+
+            if (!certs.length) {
+                list.innerHTML = `<div class="text-center text-slate-400 text-xs py-3 border border-dashed border-slate-200 rounded-lg">لا توجد شهادات أو دورات مضافة بعد.</div>`;
+                return;
+            }
+            list.innerHTML = certs.map((c, i) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
+                        <div class="min-w-0">
+                            <div class="font-extrabold text-slate-800 truncate">${c.title}</div>
+                            <div class="text-[11px] text-slate-500 flex flex-wrap gap-2 mt-0.5">
+                                ${c.org ? `<span>الجهة: ${c.org}</span>` : ''}
+                                ${c.hours ? `<span>الساعات: ${c.hours}</span>` : ''}
+                                ${c.date ? `<span>التاريخ: ${c.date}</span>` : ''}
+                                ${c.image ? `<span class="text-teal-700 font-bold">📎 مرفق صورة</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="deletePortfolioCertificate('${c.id}')" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-1 rounded bg-rose-50 border border-rose-200 shrink-0">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        function openPortfolioModal() {
+            const modal = document.getElementById('portfolioModal');
+            if (!modal) return;
+            const p = portfolioData.profile;
+            document.getElementById('pfName').value = p.name || '';
+            document.getElementById('pfMajor').value = p.major || '';
+            document.getElementById('pfSchool').value = p.school || '';
+            document.getElementById('pfDegree').value = p.degree || '';
+            document.getElementById('pfYears').value = p.years || '';
+            document.getElementById('pfSubject').value = p.subject || '';
+            document.getElementById('pfPhone').value = p.phone || '';
+            document.getElementById('pfEmail').value = p.email || '';
+            document.getElementById('pfIdNum').value = p.idNum || '';
+
+            const sel = document.getElementById('portfolioSectionSelect');
+            if (sel) {
+                syncPortfolioSectionSelect();
+                const curType = document.getElementById('reportTypeSelect')?.value || '';
+                sel.value = detectPortfolioSection(curType);
+            }
+            renderPortfolioList();
+            renderPortfolioCertificates();
+            modal.classList.remove('hidden');
+        }
+
+        function closeLibraryModal() {
+            const modal = document.getElementById('libraryModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        /* --- دوال مكتبة تقاريري المحفوظة --- */
+        function getCurrentReportTitle() {
+            const titleEl = document.querySelector('#reportsContainer .title-badge div');
+            const title = titleEl ? titleEl.textContent.trim() : '';
+            if (title) return title;
+            const sel = document.getElementById('reportTypeSelect');
+            if (sel) {
+                const opt = Array.from(sel.options).find(o => o.value === sel.value);
+                if (opt) return opt.textContent.trim();
+            }
+            return 'تقرير غير معنون';
+        }
+
         function updateLibraryBadge() {
             const badge = document.getElementById('libraryCountBadge');
-            if (badge) badge.textContent = savedLibrary.length;
+            if (badge) badge.textContent = Array.isArray(savedLibrary) ? savedLibrary.length : 0;
         }
 
         async function loadLibrary() {
@@ -1439,14 +1602,17 @@
                     req.onsuccess = () => resolve(req.result || null);
                     req.onerror = () => reject(req.error);
                 });
-                savedLibrary = Array.isArray(data) ? data : [];
+                if (Array.isArray(data)) {
+                    savedLibrary = data;
+                }
             } catch (_) {
                 try {
                     const raw = localStorage.getItem('reportsEvidenceBuilderLibrary');
-                    savedLibrary = raw ? JSON.parse(raw) : [];
-                } catch (__) {
-                    savedLibrary = [];
-                }
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) savedLibrary = parsed;
+                    }
+                } catch (__) {}
             }
             updateLibraryBadge();
         }
@@ -1468,71 +1634,6 @@
             updateLibraryBadge();
         }
 
-        function getCurrentReportTitle() {
-            const titleEl = document.querySelector('#reportsContainer .a4-page .title-badge div');
-            if (titleEl && titleEl.textContent.trim()) return titleEl.textContent.trim();
-            const label = document.getElementById('customReportSelectedLabel');
-            return label ? label.textContent.trim() : 'تقرير بدون عنوان';
-        }
-
-        async function saveCurrentToLibrary() {
-            captureHeaderAndFooter();
-            const snap = getWorkSnapshot();
-            const title = getCurrentReportTitle();
-            const now = new Date().toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'short' });
-            const existingIdx = currentReportId ? savedLibrary.findIndex(r => r.id === currentReportId) : -1;
-
-            if (existingIdx >= 0) {
-                savedLibrary[existingIdx] = { ...savedLibrary[existingIdx], title, updatedAt: now, snapshot: snap };
-            } else {
-                const id = 'rep-' + Date.now();
-                currentReportId = id;
-                savedLibrary.unshift({ id, title, updatedAt: now, snapshot: snap });
-            }
-            await persistLibrary();
-            renderLibraryList();
-            setAutosaveStatus('تم حفظ التقرير في المكتبة ✓');
-        }
-
-        function renderLibraryList() {
-            const list = document.getElementById('libraryList');
-            if (!list) return;
-            if (!savedLibrary.length) {
-                list.innerHTML = `<div class="text-center text-slate-400 py-10 text-sm">لا توجد تقارير محفوظة بعد.<br>اضغط «حفظ التقرير الحالي في المكتبة» لإضافة أول تقرير.</div>`;
-                return;
-            }
-            list.innerHTML = savedLibrary.map(item => `
-                <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm hover:border-teal-400 transition">
-                    <div class="min-w-0 flex-1">
-                        <div class="font-bold text-slate-800 text-sm truncate">${item.title}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">آخر حفظ: ${item.updatedAt || ''}</div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="openFromLibrary('${item.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">فتح</button>
-                        <button type="button" onclick="deleteFromLibrary('${item.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-200">حذف</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        async function openFromLibrary(id) {
-            const item = savedLibrary.find(r => r.id === id);
-            if (!item || !item.snapshot) return;
-            currentReportId = item.id;
-            await persistWork(item.snapshot);
-            await restoreSavedWork();
-            closeLibraryModal();
-            setAutosaveStatus(`تم فتح: ${item.title} ✓`);
-        }
-
-        async function deleteFromLibrary(id) {
-            savedLibrary = savedLibrary.filter(r => r.id !== id);
-            if (currentReportId === id) currentReportId = null;
-            await persistLibrary();
-            renderLibraryList();
-            setAutosaveStatus('تم حذف التقرير من المكتبة ✓');
-        }
-
         function openLibraryModal() {
             const modal = document.getElementById('libraryModal');
             if (!modal) return;
@@ -1540,9 +1641,62 @@
             modal.classList.remove('hidden');
         }
 
-        function closeLibraryModal() {
-            const modal = document.getElementById('libraryModal');
-            if (modal) modal.classList.add('hidden');
+        function renderLibraryList() {
+            const list = document.getElementById('libraryList');
+            if (!list) return;
+            if (!savedLibrary || !savedLibrary.length) {
+                list.innerHTML = `<div class="text-center text-slate-400 text-sm py-8 border border-dashed border-slate-200 rounded-xl">لا توجد تقارير محفوظة في المكتبة بعد.<br><span class="text-xs">اضغط «حفظ التقرير الحالي في المكتبة» للبدء.</span></div>`;
+                return;
+            }
+            list.innerHTML = savedLibrary.map(item => `
+                <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm hover:border-teal-300 transition">
+                    <div class="min-w-0 flex-1">
+                        <div class="font-extrabold text-sm text-slate-800 truncate">${item.title || 'تقرير بدون عنوان'}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${item.savedAtLabel || ''}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="loadReportFromLibrary('${item.id}')" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">فتح</button>
+                        <button type="button" onclick="deleteReportFromLibrary('${item.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function saveCurrentToLibrary() {
+            captureHeaderAndFooter();
+            const snapshot = getWorkSnapshot();
+            const title = getCurrentReportTitle();
+            const nowLabel = new Date().toLocaleString('ar-SA');
+            const id = currentReportId || ('lib-' + Date.now());
+            const existingIdx = savedLibrary.findIndex(i => i.id === id);
+            const record = { id, title, savedAtLabel: nowLabel, snapshot };
+            if (existingIdx >= 0) {
+                savedLibrary[existingIdx] = record;
+            } else {
+                savedLibrary.unshift(record);
+            }
+            currentReportId = id;
+            await persistLibrary();
+            renderLibraryList();
+            setAutosaveStatus(`تم حفظ «${title}» في المكتبة ✓`);
+        }
+
+        async function loadReportFromLibrary(id) {
+            const item = savedLibrary.find(i => i.id === id);
+            if (!item || !item.snapshot) return;
+            currentReportId = item.id;
+            await persistWork(item.snapshot);
+            await restoreSavedWork();
+            closeLibraryModal();
+            setAutosaveStatus(`تم فتح «${item.title}» ✓`);
+        }
+
+        async function deleteReportFromLibrary(id) {
+            savedLibrary = savedLibrary.filter(i => i.id !== id);
+            if (currentReportId === id) currentReportId = null;
+            await persistLibrary();
+            renderLibraryList();
+            setAutosaveStatus('تم حذف التقرير من المكتبة ✓');
         }
 
         /* --- إدارة ملف إنجاز المعلم الشامل --- */
@@ -1782,9 +1936,10 @@
                 sec,
                 items: portfolioData.items.filter(i => i.sectionId === sec.id)
             })).filter(g => g.items.length > 0);
+            const certs = getPortfolioCertificates();
 
-            if (!grouped.length) {
-                setAutosaveStatus('أضف تقريراً واحداً على الأقل قبل طباعة الملف الكامل', true);
+            if (!grouped.length && !certs.length) {
+                setAutosaveStatus('أضف تقريراً أو شهادة واحدة على الأقل قبل معاينة الملف الكامل', true);
                 return;
             }
 
@@ -1836,6 +1991,7 @@
                             <h3 class="font-extrabold text-base mb-3" style="color: var(--theme-text);">فهرس أقسام ملف الإنجاز</h3>
                             <ul class="space-y-2 text-sm font-bold text-slate-700">
                                 ${grouped.map((g, idx) => `<li class="flex items-center justify-between border-b border-dashed border-slate-300 pb-1.5"><span>${idx + 1} - شواهد ${g.sec.title}</span><span class="text-teal-700">${g.items.length} تقرير</span></li>`).join('')}
+                                ${certs.length ? `<li class="flex items-center justify-between border-b border-dashed border-slate-300 pb-1.5"><span>${grouped.length + 1} - الشهادات والدورات التدريبية والنمو المهني</span><span class="text-amber-700">${certs.length} شهادة</span></li>` : ''}
                             </ul>
                         </div>
                         ${buildFooterHTML()}
@@ -1868,21 +2024,78 @@
                 });
             });
 
-            const container = document.getElementById('reportsContainer');
-            if (!container) return;
-            window._portfolioOriginalHTML = container.innerHTML;
-            closePortfolioModal();
-            container.innerHTML = coverHTML + profileHTML + bodyHTML;
-            document.body.classList.add('preview-mode');
-            const bar = document.getElementById('portfolioPreviewBar');
-            if (bar) bar.classList.remove('hidden');
-            const exitBtn = document.getElementById('exitPreviewBtn');
-            if (exitBtn) exitBtn.style.display = 'none';
-            applyDocumentFontSize();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+            // إدراج قسم الشهادات والدورات التدريبية والنمو المهني تلقائياً بفاصل خاص وجدول وصور الشهادات
+            if (certs.length > 0) {
+                const certSecNum = grouped.length + 1;
+                const totalHours = certs.reduce((sum, c) => sum + (parseFloat(c.hours) || 0), 0);
+                bodyHTML += `
+                    <div class="a4-page flex flex-col justify-between bg-white">
+                        ${buildHeaderHTML(p.school || savedHeader[2] || 'ملف الإنجاز المهني')}
+                        <div class="flex-1 flex flex-col items-center justify-center px-10 py-12 text-center">
+                            <div class="w-full max-w-2xl py-16 px-8">
+                                <div class="text-3xl sm:text-4xl font-extrabold mb-6 text-slate-700">${certSecNum} - شواهد</div>
+                                <h2 class="text-4xl sm:text-5xl font-extrabold leading-relaxed mb-8" style="color: var(--theme-secondary);">الشهادات والدورات التدريبية والنمو المهني</h2>
+                                <div class="inline-block px-6 py-2 rounded-full text-sm font-extrabold border-2 text-slate-600 bg-slate-50" style="border-color: var(--theme-border);">
+                                    العدد: ${certs.length} شهادة / دورة — إجمالي الساعات: ${totalHours} ساعة
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-8 pb-6 pt-3 border-t-4 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-700" style="border-color: var(--theme-primary);">
+                            <span>${p.name || savedFooter[1] || ''}</span>
+                            <span>${savedHeader[3] || ''} — ${savedHeader[4] || ''}</span>
+                        </div>
+                    </div>
+                    <div class="a4-page">
+                        ${buildHeaderHTML('سجل الشهادات والدورات التدريبية والنمو المهني')}
+                        <div class="px-8 pt-12 pb-6 flex-1 flex flex-col">
+                            <div class="border-2 rounded-2xl overflow-hidden shadow-sm" style="border-color: var(--theme-border);">
+                                <table class="w-full text-sm border-collapse text-center">
+                                    <thead>
+                                        <tr class="text-white font-extrabold" style="background: var(--theme-primary);">
+                                            <th class="p-2.5 w-10">م</th>
+                                            <th class="p-2.5 text-right">اسم الدورة / الشهادة</th>
+                                            <th class="p-2.5">الجهة المنظمة</th>
+                                            <th class="p-2.5 w-24">الساعات</th>
+                                            <th class="p-2.5 w-32">التاريخ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${certs.map((c, idx) => `
+                                            <tr class="${idx % 2 === 0 ? 'bg-slate-50' : 'bg-white'} border-b border-slate-200">
+                                                <td class="p-2.5 font-extrabold">${idx + 1}</td>
+                                                <td class="p-2.5 text-right font-bold text-slate-800">${c.title}</td>
+                                                <td class="p-2.5 font-bold text-slate-700">${c.org || '—'}</td>
+                                                <td class="p-2.5 font-bold text-slate-700">${c.hours || '—'}</td>
+                                                <td class="p-2.5 font-bold text-slate-700">${c.date || '—'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-4 text-left text-sm font-extrabold" style="color: var(--theme-text);">
+                                إجمالي الساعات التدريبية: ${totalHours} ساعة
+                            </div>
+                            ${buildFooterHTML()}
+                        </div>
+                    </div>`;
 
-        function exitPortfolioPreview() {
+                certs.filter(c => c.image).forEach(c => {
+                    bodyHTML += `
+                        <div class="a4-page">
+                            ${buildHeaderHTML(c.title)}
+                            <div class="px-8 pt-12 pb-6 flex-1 flex flex-col">
+                                <div class="text-center text-sm font-bold text-slate-600 mb-3">
+                                    ${c.org ? `الجهة: ${c.org}` : ''} ${c.hours ? `— الساعات: ${c.hours}` : ''} ${c.date ? `— التاريخ: ${c.date}` : ''}
+                                </div>
+                                <div class="flex-1 flex items-center justify-center border-2 border-slate-200 rounded-2xl p-4 bg-slate-50 overflow-hidden">
+                                    <img src="${c.image}" alt="${c.title}" class="max-w-full max-h-full object-contain rounded-lg">
+                                </div>
+                                ${buildFooterHTML()}
+                            </div>
+                        </div>`;
+                });
+            }
+
             const container = document.getElementById('reportsContainer');
             if (container && typeof window._portfolioOriginalHTML === 'string') {
                 container.innerHTML = window._portfolioOriginalHTML;
