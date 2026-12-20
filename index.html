@@ -469,9 +469,47 @@
 
         @media (max-width: 820px) {
             .a4-page {
-                width: 98%;
+                width: 100%;
+                max-width: 100%;
                 min-height: auto;
                 margin: 12px auto;
+                border-radius: 12px;
+            }
+            .official-header {
+                padding: 14px 12px 30px 12px;
+            }
+            .header-input {
+                white-space: normal;
+                word-break: break-word;
+            }
+            .title-badge {
+                min-width: 180px;
+                padding: 6px 14px;
+            }
+            .optional-content {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+        /* دعم شامل لجميع الشاشات (جوال، آيفون، آيباد، تابلت، لابتوب، كمبيوتر) أفقي وعمودي */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        @media (max-width: 640px) {
+            .a4-page > .px-6 {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
+            .footer-sigs {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+        }
+        @media (min-width: 821px) and (max-width: 1024px) {
+            .a4-page {
+                width: 96%;
+                max-width: 210mm;
             }
         }
     </style>
@@ -805,25 +843,30 @@
                     <i class="fa-solid fa-file-pdf"></i>
                     <span>حفظ PDF / طباعة</span>
                 </button>
+
+                <!-- زر قبل البداية أدخل بياناتك (بجانب زر حفظ PDF) -->
+                <button type="button" id="identityToggleBtn" onclick="toggleIdentityDropdown()" class="bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition shadow">
+                    <i class="fa-solid fa-user-pen"></i>
+                    <span>قبل البداية أدخل بياناتك</span>
+                    <i id="identityChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+                </button>
             </div>
         </div>
-        <!-- شريط البيانات الثابتة للمدرسة والمعلم والمدير -->
-        <div class="max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-slate-700/80 flex flex-wrap items-center justify-center gap-3 text-xs">
-            <span class="text-teal-300 font-bold flex items-center gap-1">
-                <i class="fa-solid fa-user-check"></i>
-                بيانات ثابتة لكل التقارير:
-            </span>
-            <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
-                <label for="globalSchoolInput" class="text-slate-300 font-bold">المدرسة:</label>
-                <input id="globalSchoolInput" type="text" oninput="updateGlobalIdentity('school', this.value)" class="bg-transparent text-white font-bold outline-none w-36 sm:w-44" placeholder="اسم المدرسة">
-            </div>
-            <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
-                <label for="globalTeacherInput" class="text-slate-300 font-bold">المعلم:</label>
-                <input id="globalTeacherInput" type="text" oninput="updateGlobalIdentity('teacher', this.value)" class="bg-transparent text-white font-bold outline-none w-36 sm:w-44" placeholder="اسم المعلم / معد التقرير">
-            </div>
-            <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
-                <label for="globalPrincipalInput" class="text-slate-300 font-bold">المدير:</label>
-                <input id="globalPrincipalInput" type="text" oninput="updateGlobalIdentity('principal', this.value)" class="bg-transparent text-white font-bold outline-none w-36 sm:w-44" placeholder="اسم مدير المدرسة">
+        <!-- لوحة البيانات الثابتة للمدرسة والمعلم والمدير (تُفتح وتُغلق من الزر أعلاه) -->
+        <div class="max-w-7xl mx-auto">
+            <div id="identityDropdownPanel" class="hidden mt-2.5 pt-2.5 border-t border-slate-700/80 bg-slate-800/90 rounded-xl p-3 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs">
+                <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
+                    <label for="globalSchoolInput" class="text-slate-300 font-bold shrink-0">المدرسة:</label>
+                    <input id="globalSchoolInput" type="text" oninput="updateGlobalIdentity('school', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-44" placeholder="اسم المدرسة">
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
+                    <label for="globalTeacherInput" class="text-slate-300 font-bold shrink-0">المعلم:</label>
+                    <input id="globalTeacherInput" type="text" oninput="updateGlobalIdentity('teacher', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-44" placeholder="اسم المعلم / معد التقرير">
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
+                    <label for="globalPrincipalInput" class="text-slate-300 font-bold shrink-0">المدير:</label>
+                    <input id="globalPrincipalInput" type="text" oninput="updateGlobalIdentity('principal', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-44" placeholder="اسم مدير المدرسة">
+                </div>
             </div>
         </div>
     </div>
@@ -858,25 +901,29 @@
     <!-- نافذة التقويم التفاعلي (هجري / ميلادي) -->
     <div id="datePickerModal" class="no-print hidden fixed inset-0 z-[1100] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+            <div class="bg-teal-700 text-white px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-2 font-bold text-sm">
-                    <i class="fa-solid fa-calendar-days text-teal-400"></i>
+                    <i class="fa-solid fa-calendar-days"></i>
                     <span>اختيار التاريخ (هجري / ميلادي)</span>
                 </div>
-                <button type="button" onclick="closeDatePickerModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+                <button type="button" onclick="closeDatePickerModal()" class="text-white/80 hover:text-white text-lg font-bold">✕</button>
             </div>
-            <div class="p-4 space-y-3 text-sm">
+            <div class="p-4 space-y-3">
                 <div>
                     <label for="gregorianDateInput" class="block text-xs font-bold text-slate-600 mb-1">اختر اليوم من التقويم:</label>
-                    <input id="gregorianDateInput" type="date" onchange="updateDatePickerPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 outline-none focus:border-teal-600">
+                    <input id="gregorianDateInput" type="date" onchange="updateDatePickerPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 outline-none focus:border-teal-600">
                 </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-center">
-                    <div id="previewHijriText" class="font-bold text-teal-800 text-sm">—</div>
-                    <div id="previewGregorianText" class="font-semibold text-slate-600 text-xs">—</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center space-y-1">
+                    <div id="previewHijriText" class="text-sm font-extrabold text-teal-800">—</div>
+                    <div id="previewGregorianText" class="text-xs font-bold text-slate-600">—</div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="applyPickedDate('both')" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded-lg text-xs shadow">إدراج (هجري + ميلادي)</button>
-                    <button type="button" onclick="applyPickedDate('hijri')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-lg text-xs">هجري فقط</button>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="applyPickedDate('both')" class="flex-1 bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold py-2 rounded-lg transition shadow">
+                        إدراج (هجري + ميلادي)
+                    </button>
+                    <button type="button" onclick="applyPickedDate('hijri')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold py-2 rounded-lg transition shadow">
+                        هجري فقط
+                    </button>
                 </div>
             </div>
         </div>
@@ -3145,6 +3192,13 @@
         function closeActionsDropdown() {
             const menu = document.getElementById('actionsDropdownMenu');
             if (menu) menu.classList.add('hidden');
+        }
+        function toggleIdentityDropdown() {
+            const panel = document.getElementById('identityDropdownPanel');
+            const chevron = document.getElementById('identityChevron');
+            if (!panel) return;
+            const isHidden = panel.classList.toggle('hidden');
+            if (chevron) chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-180deg)';
         }
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('customReportDropdownWrapper');
