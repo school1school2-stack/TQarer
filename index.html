@@ -421,7 +421,7 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .no-print, .edit-only, #exitPreviewBtn {
+            .no-print, .edit-only, #exitPreviewBtn, #portfolioPreviewBar {
                 display: none !important;
             }
             .optional-section:has(.optional-toggle:not(:checked)),
@@ -903,7 +903,7 @@
     </button>
 
     <!-- شريط معاينة ملف إنجاز المعلم الكامل (يظهر فقط أثناء المعاينة قبل الطباعة) -->
-    <div id="portfolioPreviewBar" class="no-print hidden sticky top-0 z-[1200] bg-slate-900 text-white shadow-xl border-b border-slate-700 px-4 py-3">
+    <div id="portfolioPreviewBar" class="hidden sticky top-0 z-[1200] bg-slate-900 text-white shadow-xl border-b border-slate-700 px-4 py-3">
         <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
                 <i class="fa-solid fa-book-open text-amber-400"></i>
@@ -916,7 +916,7 @@
                 </button>
                 <button type="button" onclick="exitPortfolioPreview()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
                     <i class="fa-solid fa-arrow-right"></i>
-                    <span>العودة للمحرر</span>
+                    <span>العودة للموقع</span>
                 </button>
             </div>
         </div>
