@@ -856,8 +856,24 @@
         <div class="max-w-7xl mx-auto">
             <div id="identityDropdownPanel" class="hidden mt-2.5 pt-2.5 border-t border-slate-700/80 bg-slate-800/90 rounded-xl p-3 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs">
                 <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
+                    <label for="globalMinistryInput" class="text-slate-300 font-bold shrink-0">الوزارة:</label>
+                    <input id="globalMinistryInput" type="text" oninput="updateGlobalIdentity('ministry', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-36" placeholder="وزارة التعليم">
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
+                    <label for="globalEduInput" class="text-slate-300 font-bold shrink-0">إدارة التعليم:</label>
+                    <input id="globalEduInput" type="text" oninput="updateGlobalIdentity('edu', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-36" placeholder="تعليم الرياض">
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
                     <label for="globalSchoolInput" class="text-slate-300 font-bold shrink-0">المدرسة:</label>
                     <input id="globalSchoolInput" type="text" oninput="updateGlobalIdentity('school', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-44" placeholder="اسم المدرسة">
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
+                    <label for="globalYearInput" class="text-slate-300 font-bold shrink-0">العام الدراسي:</label>
+                    <input id="globalYearInput" type="text" oninput="updateGlobalIdentity('year', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-36" placeholder="العام الدراسي 1448هـ">
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
+                    <label for="globalTermInput" class="text-slate-300 font-bold shrink-0">الفصل الدراسي:</label>
+                    <input id="globalTermInput" type="text" oninput="updateGlobalIdentity('term', this.value)" class="bg-transparent text-white font-bold outline-none w-full sm:w-36" placeholder="الفصل الدراسي الأول">
                 </div>
                 <div class="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 w-full sm:w-auto">
                     <label for="globalTeacherInput" class="text-slate-300 font-bold shrink-0">المعلم:</label>
@@ -994,22 +1010,32 @@
         }
 
         function syncGlobalIdentityInputs() {
+            const ministryEl = document.getElementById('globalMinistryInput');
+            const eduEl = document.getElementById('globalEduInput');
             const schoolEl = document.getElementById('globalSchoolInput');
+            const yearEl = document.getElementById('globalYearInput');
+            const termEl = document.getElementById('globalTermInput');
             const teacherEl = document.getElementById('globalTeacherInput');
             const principalEl = document.getElementById('globalPrincipalInput');
+            if (ministryEl && document.activeElement !== ministryEl) ministryEl.value = savedHeader[0] || '';
+            if (eduEl && document.activeElement !== eduEl) eduEl.value = savedHeader[1] || '';
             if (schoolEl && document.activeElement !== schoolEl) schoolEl.value = savedHeader[2] || '';
+            if (yearEl && document.activeElement !== yearEl) yearEl.value = savedHeader[3] || '';
+            if (termEl && document.activeElement !== termEl) termEl.value = savedHeader[4] || '';
             if (teacherEl && document.activeElement !== teacherEl) teacherEl.value = savedFooter[1] || '';
             if (principalEl && document.activeElement !== principalEl) principalEl.value = savedFooter[3] || '';
         }
 
         function updateGlobalIdentity(field, value) {
-            if (field === 'school') {
-                savedHeader[2] = value;
+            const headerIndexMap = { ministry: 0, edu: 1, school: 2, year: 3, term: 4 };
+            if (field in headerIndexMap) {
+                const idx = headerIndexMap[field];
+                savedHeader[idx] = value;
                 document.querySelectorAll('.official-header').forEach(header => {
                     const inputs = header.querySelectorAll('.header-input');
-                    if (inputs[2]) {
-                        if (inputs[2].tagName === 'INPUT') inputs[2].value = value;
-                        else inputs[2].textContent = value;
+                    if (inputs[idx]) {
+                        if (inputs[idx].tagName === 'INPUT') inputs[idx].value = value;
+                        else inputs[idx].textContent = value;
                     }
                 });
             } else if (field === 'teacher') {
