@@ -738,7 +738,129 @@
                 align-items: stretch !important;
             }
         }
-    </style>
+    
+        /* 25 تشكيلة بنيوية إضافية — اختلافات في هندسة الصفحة وتوزيع المحتوى */
+
+        #reportsContainer.portfolio-layout-atlas .a4-page{position:relative;border:0!important;padding:13mm 12mm 12mm 18mm!important;background:linear-gradient(90deg,#e0f2fe 0 7mm,#fff 7mm)!important}
+        #reportsContainer.portfolio-layout-atlas .a4-page:before{content:'ملف الإنجاز  /  ATLAS';display:block;font-size:9pt;font-weight:900;letter-spacing:2px;border-bottom:4px solid #0369a1;padding:0 0 10px;margin-bottom:18px;color:#075985}
+        #reportsContainer.portfolio-layout-atlas .a4-page:first-child{background:linear-gradient(145deg,#082f49 0 35%,#e0f2fe 35% 37%,#fff 37%)!important}
+        #reportsContainer.portfolio-layout-atlas .a4-page:first-child>div:nth-child(2)>div{margin-top:38mm!important;border:0!important;border-right:12px solid #0284c7!important;border-radius:0!important;background:#f0f9ff!important;box-shadow:18px 18px 0 #bae6fd!important}
+        #reportsContainer.portfolio-layout-atlas .a4-page h2{border-right:8px solid #0284c7;padding:8px 14px;background:#f0f9ff}
+        #reportsContainer.portfolio-layout-blueprint .a4-page{border:2px solid #1d4ed8!important;padding:12mm!important;background-color:#eff6ff!important;background-image:linear-gradient(#bfdbfe 1px,transparent 1px),linear-gradient(90deg,#bfdbfe 1px,transparent 1px)!important;background-size:12mm 12mm!important}
+        #reportsContainer.portfolio-layout-blueprint .a4-page:before{content:'DESIGN / DOCUMENT';display:block;text-align:left;font:800 9pt monospace;letter-spacing:3px;border-bottom:2px dashed #1d4ed8;padding-bottom:8px;margin-bottom:14px;color:#1e40af}
+        #reportsContainer.portfolio-layout-blueprint .a4-page:first-child>div:nth-child(2)>div{border:3px dashed #1d4ed8!important;border-radius:0!important;background:#fff!important;box-shadow:10px 10px 0 #93c5fd!important}
+        #reportsContainer.portfolio-layout-blueprint .a4-page h2{border:1px solid #2563eb;padding:10px;background:#dbeafe}
+        #reportsContainer.portfolio-layout-newspaper .a4-page{border:0!important;padding:12mm!important;background:#fff!important;column-rule:1px solid #9ca3af}
+        #reportsContainer.portfolio-layout-newspaper .a4-page:before{content:'سجل تربوي  •  إصدار مهني';display:block;text-align:center;border-top:5px double #111827;border-bottom:2px solid #111827;padding:10px;margin-bottom:18px;font-weight:900;letter-spacing:2px}
+        #reportsContainer.portfolio-layout-newspaper .a4-page h2{font-family:Georgia,serif!important;font-size:22pt!important;text-align:center!important;border-bottom:3px double #111827;padding-bottom:12px}
+        #reportsContainer.portfolio-layout-newspaper .a4-page table{border-collapse:collapse!important;border-top:3px solid #111827!important}
+        #reportsContainer.portfolio-layout-newspaper .a4-page table th{background:#e5e7eb!important;color:#111827!important;border-bottom:2px solid #111827!important}
+        #reportsContainer.portfolio-layout-dossier .a4-page{border:0!important;padding:12mm 15mm 12mm 10mm!important;background:#f8fafc!important;border-right:14px solid #334155!important}
+        #reportsContainer.portfolio-layout-dossier .a4-page:before{content:'ملف / DOCUMENT';display:block;background:#334155;color:white;padding:12px 18px;margin:-12mm -15mm 18px -10mm;font-weight:900}
+        #reportsContainer.portfolio-layout-dossier .a4-page:first-child{background:linear-gradient(90deg,#e2e8f0 0 22%,#fff 22%)!important}
+        #reportsContainer.portfolio-layout-dossier .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:4px!important;background:#fff!important;box-shadow:0 8px 0 #cbd5e1!important}
+        #reportsContainer.portfolio-layout-dossier .a4-page h2{background:#e2e8f0;padding:12px 18px;border-right:6px solid #334155}
+        #reportsContainer.portfolio-layout-passport .a4-page{border:3px dotted #0f766e!important;outline:8px solid #ccfbf1;outline-offset:-14px;padding:15mm!important;background:#f0fdfa!important}
+        #reportsContainer.portfolio-layout-passport .a4-page:first-child{background:radial-gradient(circle at center,#fff 0 42%,#ccfbf1 42% 100%)!important}
+        #reportsContainer.portfolio-layout-passport .a4-page:first-child>div:nth-child(2)>div{border:4px double #0f766e!important;border-radius:50px!important;background:#fff!important;box-shadow:none!important}
+        #reportsContainer.portfolio-layout-passport .a4-page h2{display:inline-block;border:2px dashed #0f766e;padding:8px 18px;border-radius:30px}
+        #reportsContainer.portfolio-layout-passport .a4-page table th{background:#115e59!important;color:#fff!important}
+        #reportsContainer.portfolio-layout-ribbon .a4-page{border:0!important;padding:12mm!important;background:#fff!important}
+        #reportsContainer.portfolio-layout-ribbon .a4-page:before{content:'';display:block;height:22mm;margin:-12mm -12mm 18mm;background:linear-gradient(110deg,#7c2d12 0 72%,#fed7aa 72%);clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+        #reportsContainer.portfolio-layout-ribbon .a4-page h2{background:#ffedd5;border-right:18px solid #c2410c;padding:12px 16px;font-size:18pt!important}
+        #reportsContainer.portfolio-layout-ribbon .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:0!important;background:#fff7ed!important;box-shadow:14px 14px 0 #fed7aa!important}
+        #reportsContainer.portfolio-layout-ribbon .a4-page table th{background:#9a3412!important;color:white!important}
+        #reportsContainer.portfolio-layout-arch .a4-page{border:0!important;padding:14mm!important;background:#fffbeb!important}
+        #reportsContainer.portfolio-layout-arch .a4-page:before{content:'';display:block;height:25mm;border:5px solid #92400e;border-bottom:0;border-radius:90px 90px 0 0;margin:0 12mm 10px}
+        #reportsContainer.portfolio-layout-arch .a4-page:first-child>div:nth-child(2)>div{border:5px double #92400e!important;border-radius:100px 100px 8px 8px!important;background:#fef3c7!important;box-shadow:none!important}
+        #reportsContainer.portfolio-layout-arch .a4-page h2{text-align:center!important;border-top:3px solid #92400e;border-bottom:3px solid #92400e;padding:12px;color:#78350f!important}
+        #reportsContainer.portfolio-layout-diagonal .a4-page{border:0!important;padding:12mm!important;background:linear-gradient(135deg,#fff 0 78%,#e0e7ff 78%)!important}
+        #reportsContainer.portfolio-layout-diagonal .a4-page:before{content:'';display:block;height:18mm;margin:-12mm -12mm 18mm;background:linear-gradient(155deg,#312e81 0 48%,#818cf8 48% 62%,#fff 62%);clip-path:polygon(0 0,100% 0,80% 100%,0 65%)}
+        #reportsContainer.portfolio-layout-diagonal .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:0!important;background:#eef2ff!important;transform:skewY(-2deg);box-shadow:12px 12px 0 #a5b4fc!important}
+        #reportsContainer.portfolio-layout-diagonal .a4-page h2{transform:skewX(-5deg);background:#e0e7ff;padding:12px 20px}
+        #reportsContainer.portfolio-layout-cards .a4-page{border:0!important;padding:12mm!important;background:#f1f5f9!important}
+        #reportsContainer.portfolio-layout-cards .a4-page>div{border-radius:14px}
+        #reportsContainer.portfolio-layout-cards .a4-page h2{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;box-shadow:0 5px 0 #cbd5e1}
+        #reportsContainer.portfolio-layout-cards .a4-page table{border-collapse:separate!important;border-spacing:0 8px!important}
+        #reportsContainer.portfolio-layout-cards .a4-page table td,#reportsContainer.portfolio-layout-cards .a4-page table th{border:0!important;padding:12px!important}
+        #reportsContainer.portfolio-layout-cards .a4-page table th{background:#334155!important;color:#fff!important}
+        #reportsContainer.portfolio-layout-ledger .a4-page{border:0!important;padding:12mm 18mm!important;background:repeating-linear-gradient(0deg,#fff 0,#fff 10mm,#dbeafe 10.2mm)!important;border-left:2px solid #ef4444!important}
+        #reportsContainer.portfolio-layout-ledger .a4-page:before{content:'سجل الإنجاز المهني  |  رقم الصفحة';display:block;border-bottom:3px double #475569;padding-bottom:8px;margin-bottom:15px;font-weight:900}
+        #reportsContainer.portfolio-layout-ledger .a4-page h2{border-bottom:1px solid #64748b;padding:8px 0;color:#1e3a8a!important}
+        #reportsContainer.portfolio-layout-ledger .a4-page table{background:#fff!important}
+        #reportsContainer.portfolio-layout-ledger .a4-page table th{background:#1e3a8a!important;color:white!important}
+        #reportsContainer.portfolio-layout-classic .a4-page{border:8px ridge #78716c!important;padding:13mm!important;background:#fafaf9!important}
+        #reportsContainer.portfolio-layout-classic .a4-page:first-child>div:nth-child(2)>div{border:6px double #78716c!important;border-radius:0!important;background:#f5f5f4!important;box-shadow:inset 0 0 0 8px #e7e5e4!important}
+        #reportsContainer.portfolio-layout-classic .a4-page h2{text-align:center!important;font-family:Georgia,serif!important;border-bottom:1px solid #78716c;border-top:1px solid #78716c;padding:12px;color:#44403c!important}
+        #reportsContainer.portfolio-layout-classic .a4-page table th{background:#57534e!important;color:white!important}
+        #reportsContainer.portfolio-layout-boldtype .a4-page{border:0!important;padding:14mm!important;background:#fff!important}
+        #reportsContainer.portfolio-layout-boldtype .a4-page:before{content:'PORTFOLIO';display:block;font-size:34pt;font-weight:1000;line-height:1;color:#e5e7eb;letter-spacing:-2px;border-bottom:8px solid #111827;margin-bottom:20px}
+        #reportsContainer.portfolio-layout-boldtype .a4-page h2{font-size:25pt!important;font-weight:1000!important;line-height:1.2;border:0!important;border-right:15px solid #111827;padding:8px 16px}
+        #reportsContainer.portfolio-layout-boldtype .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:0!important;background:#f3f4f6!important;box-shadow:20px 20px 0 #111827!important}
+        #reportsContainer.portfolio-layout-boldtype .a4-page table th{background:#111827!important;color:#fff!important}
+        #reportsContainer.portfolio-layout-split .a4-page{border:0!important;padding:12mm!important;background:linear-gradient(90deg,#ecfeff 0 32%,#fff 32%)!important}
+        #reportsContainer.portfolio-layout-split .a4-page:before{content:'ملف الإنجاز';display:block;width:28%;float:right;min-height:230mm;background:#155e75;color:white;padding:15px 10px;font-weight:900;writing-mode:vertical-rl;text-align:center;letter-spacing:4px;margin:0 0 10px 18px}
+        #reportsContainer.portfolio-layout-split .a4-page h2{border-bottom:4px solid #0e7490;padding-bottom:10px;color:#164e63!important}
+        #reportsContainer.portfolio-layout-split .a4-page table th{background:#155e75!important;color:white!important}
+        #reportsContainer.portfolio-layout-vertical .a4-page{border:0!important;border-right:24px solid #4338ca!important;padding:12mm 15mm!important;background:#eef2ff!important}
+        #reportsContainer.portfolio-layout-vertical .a4-page:before{content:'TEACHER PORTFOLIO';display:block;writing-mode:vertical-rl;position:absolute;right:-19px;top:25mm;color:white;font-size:8pt;font-weight:900;letter-spacing:2px}
+        #reportsContainer.portfolio-layout-vertical .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:0!important;background:white!important;box-shadow:0 14px 0 #c7d2fe!important}
+        #reportsContainer.portfolio-layout-vertical .a4-page h2{border-right:7px solid #4338ca;padding:10px 14px}
+        #reportsContainer.portfolio-layout-vertical .a4-page table th{background:#3730a3!important;color:white!important}
+        #reportsContainer.portfolio-layout-stamp .a4-page{border:2px solid #9f1239!important;padding:13mm!important;background:#fff1f2!important}
+        #reportsContainer.portfolio-layout-stamp .a4-page:after{content:'موثق';position:absolute;left:18mm;top:18mm;border:4px double #be123c;border-radius:50%;width:28mm;height:28mm;display:flex;align-items:center;justify-content:center;color:#be123c;font-weight:900;transform:rotate(-18deg);opacity:.7}
+        #reportsContainer.portfolio-layout-stamp .a4-page:first-child>div:nth-child(2)>div{border:3px dashed #be123c!important;border-radius:8px!important;background:white!important;box-shadow:none!important}
+        #reportsContainer.portfolio-layout-stamp .a4-page h2{display:inline-block;border:2px solid #be123c;padding:9px 20px;border-radius:4px;color:#9f1239!important}
+        #reportsContainer.portfolio-layout-stamp .a4-page table th{background:#9f1239!important;color:white!important}
+        #reportsContainer.portfolio-layout-waves .a4-page{border:0!important;padding:12mm!important;background:linear-gradient(180deg,#ecfeff 0 18%,#fff 18%)!important}
+        #reportsContainer.portfolio-layout-waves .a4-page:before{content:'';display:block;height:28mm;margin:-12mm -12mm 15mm;background:#0e7490;border-radius:0 0 50% 12%/0 0 35% 12%}
+        #reportsContainer.portfolio-layout-waves .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:35px 8px 35px 8px!important;background:#cffafe!important;box-shadow:0 12px 0 #a5f3fc!important}
+        #reportsContainer.portfolio-layout-waves .a4-page h2{border-radius:40px 4px;background:#cffafe;padding:12px 20px;color:#155e75!important}
+        #reportsContainer.portfolio-layout-waves .a4-page table th{background:#0e7490!important;color:white!important}
+        #reportsContainer.portfolio-layout-mosaic .a4-page{border:0!important;padding:12mm!important;background:linear-gradient(135deg,#fdf2f8 0 25%,#fff 25% 75%,#fef3c7 75%)!important}
+        #reportsContainer.portfolio-layout-mosaic .a4-page:before{content:'◆  ◆  ◆  ◆';display:block;font-size:20pt;letter-spacing:10px;color:#9d174d;border-bottom:5px solid #f9a8d4;padding-bottom:10px;margin-bottom:18px}
+        #reportsContainer.portfolio-layout-mosaic .a4-page h2{background:#fce7f3;border-right:12px solid #be185d;padding:12px}
+        #reportsContainer.portfolio-layout-mosaic .a4-page table th{background:#831843!important;color:white!important}
+        #reportsContainer.portfolio-layout-frame .a4-page{border:12px double #0f766e!important;outline:2px solid #99f6e4;outline-offset:-22px;padding:16mm!important;background:#f0fdfa!important}
+        #reportsContainer.portfolio-layout-frame .a4-page:first-child>div:nth-child(2)>div{border:4px solid #0f766e!important;border-radius:0!important;background:white!important;box-shadow:inset 0 0 0 8px #ccfbf1!important}
+        #reportsContainer.portfolio-layout-frame .a4-page h2{text-align:center!important;border-top:2px solid #0f766e;border-bottom:2px solid #0f766e;padding:12px;color:#115e59!important}
+        #reportsContainer.portfolio-layout-frame .a4-page table th{background:#115e59!important;color:white!important}
+        #reportsContainer.portfolio-layout-editorial .a4-page{border:0!important;padding:12mm!important;background:#fff!important}
+        #reportsContainer.portfolio-layout-editorial .a4-page:before{content:'ملف الإنجاز المهني';display:block;width:32%;float:right;font-size:10pt;font-weight:900;line-height:2;border-left:3px solid #b45309;padding-left:12px;margin:0 0 14px 18px;color:#92400e}
+        #reportsContainer.portfolio-layout-editorial .a4-page h2{font-size:21pt!important;border-bottom:1px solid #d97706;padding-bottom:15px;color:#78350f!important}
+        #reportsContainer.portfolio-layout-editorial .a4-page table th{background:#92400e!important;color:white!important}
+        #reportsContainer.portfolio-layout-grid .a4-page{border:0!important;padding:12mm!important;background-color:#fff!important;background-image:linear-gradient(#e5e7eb 1px,transparent 1px),linear-gradient(90deg,#e5e7eb 1px,transparent 1px)!important;background-size:8mm 8mm!important}
+        #reportsContainer.portfolio-layout-grid .a4-page:before{content:'GRID / سجل منظم';display:block;text-align:center;border:2px solid #475569;padding:10px;margin-bottom:16px;font-weight:900;background:#f8fafc}
+        #reportsContainer.portfolio-layout-grid .a4-page h2{background:#dbeafe;border:2px solid #1e40af;padding:10px 14px}
+        #reportsContainer.portfolio-layout-grid .a4-page table{border:2px solid #475569!important}
+        #reportsContainer.portfolio-layout-grid .a4-page table th{background:#1e3a8a!important;color:white!important}
+        #reportsContainer.portfolio-layout-corner .a4-page{border:0!important;padding:14mm!important;background:linear-gradient(135deg,#fefce8 0 12%,#fff 12% 88%,#fefce8 88%)!important}
+        #reportsContainer.portfolio-layout-corner .a4-page:before{content:'';display:block;position:absolute;top:0;right:0;width:45mm;height:45mm;background:#ca8a04;clip-path:polygon(0 0,100% 0,100% 100%)}
+        #reportsContainer.portfolio-layout-corner .a4-page:after{content:'';display:block;position:absolute;bottom:0;left:0;width:35mm;height:35mm;background:#fde68a;clip-path:polygon(0 0,100% 100%,0 100%)}
+        #reportsContainer.portfolio-layout-corner .a4-page h2{border-bottom:5px solid #ca8a04;padding:10px;color:#854d0e!important}
+        #reportsContainer.portfolio-layout-corner .a4-page table th{background:#854d0e!important;color:white!important}
+        #reportsContainer.portfolio-layout-steps .a4-page{border:0!important;padding:12mm!important;background:#f8fafc!important}
+        #reportsContainer.portfolio-layout-steps .a4-page h2{background:#0f172a;color:white!important;padding:12px 18px!important;clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%);margin-right:0!important}
+        #reportsContainer.portfolio-layout-steps .a4-page h2:nth-of-type(2){margin-right:8mm!important}
+        #reportsContainer.portfolio-layout-steps .a4-page h2:nth-of-type(3){margin-right:16mm!important}
+        #reportsContainer.portfolio-layout-steps .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:0!important;background:#e2e8f0!important;box-shadow:12px 12px 0 #94a3b8!important}
+        #reportsContainer.portfolio-layout-steps .a4-page table th{background:#334155!important;color:white!important}
+        #reportsContainer.portfolio-layout-orbit .a4-page{border:0!important;padding:13mm!important;background:radial-gradient(circle at 95% 5%,#dbeafe 0 22mm,transparent 22.5mm),#fff!important}
+        #reportsContainer.portfolio-layout-orbit .a4-page:before{content:'◉  ◌  ◉';display:block;text-align:left;font-size:25pt;letter-spacing:10px;color:#2563eb;border-bottom:2px dotted #60a5fa;padding-bottom:10px;margin-bottom:16px}
+        #reportsContainer.portfolio-layout-orbit .a4-page:first-child>div:nth-child(2)>div{border:3px solid #2563eb!important;border-radius:50px 8px!important;background:#eff6ff!important;box-shadow:0 0 0 8px #dbeafe!important}
+        #reportsContainer.portfolio-layout-orbit .a4-page h2{border-radius:30px;border:2px solid #60a5fa;padding:10px 18px;color:#1d4ed8!important}
+        #reportsContainer.portfolio-layout-orbit .a4-page table th{background:#1d4ed8!important;color:white!important}
+        #reportsContainer.portfolio-layout-folio .a4-page{border:0!important;padding:14mm 15mm!important;background:#fff!important;box-shadow:inset 12mm 0 0 #f1f5f9!important}
+        #reportsContainer.portfolio-layout-folio .a4-page:before{content:'الفصل المهني  •  ملف الإنجاز';display:block;border-bottom:1px solid #94a3b8;border-top:4px solid #334155;padding:10px 0;margin-bottom:20px;font-family:Georgia,serif;font-weight:900}
+        #reportsContainer.portfolio-layout-folio .a4-page:after{content:'ملف الإنجاز';position:absolute;bottom:10mm;left:15mm;border-top:1px solid #94a3b8;padding-top:5px;color:#64748b;font-size:9pt}
+        #reportsContainer.portfolio-layout-folio .a4-page h2{font-family:Georgia,serif!important;border-bottom:1px solid #64748b;padding-bottom:12px}
+        #reportsContainer.portfolio-layout-folio .a4-page table th{background:#334155!important;color:white!important}
+        #reportsContainer.portfolio-layout-architect .a4-page{border:0!important;padding:12mm!important;background:linear-gradient(90deg,#f1f5f9 0 16mm,#fff 16mm 84%,#f1f5f9 84%)!important}
+        #reportsContainer.portfolio-layout-architect .a4-page:before{content:'';display:block;height:18mm;border-left:8px solid #475569;border-right:8px solid #475569;border-top:8px solid #475569;margin-bottom:16px}
+        #reportsContainer.portfolio-layout-architect .a4-page:first-child>div:nth-child(2)>div{border:0!important;border-radius:0!important;background:#e2e8f0!important;box-shadow:inset 0 0 0 5px #64748b!important}
+        #reportsContainer.portfolio-layout-architect .a4-page h2{border-right:10px solid #475569;border-left:2px solid #cbd5e1;padding:10px 14px}
+        #reportsContainer.portfolio-layout-architect .a4-page table th{background:#334155!important;color:white!important}
+</style>
 </head>
 <body data-theme="teal" class="pb-12">
 
@@ -1255,6 +1377,31 @@
                         <option value="gallery">تصميم المعرض — بطاقات ومساحات عرض واسعة</option>
                         <option value="monochrome">التصميم الأحادي — أبيض وأسود رسمي</option>
                         <option value="pastel">التصميم الهادئ — مساحات ناعمة وتكوينات مستديرة</option>
+                        <option value="atlas">الأطلس — غلاف خرائطي ومسارات جانبية</option>
+                        <option value="blueprint">المخطط — شبكة هندسية وهوامش فنية</option>
+                        <option value="newspaper">الصحيفة — أعمدة تحريرية وعناوين صحفية</option>
+                        <option value="dossier">الملف الإداري — فواصل ملفات وتبويبات</option>
+                        <option value="passport">جواز الإنجاز — أختام وبطاقات تعريف</option>
+                        <option value="ribbon">الشريط — عناوين بشرائط عريضة</option>
+                        <option value="arch">القوس — إطارات معمارية وأقواس</option>
+                        <option value="diagonal">المائل — تقسيمات قطرية كبيرة</option>
+                        <option value="cards">البطاقات — وحدات محتوى مستقلة</option>
+                        <option value="ledger">السجل — ترقيم وهوامش دفترية</option>
+                        <option value="classic">الكلاسيكي — تكوين كتاب رسمي</option>
+                        <option value="boldtype">الخط العريض — عناوين ضخمة ومساحات طباعية</option>
+                        <option value="split">المنقسم — صفحة بنصفين متقابلين</option>
+                        <option value="vertical">الرأسي — شريط رأسي وهوية ممتدة</option>
+                        <option value="stamp">الختم — شارات توثيق بارزة</option>
+                        <option value="waves">الموج — مساحات منحنية متتابعة</option>
+                        <option value="mosaic">الفسيفساء — شبكة وحدات متفاوتة</option>
+                        <option value="frame">الإطار — إطار داخلي متعدد الطبقات</option>
+                        <option value="editorial">التحريري — عنوان جانبي ومتن واسع</option>
+                        <option value="grid">الشبكي — تقسيمات مربعة منتظمة</option>
+                        <option value="corner">الزوايا — كتل زاوية متقابلة</option>
+                        <option value="steps">الدرجات — عناوين متدرجة كالفصول</option>
+                        <option value="orbit">المدارات — دوائر وحلقات زخرفية</option>
+                        <option value="folio">الكتاب — ترويسة وتذييل شبيه بالكتب</option>
+                        <option value="architect">المعماري — أعمدة وتكوينات بنائية</option>
                     </select>
                 </div>
 
@@ -2246,7 +2393,7 @@
         }
 
         function getPortfolioLayoutChoice() {
-            const allowed = ['royal', 'academic', 'modern', 'executive', 'creative', 'minimal', 'botanical', 'geometric', 'heritage', 'magazine', 'sidebar', 'timeline', 'gallery', 'monochrome', 'pastel'];
+            const allowed = ['royal', 'academic', 'modern', 'executive', 'creative', 'minimal', 'botanical', 'geometric', 'heritage', 'magazine', 'sidebar', 'timeline', 'gallery', 'monochrome', 'pastel', 'atlas', 'blueprint', 'newspaper', 'dossier', 'passport', 'ribbon', 'arch', 'diagonal', 'cards', 'ledger', 'classic', 'boldtype', 'split', 'vertical', 'stamp', 'waves', 'mosaic', 'frame', 'editorial', 'grid', 'corner', 'steps', 'orbit', 'folio', 'architect'];
             const saved = localStorage.getItem('teacherPortfolioLayout') || 'royal';
             return allowed.includes(saved) ? saved : 'royal';
         }
@@ -2458,7 +2605,7 @@
             const layout = getPortfolioLayoutChoice();
             const layoutSelect = document.getElementById('portfolioLayoutSelect');
             if (layoutSelect) layoutSelect.value = layout;
-            container.classList.remove('portfolio-layout-royal', 'portfolio-layout-academic', 'portfolio-layout-modern', 'portfolio-layout-executive', 'portfolio-layout-creative', 'portfolio-layout-minimal', 'portfolio-layout-botanical', 'portfolio-layout-geometric', 'portfolio-layout-heritage', 'portfolio-layout-magazine', 'portfolio-layout-sidebar', 'portfolio-layout-timeline', 'portfolio-layout-gallery', 'portfolio-layout-monochrome', 'portfolio-layout-pastel');
+            container.classList.remove('portfolio-layout-royal', 'portfolio-layout-academic', 'portfolio-layout-modern', 'portfolio-layout-executive', 'portfolio-layout-creative', 'portfolio-layout-minimal', 'portfolio-layout-botanical', 'portfolio-layout-geometric', 'portfolio-layout-heritage', 'portfolio-layout-magazine', 'portfolio-layout-sidebar', 'portfolio-layout-timeline', 'portfolio-layout-gallery', 'portfolio-layout-monochrome', 'portfolio-layout-pastel', 'portfolio-layout-atlas', 'portfolio-layout-blueprint', 'portfolio-layout-newspaper', 'portfolio-layout-dossier', 'portfolio-layout-passport', 'portfolio-layout-ribbon', 'portfolio-layout-arch', 'portfolio-layout-diagonal', 'portfolio-layout-cards', 'portfolio-layout-ledger', 'portfolio-layout-classic', 'portfolio-layout-boldtype', 'portfolio-layout-split', 'portfolio-layout-vertical', 'portfolio-layout-stamp', 'portfolio-layout-waves', 'portfolio-layout-mosaic', 'portfolio-layout-frame', 'portfolio-layout-editorial', 'portfolio-layout-grid', 'portfolio-layout-corner', 'portfolio-layout-steps', 'portfolio-layout-orbit', 'portfolio-layout-folio', 'portfolio-layout-architect');
             container.classList.add('portfolio-layout-' + layout);
 
             // عرض ملف الإنجاز الكامل داخل الصفحة للمعاينة قبل الطباعة
@@ -4343,7 +4490,7 @@
             const exitBtn = document.getElementById('exitPreviewBtn');
             if (exitBtn) exitBtn.style.display = '';
             document.body.classList.remove('preview-mode');
-            if (container) container.classList.remove('portfolio-layout-royal', 'portfolio-layout-academic', 'portfolio-layout-modern', 'portfolio-layout-executive', 'portfolio-layout-creative', 'portfolio-layout-minimal', 'portfolio-layout-botanical', 'portfolio-layout-geometric', 'portfolio-layout-heritage', 'portfolio-layout-magazine', 'portfolio-layout-sidebar', 'portfolio-layout-timeline', 'portfolio-layout-gallery', 'portfolio-layout-monochrome', 'portfolio-layout-pastel');
+            if (container) container.classList.remove('portfolio-layout-royal', 'portfolio-layout-academic', 'portfolio-layout-modern', 'portfolio-layout-executive', 'portfolio-layout-creative', 'portfolio-layout-minimal', 'portfolio-layout-botanical', 'portfolio-layout-geometric', 'portfolio-layout-heritage', 'portfolio-layout-magazine', 'portfolio-layout-sidebar', 'portfolio-layout-timeline', 'portfolio-layout-gallery', 'portfolio-layout-monochrome', 'portfolio-layout-pastel', 'portfolio-layout-atlas', 'portfolio-layout-blueprint', 'portfolio-layout-newspaper', 'portfolio-layout-dossier', 'portfolio-layout-passport', 'portfolio-layout-ribbon', 'portfolio-layout-arch', 'portfolio-layout-diagonal', 'portfolio-layout-cards', 'portfolio-layout-ledger', 'portfolio-layout-classic', 'portfolio-layout-boldtype', 'portfolio-layout-split', 'portfolio-layout-vertical', 'portfolio-layout-stamp', 'portfolio-layout-waves', 'portfolio-layout-mosaic', 'portfolio-layout-frame', 'portfolio-layout-editorial', 'portfolio-layout-grid', 'portfolio-layout-corner', 'portfolio-layout-steps', 'portfolio-layout-orbit', 'portfolio-layout-folio', 'portfolio-layout-architect');
             applyDocumentFontSize();
             autoResizeAllTextareas();
 
