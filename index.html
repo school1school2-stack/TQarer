@@ -2097,17 +2097,27 @@
             }
 
             const container = document.getElementById('reportsContainer');
-            if (container && typeof window._portfolioOriginalHTML === 'string') {
-                container.innerHTML = window._portfolioOriginalHTML;
-                window._portfolioOriginalHTML = null;
+            if (!container) return;
+
+            // حفظ المحتوى الأصلي للمحرر حتى نعود إليه عند إغلاق المعاينة
+            if (typeof window._portfolioOriginalHTML !== 'string' || !window._portfolioOriginalHTML) {
+                window._portfolioOriginalHTML = container.innerHTML;
             }
+
+            // عرض ملف الإنجاز الكامل داخل الصفحة للمعاينة قبل الطباعة
+            container.innerHTML = coverHTML + profileHTML + bodyHTML;
+
+            // إغلاق نافذة إدارة ملف الإنجاز وإظهار شريط المعاينة العلوي
+            closePortfolioModal();
+            document.body.classList.add('preview-mode');
             const bar = document.getElementById('portfolioPreviewBar');
-            if (bar) bar.classList.add('hidden');
+            if (bar) bar.classList.remove('hidden');
             const exitBtn = document.getElementById('exitPreviewBtn');
-            if (exitBtn) exitBtn.style.display = '';
-            document.body.classList.remove('preview-mode');
+            if (exitBtn) exitBtn.style.display = 'none';
+
             applyDocumentFontSize();
             autoResizeAllTextareas();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         // تصدير نسخة احتياطية واحدة تجمع التقرير المفتوح + كامل المكتبة بصيغة JSON
