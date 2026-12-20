@@ -708,6 +708,36 @@
                 max-width: 210mm;
             }
         }
+
+        /* توسيط محتوى جميع مربعات التقارير رأسياً مع الحفاظ على المحاذاة الأفقية */
+        #reportsContainer .a4-page .fieldset-box {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: stretch !important;
+            box-sizing: border-box;
+        }
+        #reportsContainer .a4-page .fieldset-box > .clean-input,
+        #reportsContainer .a4-page .fieldset-box > .clean-textarea {
+            flex: 0 0 auto !important;
+            margin-top: auto !important;
+            margin-bottom: auto !important;
+        }
+        #reportsContainer .a4-page .fieldset-box > div,
+        #reportsContainer .a4-page .fieldset-box > p,
+        #reportsContainer .a4-page .fieldset-box > ul,
+        #reportsContainer .a4-page .fieldset-box > ol {
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+        @media print {
+            #reportsContainer .a4-page .fieldset-box {
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: stretch !important;
+            }
+        }
     </style>
 </head>
 <body data-theme="teal" class="pb-12">
@@ -983,6 +1013,12 @@
                 </div>
 
                 <span id="autosaveStatus" class="text-xs font-bold text-emerald-200 px-1" role="status">الحفظ التلقائي مفعّل</span>
+
+                <!-- حفظ سريع للتقرير الحالي في المحفوظات دون فتح أدوات التقرير -->
+                <button type="button" id="quickSaveLibraryBtn" onclick="saveCurrentToLibrary()" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg transition flex items-center gap-2 shadow" title="حفظ التقرير الحالي مباشرة في المحفوظات">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>حفظ بالمحفوظات</span>
+                </button>
 
                 <!-- قائمة منسدلة مرتبة للأزرار والأدوات الملونة بدءاً من المعاينة -->
                 <div class="relative" id="actionsDropdownWrapper">
