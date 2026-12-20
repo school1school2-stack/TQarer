@@ -750,43 +750,55 @@
 
                 <span id="autosaveStatus" class="text-xs font-bold text-emerald-200 px-1" role="status">الحفظ التلقائي مفعّل</span>
 
-                <!-- زر المعاينة -->
-                <button onclick="togglePreview(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
-                    <i class="fa-solid fa-eye"></i>
-                    <span>معاينة</span>
-                </button>
+                <!-- قائمة منسدلة مرتبة للأزرار والأدوات الملونة بدءاً من المعاينة -->
+                <div class="relative" id="actionsDropdownWrapper">
+                    <button type="button" onclick="toggleActionsDropdown()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>أدوات التقرير</span>
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                    <div id="actionsDropdownMenu" class="hidden absolute left-0 mt-2 w-64 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2 flex flex-col gap-1.5 z-[999]">
+                        <!-- زر المعاينة -->
+                        <button type="button" onclick="togglePreview(true); closeActionsDropdown();" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-2 shadow">
+                            <i class="fa-solid fa-eye w-4 text-center"></i>
+                            <span>معاينة</span>
+                        </button>
 
-                <!-- زر دمج الشواهد في الصفحة الأولى أو إرجاعها -->
-                <button id="mergeEvidenceBtn" type="button" onclick="toggleEvidenceInFirstPage()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="نقل الشواهد للاستفادة من الفراغ في الصفحة الأولى وإلغاء الصفحة الثانية">
-                    <i class="fa-solid fa-compress"></i>
-                    <span>الشواهد في الصفحة الأولى</span>
-                </button>
+                        <!-- زر دمج الشواهد في الصفحة الأولى أو إرجاعها -->
+                        <button id="mergeEvidenceBtn" type="button" onclick="toggleEvidenceInFirstPage(); closeActionsDropdown();" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-2 shadow" title="نقل الشواهد للاستفادة من الفراغ في الصفحة الأولى وإلغاء الصفحة الثانية">
+                            <i class="fa-solid fa-compress w-4 text-center"></i>
+                            <span>الشواهد في الصفحة الأولى</span>
+                        </button>
 
-                <!-- زر إضافة شاهد جديد -->
-                <button type="button" onclick="addEvidenceItem()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="إضافة مربع شاهد جديد">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>إضافة شاهد</span>
-                </button>
+                        <!-- زر إضافة شاهد جديد -->
+                        <button type="button" onclick="addEvidenceItem(); closeActionsDropdown();" class="w-full bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-2 shadow" title="إضافة مربع شاهد جديد">
+                            <i class="fa-solid fa-plus w-4 text-center"></i>
+                            <span>إضافة شاهد</span>
+                        </button>
 
-                <!-- زر مكتبة تقاريري المحفوظة -->
-                <button type="button" onclick="openLibraryModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="عرض وإدارة كل تقاريرك المحفوظة">
-                    <i class="fa-solid fa-folder-open"></i>
-                    <span>تقاريري المحفوظة</span>
-                    <span id="libraryCountBadge" class="bg-white text-amber-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
-                </button>
+                        <!-- زر مكتبة تقاريري المحفوظة -->
+                        <button type="button" onclick="openLibraryModal(); closeActionsDropdown();" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center justify-between gap-2 shadow" title="عرض وإدارة كل تقاريرك المحفوظة">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-folder-open w-4 text-center"></i>
+                                <span>تقاريري المحفوظة</span>
+                            </span>
+                            <span id="libraryCountBadge" class="bg-white text-amber-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                        </button>
 
-                <!-- زر تصدير نسخة احتياطية -->
-                <button type="button" onclick="exportBackupJSON()" class="bg-cyan-700 hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="تصدير ملف واحد يضم التقرير المفتوح وكامل المكتبة">
-                    <i class="fa-solid fa-download"></i>
-                    <span>تصدير نسخة</span>
-                </button>
+                        <!-- زر تصدير نسخة احتياطية -->
+                        <button type="button" onclick="exportBackupJSON(); closeActionsDropdown();" class="w-full bg-cyan-700 hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-2 shadow" title="تصدير ملف واحد يضم التقرير المفتوح وكامل المكتبة">
+                            <i class="fa-solid fa-download w-4 text-center"></i>
+                            <span>تصدير نسخة</span>
+                        </button>
 
-                <!-- زر استيراد نسخة احتياطية -->
-                <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="استيراد نسخة احتياطية سابقة">
-                    <i class="fa-solid fa-upload"></i>
-                    <span>استيراد نسخة</span>
-                    <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(this)">
-                </label>
+                        <!-- زر استيراد نسخة احتياطية -->
+                        <label class="w-full cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-2 shadow" title="استيراد نسخة احتياطية سابقة">
+                            <i class="fa-solid fa-upload w-4 text-center"></i>
+                            <span>استيراد نسخة</span>
+                            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(this); closeActionsDropdown();">
+                        </label>
+                    </div>
+                </div>
 
                 <!-- زر حفظ PDF / طباعة -->
                 <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
@@ -3125,9 +3137,20 @@
             const menu = document.getElementById('customReportMenu');
             if (menu) menu.classList.add('hidden');
         }
+        function toggleActionsDropdown() {
+            const menu = document.getElementById('actionsDropdownMenu');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+        }
+        function closeActionsDropdown() {
+            const menu = document.getElementById('actionsDropdownMenu');
+            if (menu) menu.classList.add('hidden');
+        }
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('customReportDropdownWrapper');
             if (wrapper && !wrapper.contains(e.target)) closeReportDropdown();
+            const actionsWrapper = document.getElementById('actionsDropdownWrapper');
+            if (actionsWrapper && !actionsWrapper.contains(e.target)) closeActionsDropdown();
         });
 
         // إنشاء وعرض التقرير المختار (الصفحة الأولى للتقرير + الصفحة الأخيرة للشواهد)
