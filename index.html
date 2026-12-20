@@ -408,6 +408,25 @@
             z-index: 5;
         }
 
+        /* تشكيلات إخراج ملف إنجاز المعلم: اختلاف في البنية لا في الثيم */
+        #reportsContainer.portfolio-layout-royal .a4-page { border: 5px double #9a7b43 !important; padding: 5mm !important; }
+        #reportsContainer.portfolio-layout-royal .a4-page h2 { letter-spacing: .02em; }
+        #reportsContainer.portfolio-layout-academic .a4-page { border-right: 9px solid #334155 !important; padding-right: 7mm !important; }
+        #reportsContainer.portfolio-layout-academic .a4-page h2 { border-bottom: 2px solid #64748b; padding-bottom: 12px; }
+        #reportsContainer.portfolio-layout-modern .a4-page { border-radius: 18px !important; padding: 7mm !important; }
+        #reportsContainer.portfolio-layout-modern .a4-page table { border-collapse: separate !important; border-spacing: 0 4px !important; }
+        #reportsContainer.portfolio-layout-modern .a4-page th, #reportsContainer.portfolio-layout-modern .a4-page td { padding: 14px !important; }
+        #reportsContainer.portfolio-layout-executive .a4-page { border-top: 12px solid #334155 !important; padding-top: 5mm !important; }
+        #reportsContainer.portfolio-layout-executive .a4-page h2 { text-align: right !important; border-right: 6px solid #64748b; padding-right: 14px; }
+        #reportsContainer.portfolio-layout-creative .a4-page { border: 1px solid #94a3b8 !important; padding: 6mm !important; }
+        #reportsContainer.portfolio-layout-creative .a4-page h2 { display: inline-block; transform: skew(-2deg); padding: 10px 18px; border-bottom: 4px solid #64748b; }
+        #reportsContainer.portfolio-layout-creative .a4-page table { border: 2px solid #94a3b8; }
+        @media print {
+            #reportsContainer.portfolio-layout-royal .a4-page { border: 5px double #9a7b43 !important; }
+            #reportsContainer.portfolio-layout-academic .a4-page { border-right: 9px solid #334155 !important; }
+            #reportsContainer.portfolio-layout-executive .a4-page { border-top: 12px solid #334155 !important; }
+        }
+
         /* إعدادات الطباعة PDF */
         @media print {
             @page {
@@ -999,6 +1018,19 @@
                         <i class="fa-solid fa-print"></i>
                         <span>عرض وطباعة الملف الكامل PDF</span>
                     </button>
+                </div>
+
+                <!-- اختيار تشكيلة إخراج ملف الإنجاز (مستقل عن الثيم والألوان) -->
+                <div class="bg-white border border-indigo-200 rounded-xl p-4 shadow-sm">
+                    <label for="portfolioLayoutSelect" class="block text-sm font-extrabold text-slate-800 mb-1">تشكيلة إخراج ملف الإنجاز</label>
+                    <p class="text-[11px] text-slate-500 mb-2">اختر شكلاً مختلفاً لبنية الغلاف والفواصل وتوزيع صفحات الملف، دون تغيير بياناتك أو تقاريرك.</p>
+                    <select id="portfolioLayoutSelect" onchange="savePortfolioLayoutChoice()" class="w-full sm:max-w-md bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-slate-800">
+                        <option value="royal">التصميم الملكي — غلاف مركزي وفواصل بإطار مزدوج</option>
+                        <option value="academic">التصميم الأكاديمي — شريط جانبي وعناوين مرقمة</option>
+                        <option value="modern">التصميم العصري — بطاقات ومساحات هندسية</option>
+                        <option value="executive">التصميم التنفيذي — تنسيق إداري وشريط علوي</option>
+                        <option value="creative">التصميم الإبداعي — فواصل مائلة وتكوينات متنوعة</option>
+                    </select>
                 </div>
 
                 <!-- بيانات المعلم (المقدمة / السيرة الذاتية) -->
@@ -1929,6 +1961,16 @@
             }).join('');
         }
 
+        function getPortfolioLayoutChoice() {
+            const allowed = ['royal', 'academic', 'modern', 'executive', 'creative'];
+            const saved = localStorage.getItem('teacherPortfolioLayout') || 'royal';
+            return allowed.includes(saved) ? saved : 'royal';
+        }
+        function savePortfolioLayoutChoice() {
+            const select = document.getElementById('portfolioLayoutSelect');
+            if (select) localStorage.setItem('teacherPortfolioLayout', select.value);
+        }
+
         function buildAndPrintFullPortfolio() {
             savePortfolioProfile();
             const p = portfolioData.profile;
@@ -2103,6 +2145,13 @@
             if (typeof window._portfolioOriginalHTML !== 'string' || !window._portfolioOriginalHTML) {
                 window._portfolioOriginalHTML = container.innerHTML;
             }
+
+            // تطبيق تشكيلة الإخراج المختارة دون المساس بمحتوى التقارير
+            const layout = getPortfolioLayoutChoice();
+            const layoutSelect = document.getElementById('portfolioLayoutSelect');
+            if (layoutSelect) layoutSelect.value = layout;
+            container.classList.remove('portfolio-layout-royal', 'portfolio-layout-academic', 'portfolio-layout-modern', 'portfolio-layout-executive', 'portfolio-layout-creative');
+            container.classList.add('portfolio-layout-' + layout);
 
             // عرض ملف الإنجاز الكامل داخل الصفحة للمعاينة قبل الطباعة
             container.innerHTML = coverHTML + profileHTML + bodyHTML;
@@ -3986,6 +4035,7 @@
             const exitBtn = document.getElementById('exitPreviewBtn');
             if (exitBtn) exitBtn.style.display = '';
             document.body.classList.remove('preview-mode');
+            if (container) container.classList.remove('portfolio-layout-royal', 'portfolio-layout-academic', 'portfolio-layout-modern', 'portfolio-layout-executive', 'portfolio-layout-creative');
             applyDocumentFontSize();
             autoResizeAllTextareas();
         }
