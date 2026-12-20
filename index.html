@@ -1519,6 +1519,7 @@
                             <span>إضافة مجال جديد</span>
                         </button>
                     </div>
+                    <div id="portfolioMissingNotice" class="hidden mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-right" role="status" aria-live="polite"></div>
                     <div id="portfolioSectionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
 
@@ -1610,7 +1611,8 @@
             },
             items: [],
             certificates: [],
-            sections: null
+            sections: null,
+            requiredSectionIds: []
         };
         let pendingCertImageData = '';
         let savedHeader = ['وزارة التعليم', 'تعليم الرياض', 'ثانوية الأمير عبد المجيد بن عبد العزيز ( الرياض )', 'العام الدراسي 1448هـ', 'الفصل الدراسي الأول'];
@@ -2425,6 +2427,43 @@
             if (old) old.textContent = String(count);
         }
 
+        function getRequiredPortfolioSectionIds() {
+            if (!Array.isArray(portfolioData.requiredSectionIds)) portfolioData.requiredSectionIds = [];
+            return portfolioData.requiredSectionIds;
+        }
+
+        async function togglePortfolioSectionRequired(sectionId, checked) {
+            const required = getRequiredPortfolioSectionIds();
+            portfolioData.requiredSectionIds = checked
+                ? [...new Set([...required, sectionId])]
+                : required.filter(id => id !== sectionId);
+            await persistPortfolioData();
+            renderPortfolioList();
+        }
+
+        function updatePortfolioMissingNotice(sections) {
+            const box = document.getElementById('portfolioMissingNotice');
+            if (!box) return;
+            const required = getRequiredPortfolioSectionIds();
+            const missing = sections.filter(sec =>
+                required.includes(sec.id) &&
+                !portfolioData.items.some(item => item.sectionId === sec.id)
+            );
+            box.classList.remove('hidden');
+            if (missing.length) {
+                box.className = 'mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-right';
+                box.innerHTML = `<div class="font-extrabold text-amber-900 mb-1">⚠️ الملفات التالية ناقصة، أدرجها لاستكمال ملف الإنجاز:</div>
+                    <ul class="list-disc pr-6 text-sm font-bold text-amber-800 space-y-1">${missing.map(sec => `<li>${sec.title}</li>`).join('')}</ul>
+                    <div class="text-[11px] text-amber-700 mt-2">عدد المتطلبات الناقصة: ${missing.length}</div>`;
+            } else if (required.length) {
+                box.className = 'mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-right';
+                box.innerHTML = '<div class="font-extrabold text-emerald-800">✅ اكتملت جميع الملفات والأقسام الإلزامية.</div>';
+            } else {
+                box.className = 'mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-right';
+                box.innerHTML = '<div class="font-extrabold text-sky-800">ℹ️ حدد الأقسام الإلزامية من بطاقات الأقسام؛ وستظهر هنا تلقائياً الأقسام التي ينقصها تقرير أو شاهد. بقية الأقسام تبقى اختيارية.</div>';
+            }
+        }
+
         function renderPortfolioList() {
             syncPortfolioMainBadge();
             const list = document.getElementById('portfolioSectionsList');
@@ -2442,6 +2481,7 @@
                             <div class="min-w-0">
                                 <div class="font-extrabold text-xs sm:text-sm text-slate-800 truncate">${sec.title}</div>
                                 <div class="text-[11px] font-bold text-slate-400 mt-0.5">${items.length} تقارير / ${items.length} شواهد</div>
+                                <div class="text-[10px] font-extrabold mt-1 ${getRequiredPortfolioSectionIds().includes(sec.id) ? (items.length ? 'text-emerald-700' : 'text-rose-700') : 'text-slate-500'}">${getRequiredPortfolioSectionIds().includes(sec.id) ? (items.length ? '✓ إلزامي – مكتمل' : '⚠ إلزامي – ناقص') : 'اختياري'}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
@@ -2455,6 +2495,10 @@
                         </div>
                     </div>
                     <div id="${cardId}" class="hidden border-t border-slate-100 bg-slate-50/70 px-3 py-2 space-y-1.5">
+                        <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-2.5 py-2 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" ${getRequiredPortfolioSectionIds().includes(sec.id) ? 'checked' : ''} onchange="togglePortfolioSectionRequired('${sec.id}', this.checked)" class="accent-rose-600">
+                            <span>هذا القسم إلزامي لاكتمال ملف المعلم</span>
+                        </label>
                         ${items.length ? items.map(it => `
                             <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
                                 <span class="font-bold text-slate-800 truncate">${it.title}</span>
@@ -2467,6 +2511,7 @@
                     </div>
                 </div>`;
             }).join('');
+            updatePortfolioMissingNotice(sections);
         }
 
         function getPortfolioLayoutChoice() {
@@ -2481,6 +2526,15 @@
 
         function buildAndPrintFullPortfolio() {
             savePortfolioProfile();
+            const requiredSections = getPortfolioSections().filter(sec => getRequiredPortfolioSectionIds().includes(sec.id));
+            const missingRequired = requiredSections.filter(sec => !portfolioData.items.some(item => item.sectionId === sec.id));
+            if (missingRequired.length) {
+                renderPortfolioList();
+                setAutosaveStatus('لا يمكن اعتماد الملف بعد؛ الأقسام الإلزامية الناقصة: ' + missingRequired.map(sec => sec.title).join('، '), true);
+                const notice = document.getElementById('portfolioMissingNotice');
+                if (notice) notice.scrollIntoView({behavior:'smooth', block:'center'});
+                return;
+            }
             const p = portfolioData.profile;
             const grouped = getPortfolioSections().map(sec => ({
                 sec,
