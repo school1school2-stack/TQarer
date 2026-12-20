@@ -1020,6 +1020,13 @@
                     <span>حفظ بالمحفوظات</span>
                 </button>
 
+                <!-- زر ظاهر دائماً لفتح ملف إنجاز المعلم -->
+                <button type="button" id="openPortfolioMainBtn" onclick="openPortfolioModal(); closeActionsDropdown();" class="bg-purple-700 hover:bg-purple-600 active:bg-purple-800 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg transition inline-flex items-center gap-2 shadow" title="فتح وإدارة ملف إنجاز المعلم">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>ملف إنجاز المعلم</span>
+                    <span id="portfolioMainCountBadge" class="bg-white text-purple-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+
                 <!-- قائمة منسدلة مرتبة للأزرار والأدوات الملونة بدءاً من المعاينة -->
                 <div class="relative" id="actionsDropdownWrapper">
                     <button type="button" onclick="toggleActionsDropdown()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-2 shadow">
@@ -1053,15 +1060,6 @@
                                 <span>تقاريري المحفوظة</span>
                             </span>
                             <span id="libraryCountBadge" class="bg-white text-amber-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
-                        </button>
-
-                        <!-- زر ملف إنجاز المعلم الشامل -->
-                        <button type="button" onclick="openPortfolioModal(); closeActionsDropdown();" class="w-full bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center justify-between gap-2 shadow" title="إدارة وطباعة ملف إنجاز المعلم الكامل بفواصله ومقدمته">
-                            <span class="flex items-center gap-2">
-                                <i class="fa-solid fa-book-open w-4 text-center"></i>
-                                <span>ملف إنجاز المعلم</span>
-                            </span>
-                            <span id="portfolioCountBadge" class="bg-white text-purple-800 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
                         </button>
 
                         <!-- زر تصدير نسخة احتياطية -->
@@ -1963,7 +1961,7 @@
 
         /* --- إدارة ملف إنجاز المعلم الشامل --- */
         function updatePortfolioBadge() {
-            const badge = document.getElementById('portfolioCountBadge');
+            const badge = document.getElementById('portfolioCountBadge') || document.getElementById('portfolioMainCountBadge');
             if (badge) badge.textContent = (portfolioData.items || []).length;
         }
 
@@ -2195,7 +2193,16 @@
             if (icon) icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-180deg)';
         }
 
+        function syncPortfolioMainBadge() {
+            const count = (portfolioData && Array.isArray(portfolioData.items)) ? portfolioData.items.length : 0;
+            const main = document.getElementById('portfolioMainCountBadge');
+            if (main) main.textContent = String(count);
+            const old = document.getElementById('portfolioCountBadge');
+            if (old) old.textContent = String(count);
+        }
+
         function renderPortfolioList() {
+            syncPortfolioMainBadge();
             const list = document.getElementById('portfolioSectionsList');
             if (!list) return;
             const sections = getPortfolioSections();
