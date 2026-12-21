@@ -1617,7 +1617,7 @@
             { id: 'sec-1', title: 'أداء الواجبات الوظيفية', desc: '12 تقريراً إلزامياً لتوثيق الواجبات والمهام المدرسية.', color: '#e11d48', requiredReports: ['تقرير حصة النشاط', 'تقرير تنفيذ إذاعة مدرسية', 'تقرير الحفاظ على الدوام', 'تقرير رفع الإجازات وفق النظام', 'تقرير شغل حصص الانتظار', 'تقرير المشاركة في اللجان المدرسية', 'تقرير الالتزام بالمناوبة اليومية', 'تقرير المشاركة في المناسبات الوطنية', 'تقرير التواصل مع الإدارة المدرسية', 'تقرير تقديم مبادرة للمدرسة', 'تقرير الالتزام بالطابور الصباحي', 'تقرير تفعيل منصة مدرستي'] },
             { id: 'sec-2', title: 'التفاعل مع المجتمع المهني', desc: '9 تقارير إلزامية للتطوير المهني والتعاون وتبادل الخبرات.', color: '#f97316', requiredReports: ['تقرير تبادل الزيارات', 'تقرير مجتمعات التعلم', 'تقرير تنفيذ درس تطبيقي', 'تقرير حضور دورات وورش تدريبية', 'تقرير تنفيذ برنامج تدريبي', 'تقرير حضور المؤتمرات', 'تقرير إنتاج معرفي ووسائل تعليمية', 'تقرير ساعات التطوع', 'تقرير الرخصة المهنية'] },
             { id: 'sec-3', title: 'التفاعل مع أولياء الأمور', desc: '7 تقارير إلزامية للتواصل والشراكة مع الأسرة.', color: '#0f172a', requiredReports: ['تقرير التواصل مع ولي الأمر', 'تقرير إشعار ولي الأمر عن مستوى ابنه', 'تقرير حضور اجتماع أولياء الأمور', 'تقرير تفعيل الخطة الأسبوعية', 'تقرير إرسال استمارات الاستدعاء', 'تقرير مشاركة أولياء الأمور في العملية التعليمية', 'تقرير تفعيل سجل المتابعة'] },
-            { id: 'sec-4', title: 'التنوع في استراتيجيات التدريس', desc: '5 تقارير إلزامية لتوثيق تنوع الاستراتيجيات وممارسات التدريس.', color: '#92400e', requiredReports: ['تقرير تنفيذ استراتيجية', 'تقرير تنفيذ أنشطة داخل الفصل', 'تقرير دمج مهارات التفكير', 'تقرير استراتيجيات الفهم القرائي', 'تقرير ربط الدرس بالواقع'] },
+            { id: 'sec-4', title: 'التنوع في استراتيجيات التدريس', desc: '5 تقارير إلزامية من اختيار المعلم؛ يقبل أي نوع تقرير مناسب للاستراتيجيات.', color: '#92400e', requiredAnyCount: 5 },
             { id: 'sec-5', title: 'تحسين نتائج المتعلمين', desc: '9 تقارير إلزامية لدعم التحصيل ومعالجة الفجوات وإثراء التعلم.', color: '#7c3aed', requiredReports: ['تقرير نشاط إثرائي', 'تقرير خطة علاجية', 'تقرير تكريم المتميزين', 'تقرير الاختبارات التشخيصية', 'تقرير تحديد المهارات المفقودة', 'تقرير ملفات الإنجاز', 'تقرير تصحيح الكتب الدراسية', 'تقرير تحليل النتائج وإعداد التقارير', 'تقرير الاختبارات الوطنية ونافس'] },
             { id: 'sec-6', title: 'إعداد وتنفيذ خطة التعلم', desc: '7 تقارير إلزامية للتخطيط والتنفيذ والمتابعة.', color: '#ea580c', requiredReports: ['تقرير أنشطة صفية', 'تقرير خطة أسبوعية', 'تقرير توزيع المنهج', 'تقرير تحضير الدروس في المنصة', 'تقرير تنفيذ الخطة العلاجية', 'تقرير تنفيذ الخطة الإثرائية', 'تقرير تنفيذ خطة النشاط'] },
             { id: 'sec-7', title: 'توظيف تقنيات ووسائل التعلم المناسبة', desc: '8 تقارير إلزامية لتوظيف التقنية ومصادر التعلم.', color: '#0284c7', requiredReports: ['تقرير استخدام برنامج تقني', 'تقرير دروس منصة مدرسية', 'تقرير سجل مصادر التعلم', 'تقرير وسائل وتقنيات التعلم', 'تقرير تنمية مهارات التأمل والتفكير', 'تقرير تطبيقات الذكاء الاصطناعي', 'تقرير تفعيل قنوات عين', 'تقرير الواجبات والاختبارات في منصة مدرستي'] },
@@ -2494,8 +2494,15 @@
         }
         function getRequiredReportStatus(sec) {
             const required = Array.isArray(sec.requiredReports) ? sec.requiredReports : [];
-            if (!required.length) return { required: 0, completed: 0, missing: [], optional: true, complete: true };
             const items = (portfolioData.items || []).filter(item => item.sectionId === sec.id);
+            // بعض المجالات تحدد عدداً مطلوباً من التقارير دون تقييد المعلم بعناوين بعينها.
+            if (Number(sec.requiredAnyCount) > 0) {
+                const needed = Number(sec.requiredAnyCount);
+                const completed = Math.min(items.length, needed);
+                const remaining = Math.max(0, needed - completed);
+                return { required: needed, completed, missing: remaining ? [`أضف ${remaining} تقريراً من اختيارك (أي نوع مناسب للمجال)`] : [], optional: false, complete: remaining === 0 };
+            }
+            if (!required.length) return { required: 0, completed: 0, missing: [], optional: true, complete: true };
             const titles = items.map(item => normalizePortfolioTitle(item.title));
             const missing = required.filter(name => {
                 const target = normalizePortfolioTitle(name);
@@ -2509,8 +2516,8 @@
             const list = document.getElementById('portfolioSectionsList');
             if (!list) return;
             const sections = getPortfolioSections();
-            const requiredSections = sections.filter(sec => Array.isArray(sec.requiredReports) && sec.requiredReports.length);
-            const totalRequired = requiredSections.reduce((sum, sec) => sum + sec.requiredReports.length, 0);
+            const requiredSections = sections.filter(sec => (Array.isArray(sec.requiredReports) && sec.requiredReports.length) || Number(sec.requiredAnyCount) > 0);
+            const totalRequired = requiredSections.reduce((sum, sec) => sum + (Number(sec.requiredAnyCount) > 0 ? Number(sec.requiredAnyCount) : sec.requiredReports.length), 0);
             const completedRequired = requiredSections.reduce((sum, sec) => sum + getRequiredReportStatus(sec).completed, 0);
             const allComplete = totalRequired > 0 && completedRequired === totalRequired;
             const progress = `<div class=\"col-span-full rounded-xl border ${allComplete ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'} px-3 py-2 mb-1\"><div class=\"flex justify-between items-center gap-2 text-xs font-extrabold\"><span>${allComplete ? 'اكتملت جميع المتطلبات الإلزامية' : 'متابعة إنجاز التقارير الإلزامية'}</span><span>${completedRequired} / ${totalRequired}</span></div><div class=\"h-2 bg-white rounded-full overflow-hidden mt-2\"><div class=\"h-full rounded-full ${allComplete ? 'bg-emerald-500' : 'bg-amber-500'}\" style=\"width:${Math.round(completedRequired / totalRequired * 100)}%\"></div></div><div class=\"text-[10px] mt-1 text-slate-500\">المجالات الأخرى والتقارير الإضافية اختيارية ولا تؤثر في اكتمال الملف.</div></div>`;
