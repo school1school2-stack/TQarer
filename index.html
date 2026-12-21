@@ -422,11 +422,24 @@
 
         /* زر التقويم التفاعلي بجانب حقول التاريخ */
         .date-picker-trigger {
-            position: absolute;
-            left: 6px;
-            top: 6px;
-            z-index: 5;
+            position: absolute !important;
+            left: 6px !important;
+            top: 6px !important;
+            z-index: 30 !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            min-height: 30px;
+            padding: 4px 7px;
+            color: #0f766e;
+            background: #ccfbf1;
+            border: 1px solid #5eead4;
+            border-radius: 7px;
+            cursor: pointer;
+            pointer-events: auto !important;
         }
+        body.preview-mode .date-picker-trigger { display: none !important; }
 
         /* تشكيلات إخراج فعلية: لكل نمط غلاف وفواصل وبنية صفحات مختلفة */
         #reportsContainer.portfolio-layout-royal .a4-page { position:relative; border:5px double #98733b!important; padding:8mm!important; }
@@ -3106,29 +3119,46 @@
         /* --- أداة التقويم التفاعلي (هجري / ميلادي) لحقول التاريخ --- */
         let activeDateField = null;
 
+        // إعادة إنشاء أزرار التقويم بعد كل تبديل/إعادة بناء للتقرير، وليس عند التحميل الأول فقط.
         function attachDatePickerButtons() {
-            document.querySelectorAll('#reportsContainer .fieldset-box').forEach(box => {
+            const root = document.getElementById('reportsContainer');
+            if (!root) return;
+            root.querySelectorAll('.fieldset-box').forEach(box => {
                 const legend = box.querySelector('legend');
                 if (!legend) return;
-                const legendText = legend.textContent || '';
-                if (!legendText.includes('تاريخ') && !legendText.includes('التاريخ')) return;
-                if (box.querySelector('.date-picker-trigger')) return;
-                const field = box.querySelector('.clean-textarea, .clean-input');
+                const label = (legend.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!/(^|\s)(اليوم\s*و)?التاريخ|تاريخ(\s|$)/.test(label)) return;
+                const field = box.querySelector('.clean-textarea, .clean-input, input:not([type=checkbox]):not([type=radio]), textarea');
                 if (!field) return;
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'edit-only date-picker-trigger text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded px-1.5 py-0.5 text-xs';
-                btn.title = 'اختر التاريخ (هجري / ميلادي)';
-                btn.innerHTML = '<i class="fa-solid fa-calendar-days"></i>';
-                btn.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    openDatePickerModal(field);
+                let btn = box.querySelector(':scope > .date-picker-trigger');
+                if (!btn) {
+                    btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'edit-only date-picker-trigger';
+                    btn.setAttribute('aria-label', 'فتح تقويم التاريخ');
+                    btn.title = 'اختر التاريخ (هجري / ميلادي)';
+                    btn.innerHTML = '<i class="fa-solid fa-calendar-days" aria-hidden="true"></i>';
+                    box.appendChild(btn);
+                }
+                // لا نعتمد على إغلاق متغير field داخل حدث قديم؛ نحدد الحقل وقت الضغط.
+                btn.onclick = function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const target = this.closest('.fieldset-box')?.querySelector('.clean-textarea, .clean-input, input:not([type=checkbox]):not([type=radio]), textarea');
+                    if (target) openDatePickerModal(target);
                 };
-                box.appendChild(btn);
             });
         }
+
+        // التقاط النقرات أيضاً كشبكة أمان للأزرار التي تُضاف ديناميكياً.
+        document.addEventListener('click', function (event) {
+            const btn = event.target.closest && event.target.closest('.date-picker-trigger');
+            if (!btn) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const field = btn.closest('.fieldset-box')?.querySelector('.clean-textarea, .clean-input, input:not([type=checkbox]):not([type=radio]), textarea');
+            if (field) openDatePickerModal(field);
+        }, true);
 
         function formatDualDate(dateObj) {
             const weekday = new Intl.DateTimeFormat('ar-SA', { weekday: 'long' }).format(dateObj);
@@ -3147,20 +3177,27 @@
         }
 
         function openDatePickerModal(field) {
+            if (!field) return;
             activeDateField = field;
             const modal = document.getElementById('datePickerModal');
             const input = document.getElementById('gregorianDateInput');
             if (!modal || !input) return;
+            // استخدم التاريخ المحلي لتجنب اختلاف اليوم بسبب UTC.
             if (!input.value) {
-                input.value = new Date().toISOString().slice(0, 10);
+                const now = new Date();
+                input.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
             }
-            updateDatePickerPreview();
             modal.classList.remove('hidden');
+            modal.setAttribute('aria-hidden', 'false');
+            updateDatePickerPreview();
         }
 
         function closeDatePickerModal() {
             const modal = document.getElementById('datePickerModal');
-            if (modal) modal.classList.add('hidden');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.setAttribute('aria-hidden', 'true');
+            }
             activeDateField = null;
         }
 
@@ -3180,16 +3217,39 @@
             const input = document.getElementById('gregorianDateInput');
             if (!activeDateField || !input || !input.value) return;
             const d = new Date(input.value + 'T12:00:00');
+            if (Number.isNaN(d.getTime())) return;
             const f = formatDualDate(d);
             activeDateField.value = mode === 'hijri' ? f.hijriLine : f.both;
-            if (activeDateField.classList.contains('clean-textarea')) {
-                autoResizeTextarea(activeDateField);
-            }
+            activeDateField.dispatchEvent(new Event('input', { bubbles: true }));
+            activeDateField.dispatchEvent(new Event('change', { bubbles: true }));
+            if (activeDateField.classList.contains('clean-textarea')) autoResizeTextarea(activeDateField);
             captureHeaderAndFooter();
             scheduleAutosave();
             closeDatePickerModal();
             setAutosaveStatus('تم إدراج التاريخ ✓');
         }
+
+        // مراقبة تحديث محتوى التقارير حتى تبقى أيقونة التقويم موجودة في كل تقرير.
+        (function observeReportDateFields() {
+            const start = () => {
+                const root = document.getElementById('reportsContainer');
+                if (!root || root.__datePickerObserver) return;
+                const observer = new MutationObserver(() => {
+                    if (root.__datePickerAttachQueued) return;
+                    root.__datePickerAttachQueued = true;
+                    requestAnimationFrame(() => {
+                        root.__datePickerAttachQueued = false;
+                        attachDatePickerButtons();
+                    });
+                });
+                observer.observe(root, { childList: true, subtree: true });
+                root.__datePickerObserver = observer;
+                attachDatePickerButtons();
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+            else start();
+            window.addEventListener('load', start, { once: true });
+        })();
 
         function changeTheme(theme) {
             document.body.setAttribute('data-theme', theme);
