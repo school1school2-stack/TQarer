@@ -2533,6 +2533,10 @@
                 sel.value = detectPortfolioSection(curType);
             }
             renderPortfolioList();
+            // تحديث قائمة الشهادات عند كل فتح للملف؛ كانت الدالة المكررة الأخيرة
+            // تتجاوز استدعاء التحديث الموجود في النسخة الأولى، فتبدو بعض أدوات الشهادات وكأنها لا تعمل.
+            renderPortfolioCertificates();
+            updatePortfolioPreviewNotice();
             modal.classList.remove('hidden');
         }
         function togglePortfolioCard(cardId) {
