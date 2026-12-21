@@ -1519,7 +1519,6 @@
                             <span>إضافة مجال جديد</span>
                         </button>
                     </div>
-                    <div id="portfolioMissingNotice" class="hidden mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-right" role="status" aria-live="polite"></div>
                     <div id="portfolioSectionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
 
@@ -1580,15 +1579,16 @@
 
         // بيانات ملف إنجاز المعلم الشامل
         const PORTFOLIO_SECTIONS = [
-            { id: 'sec-1', title: 'أداء الواجبات الوظيفية', desc: 'توثيق الالتزام بالدوام والأنشطة واللجان والمناوبة والمبادرات.', color: '#e11d48' },
+            // التقارير الظاهرة في الصور محددة كمتطلبات أساسية، وما عداها من المجالات اختياري.
+            { id: 'sec-1', title: 'أداء الواجبات الوظيفية', desc: 'توثيق الالتزام بالدوام والأنشطة واللجان والمناوبة والمبادرات.', color: '#e11d48', requiredReports: ['سجل الحضور', 'سجل المناوبة', 'سجل الإشراف', 'التحضير', 'خطة توزيع المنهج', 'سجل جدول الانتظار'] },
             { id: 'sec-eval', title: 'عناصر تقييم الأداء الوظيفي', desc: 'توثيق مؤشرات وعناصر تقييم الأداء الوظيفي.', color: '#16a34a' },
-            { id: 'sec-6', title: 'إعداد وتنفيذ خطة التعلم', desc: 'توزيع المنهج، التحضير الإلكتروني، والأنشطة الصفية.', color: '#ea580c' },
-            { id: 'sec-8', title: 'تهيئة البيئة التعليمية والبيئة الصفية', desc: 'التعلم التعاوني، التحفيز، والأمان النفسي داخل الصف.', color: '#9a3412' },
+            { id: 'sec-6', title: 'إعداد وتنفيذ خطة التعلم', desc: 'توزيع المنهج، التحضير الإلكتروني، والأنشطة الصفية.', color: '#ea580c', requiredReports: ['خطة توزيع المنهج', 'الواجبات', 'الاختبارات'] },
+            { id: 'sec-8', title: 'تهيئة البيئة التعليمية والبيئة الصفية', desc: 'التعلم التعاوني، التحفيز، والأمان النفسي داخل الصف.', color: '#9a3412', requiredReports: ['التحفيز المادي والمعنوي', 'تقرير تصنيف الطلاب وفق أنماط التعلم', 'البيئة الصفية', 'إدارة الصف', 'سجلات المتابعة'] },
             { id: 'sec-7', title: 'توظيف تقنيات ووسائل التعليم المناسبة', desc: 'منصة مدرستي، البروجيكتور، كانفا، والذكاء الاصطناعي.', color: '#0284c7' },
-            { id: 'sec-2', title: 'التفاعل مع المجتمع المهني', desc: 'الزيارات التبادلية، الدروس التطبيقية، مجتمعات التعلم، والدورات.', color: '#f97316' },
-            { id: 'sec-3', title: 'التفاعل مع أولياء الأمور', desc: 'التواصل الرسمي، الإشعارات، الاجتماعات، والخطط الأسبوعية.', color: '#0f172a' },
+            { id: 'sec-2', title: 'التفاعل مع المجتمع المهني', desc: 'الزيارات التبادلية، الدروس التطبيقية، مجتمعات التعلم، والدورات.', color: '#f97316', requiredReports: ['سجل الدورات والورش التدريبية', 'سجل الزيارات', 'سجل مجتمعات التعلم المهنية', 'تقرير بحث الدرس', 'تقرير تنفيذ درس تطبيقي'] },
+            { id: 'sec-3', title: 'التفاعل مع أولياء الأمور', desc: 'التواصل الرسمي، الإشعارات، الاجتماعات، والخطط الأسبوعية.', color: '#0f172a', requiredReports: ['التواصل مع ولي الأمر', 'الخطة الأسبوعية للمادة الدراسية'] },
             { id: 'sec-4', title: 'التنوع في استراتيجيات التدريس', desc: 'التعلم النشط، مهارات التفكير العليا، وربط الدرس بالواقع.', color: '#92400e' },
-            { id: 'sec-11', title: 'تنويع أساليب التقويم', desc: 'الاختبارات التكوينية والختامية، التغذية الراجعة، وكشوف الدرجات.', color: '#475569' },
+            { id: 'sec-11', title: 'تنويع أساليب التقويم', desc: 'الاختبارات التكوينية والختامية، التغذية الراجعة، وكشوف الدرجات.', color: '#475569', requiredReports: ['الاختبارات', 'ملف إنجاز الطالب', 'المهام الأدائية', 'مشاريع الطالب'] },
             { id: 'sec-10', title: 'تحليل نتائج المتعلمين وتشخيص مستوياتهم', desc: 'قراءة النتائج، نقاط القوة والضعف، وخطط التحسين.', color: '#64748b' },
             { id: 'sec-5', title: 'تحسين نتائج المتعلمين', desc: 'الخطط العلاجية والإثرائية، التكريم، والاختبارات التشخيصية.', color: '#7c3aed' },
             { id: 'sec-9', title: 'الإدارة الصفية', desc: 'توزيع وقت الحصة، القوانين الصفية، وتعزيز الانضباط.', color: '#0d9488' },
@@ -1611,8 +1611,7 @@
             },
             items: [],
             certificates: [],
-            sections: null,
-            requiredSectionIds: []
+            sections: null
         };
         let pendingCertImageData = '';
         let savedHeader = ['وزارة التعليم', 'تعليم الرياض', 'ثانوية الأمير عبد المجيد بن عبد العزيز ( الرياض )', 'العام الدراسي 1448هـ', 'الفصل الدراسي الأول'];
@@ -2347,6 +2346,15 @@
         function getPortfolioSections() {
             if (!Array.isArray(portfolioData.sections) || !portfolioData.sections.length) {
                 portfolioData.sections = PORTFOLIO_SECTIONS.map(s => ({ ...s }));
+            } else {
+                // ترحيل بيانات المعلم القديمة دون المساس بأسماء المجالات أو ترتيبها أو تقاريره المحفوظة.
+                const defaults = new Map(PORTFOLIO_SECTIONS.map(section => [section.id, section]));
+                portfolioData.sections = portfolioData.sections.map(section => {
+                    const base = defaults.get(section.id);
+                    return base && base.requiredReports
+                        ? { ...base, ...section, requiredReports: [...base.requiredReports] }
+                        : section;
+                });
             }
             return portfolioData.sections;
         }
@@ -2427,41 +2435,23 @@
             if (old) old.textContent = String(count);
         }
 
-        function getRequiredPortfolioSectionIds() {
-            if (!Array.isArray(portfolioData.requiredSectionIds)) portfolioData.requiredSectionIds = [];
-            return portfolioData.requiredSectionIds;
+        // تطبيع العناوين لتسهيل مطابقة أسماء التقارير حتى مع اختلاف الهمزات والتشكيل والمسافات.
+        function normalizePortfolioTitle(value) {
+            return String(value || '').toLowerCase()
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+                .replace(/[^\u0600-\u06FFa-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
         }
-
-        async function togglePortfolioSectionRequired(sectionId, checked) {
-            const required = getRequiredPortfolioSectionIds();
-            portfolioData.requiredSectionIds = checked
-                ? [...new Set([...required, sectionId])]
-                : required.filter(id => id !== sectionId);
-            await persistPortfolioData();
-            renderPortfolioList();
-        }
-
-        function updatePortfolioMissingNotice(sections) {
-            const box = document.getElementById('portfolioMissingNotice');
-            if (!box) return;
-            const required = getRequiredPortfolioSectionIds();
-            const missing = sections.filter(sec =>
-                required.includes(sec.id) &&
-                !portfolioData.items.some(item => item.sectionId === sec.id)
-            );
-            box.classList.remove('hidden');
-            if (missing.length) {
-                box.className = 'mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-right';
-                box.innerHTML = `<div class="font-extrabold text-amber-900 mb-1">⚠️ الملفات التالية ناقصة، أدرجها لاستكمال ملف الإنجاز:</div>
-                    <ul class="list-disc pr-6 text-sm font-bold text-amber-800 space-y-1">${missing.map(sec => `<li>${sec.title}</li>`).join('')}</ul>
-                    <div class="text-[11px] text-amber-700 mt-2">عدد المتطلبات الناقصة: ${missing.length}</div>`;
-            } else if (required.length) {
-                box.className = 'mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-right';
-                box.innerHTML = '<div class="font-extrabold text-emerald-800">✅ اكتملت جميع الملفات والأقسام الإلزامية.</div>';
-            } else {
-                box.className = 'mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-right';
-                box.innerHTML = '<div class="font-extrabold text-sky-800">ℹ️ حدد الأقسام الإلزامية من بطاقات الأقسام؛ وستظهر هنا تلقائياً الأقسام التي ينقصها تقرير أو شاهد. بقية الأقسام تبقى اختيارية.</div>';
-            }
+        function getRequiredReportStatus(sec) {
+            const required = Array.isArray(sec.requiredReports) ? sec.requiredReports : [];
+            if (!required.length) return { required: 0, completed: 0, missing: [], optional: true, complete: true };
+            const items = (portfolioData.items || []).filter(item => item.sectionId === sec.id);
+            const titles = items.map(item => normalizePortfolioTitle(item.title));
+            const missing = required.filter(name => {
+                const target = normalizePortfolioTitle(name);
+                return !titles.some(title => title === target || title.includes(target) || target.includes(title) && title.length >= 8);
+            });
+            return { required: required.length, completed: required.length - missing.length, missing, optional: false, complete: missing.length === 0 };
         }
 
         function renderPortfolioList() {
@@ -2469,10 +2459,23 @@
             const list = document.getElementById('portfolioSectionsList');
             if (!list) return;
             const sections = getPortfolioSections();
-            list.innerHTML = sections.map((sec, idx) => {
+            const requiredSections = sections.filter(sec => Array.isArray(sec.requiredReports) && sec.requiredReports.length);
+            const totalRequired = requiredSections.reduce((sum, sec) => sum + sec.requiredReports.length, 0);
+            const completedRequired = requiredSections.reduce((sum, sec) => sum + getRequiredReportStatus(sec).completed, 0);
+            const allComplete = totalRequired > 0 && completedRequired === totalRequired;
+            const progress = `<div class=\"col-span-full rounded-xl border ${allComplete ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'} px-3 py-2 mb-1\"><div class=\"flex justify-between items-center gap-2 text-xs font-extrabold\"><span>${allComplete ? 'اكتملت جميع المتطلبات الإلزامية' : 'متابعة إنجاز التقارير الإلزامية'}</span><span>${completedRequired} / ${totalRequired}</span></div><div class=\"h-2 bg-white rounded-full overflow-hidden mt-2\"><div class=\"h-full rounded-full ${allComplete ? 'bg-emerald-500' : 'bg-amber-500'}\" style=\"width:${Math.round(completedRequired / totalRequired * 100)}%\"></div></div><div class=\"text-[10px] mt-1 text-slate-500\">المجالات الأخرى والتقارير الإضافية اختيارية ولا تؤثر في اكتمال الملف.</div></div>`;
+            list.innerHTML = progress + sections.map((sec, idx) => {
                 const items = portfolioData.items.filter(i => i.sectionId === sec.id);
+                const requirement = getRequiredReportStatus(sec);
                 const cardId = 'pf-card-' + sec.id;
                 const barColor = sec.color || '#0b5a6f';
+                const completionLabel = requirement.optional
+                    ? '<span class=\"text-sky-700 bg-sky-50 border border-sky-100 rounded-full px-2 py-0.5\">اختياري</span>'
+                    : (requirement.complete
+                        ? `<span class=\"text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5\">مكتمل ✓ (${requirement.completed}/${requirement.required})</span>`
+                        : `<span class=\"text-amber-700 bg-amber-50 border border-amber-100 rounded-full px-2 py-0.5\">إلزامي: ${requirement.completed}/${requirement.required}</span>`);
+                const missingHTML = requirement.missing?.length
+                    ? `<div class=\"mt-2 rounded-lg bg-amber-50 border border-amber-100 p-2\"><div class=\"font-extrabold text-amber-800 mb-1\">التقارير المتبقية لإكمال المجال:</div><div class=\"flex flex-wrap gap-1\">${requirement.missing.map(name => `<span class=\"bg-white border border-amber-200 text-amber-800 rounded-md px-2 py-1\">${name}</span>`).join('')}</div></div>` : '';
                 return `
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden transition hover:border-slate-300">
                     <div class="flex items-center justify-between gap-2 p-3 cursor-pointer" onclick="togglePortfolioCard('${cardId}')">
@@ -2480,8 +2483,7 @@
                             <span class="w-1.5 h-10 rounded-full shrink-0" style="background:${barColor};"></span>
                             <div class="min-w-0">
                                 <div class="font-extrabold text-xs sm:text-sm text-slate-800 truncate">${sec.title}</div>
-                                <div class="text-[11px] font-bold text-slate-400 mt-0.5">${items.length} تقارير / ${items.length} شواهد</div>
-                                <div class="text-[10px] font-extrabold mt-1 ${getRequiredPortfolioSectionIds().includes(sec.id) ? (items.length ? 'text-emerald-700' : 'text-rose-700') : 'text-slate-500'}">${getRequiredPortfolioSectionIds().includes(sec.id) ? (items.length ? '✓ إلزامي – مكتمل' : '⚠ إلزامي – ناقص') : 'اختياري'}</div>
+                                <div class="text-[11px] font-bold text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5"><span>${items.length} تقارير / ${items.length} شواهد</span>${completionLabel}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
@@ -2495,10 +2497,7 @@
                         </div>
                     </div>
                     <div id="${cardId}" class="hidden border-t border-slate-100 bg-slate-50/70 px-3 py-2 space-y-1.5">
-                        <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-2.5 py-2 text-xs font-bold text-slate-700 cursor-pointer">
-                            <input type="checkbox" ${getRequiredPortfolioSectionIds().includes(sec.id) ? 'checked' : ''} onchange="togglePortfolioSectionRequired('${sec.id}', this.checked)" class="accent-rose-600">
-                            <span>هذا القسم إلزامي لاكتمال ملف المعلم</span>
-                        </label>
+                        ${missingHTML}
                         ${items.length ? items.map(it => `
                             <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
                                 <span class="font-bold text-slate-800 truncate">${it.title}</span>
@@ -2511,7 +2510,6 @@
                     </div>
                 </div>`;
             }).join('');
-            updatePortfolioMissingNotice(sections);
         }
 
         function getPortfolioLayoutChoice() {
@@ -2526,15 +2524,6 @@
 
         function buildAndPrintFullPortfolio() {
             savePortfolioProfile();
-            const requiredSections = getPortfolioSections().filter(sec => getRequiredPortfolioSectionIds().includes(sec.id));
-            const missingRequired = requiredSections.filter(sec => !portfolioData.items.some(item => item.sectionId === sec.id));
-            if (missingRequired.length) {
-                renderPortfolioList();
-                setAutosaveStatus('لا يمكن اعتماد الملف بعد؛ الأقسام الإلزامية الناقصة: ' + missingRequired.map(sec => sec.title).join('، '), true);
-                const notice = document.getElementById('portfolioMissingNotice');
-                if (notice) notice.scrollIntoView({behavior:'smooth', block:'center'});
-                return;
-            }
             const p = portfolioData.profile;
             const grouped = getPortfolioSections().map(sec => ({
                 sec,
