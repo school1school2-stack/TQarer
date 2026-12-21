@@ -1467,6 +1467,14 @@
                         <span>عرض وطباعة الملف الكامل PDF</span>
                     </button>
                 </div>
+                <!-- تنبيه خاص بملف الإنجاز: لا يظهر في الصفحة الرئيسية -->
+                <div id="portfolioPreviewNotice" class="hidden rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 shadow-sm" role="status" aria-live="polite">
+                    <div class="flex items-center gap-2 font-extrabold text-sm">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600"></i>
+                        <span>أضف تقريراً واحداً على الأقل قبل المعاينة.</span>
+                    </div>
+                    <p class="text-xs mt-1 mr-6">احفظ تقريراً من القائمة الرئيسية ثم اربطه بملف الإنجاز، أو أضف شهادة، وبعدها يمكنك معاينة الملف الكامل.</p>
+                </div>
 
                 <!-- اختيار تشكيلة إخراج ملف الإنجاز (مستقل عن الثيم والألوان) -->
                 <div class="bg-white border border-indigo-200 rounded-xl p-4 shadow-sm">
@@ -2541,8 +2549,17 @@
             return { required: required.length, completed: required.length - missing.length, missing, optional: false, complete: missing.length === 0 };
         }
 
+        function updatePortfolioPreviewNotice() {
+            const notice = document.getElementById('portfolioPreviewNotice');
+            if (!notice) return;
+            const hasReports = Array.isArray(portfolioData.items) && portfolioData.items.length > 0;
+            const hasCertificates = typeof getPortfolioCertificates === 'function' && getPortfolioCertificates().length > 0;
+            notice.classList.toggle('hidden', hasReports || hasCertificates);
+        }
+
         function renderPortfolioList() {
             syncPortfolioMainBadge();
+            updatePortfolioPreviewNotice();
             const list = document.getElementById('portfolioSectionsList');
             if (!list) return;
             const sections = getPortfolioSections();
@@ -2619,7 +2636,13 @@
             const certs = getPortfolioCertificates();
 
             if (!grouped.length && !certs.length) {
-                setAutosaveStatus('أضف تقريراً أو شهادة واحدة على الأقل قبل معاينة الملف الكامل', true);
+                // إظهار التنبيه داخل نافذة ملف الإنجاز فقط، وليس في الصفحة الرئيسية.
+                openPortfolioModal();
+                const notice = document.getElementById('portfolioPreviewNotice');
+                if (notice) {
+                    notice.classList.remove('hidden');
+                    notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
                 return;
             }
 
