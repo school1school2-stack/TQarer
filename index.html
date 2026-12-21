@@ -1133,6 +1133,40 @@
                             <option value="workshop">تقرير ورشة عمل / دورة تدريبية</option>
                             <option value="professional-dev">تقرير حضور دورة / تطوير مهني</option>
                         </optgroup>
+                        <optgroup label="نماذج ملف الإنجاز — التقارير المطلوبة حسب المجال">
+                            <option value="portfolio-attendance">تقرير سجل الحضور</option>
+                            <option value="portfolio-duty">تقرير سجل المناوبة</option>
+                            <option value="portfolio-supervision">تقرير سجل الإشراف</option>
+                            <option value="portfolio-waiting">تقرير سجل جدول الانتظار</option>
+                            <option value="portfolio-curriculum-plan">تقرير خطة توزيع المنهج (أداء الواجبات الوظيفية)</option>
+                            <option value="portfolio-curriculum-plan-learning">تقرير خطة توزيع المنهج (إعداد وتنفيذ خطة التعلم)</option>
+                            <option value="portfolio-preparation">تقرير التحضير</option>
+                            <option value="portfolio-homework">تقرير الواجبات</option>
+                            <option value="portfolio-exams">تقرير الاختبارات (إعداد وتنفيذ خطة التعلم)</option>
+                            <option value="portfolio-assessment-exams">تقرير الاختبارات (تنويع أساليب التقويم)</option>
+                            <option value="portfolio-classroom">تقرير البيئة الصفية</option>
+                            <option value="portfolio-learning-styles">تقرير تصنيف الطلاب وفق أنماط التعلم</option>
+                            <option value="portfolio-motivation">تقرير التحفيز المادي والمعنوي</option>
+                            <option value="portfolio-followup">تقرير سجلات المتابعة</option>
+                            <option value="portfolio-class-management">تقرير إدارة الصف</option>
+                            <option value="portfolio-plc">تقرير سجل مجتمعات التعلم المهنية</option>
+                            <option value="portfolio-visits">تقرير سجل الزيارات</option>
+                            <option value="portfolio-training">تقرير سجل الدورات والورش التدريبية</option>
+                            <option value="portfolio-applied-lesson">تقرير تنفيذ درس تطبيقي</option>
+                            <option value="portfolio-lesson-study">تقرير بحث الدرس</option>
+                            <option value="portfolio-parent-contact">تقرير التواصل مع ولي الأمر</option>
+                            <option value="portfolio-weekly-plan">تقرير الخطة الأسبوعية للمادة الدراسية</option>
+                            <option value="portfolio-flipped">استراتيجية الفصل المقلوب</option>
+                            <option value="portfolio-student-portfolio">تقرير ملف إنجاز الطلاب</option>
+                            <option value="portfolio-performance-tasks">تقرير المهام الأدائية</option>
+                            <option value="portfolio-student-projects">تقرير مشاريع الطلاب</option>
+                            <option value="portfolio-remedial">تقرير الخطط العلاجية</option>
+                            <option value="portfolio-enrichment">تقرير الخطط الإثرائية</option>
+                            <option value="portfolio-test-results">تقرير نتائج الاختبارات</option>
+                            <option value="portfolio-student-awards">تقرير تكريم الطلاب</option>
+                            <option value="portfolio-student-analysis">تقرير تحليل نتائج الطلاب</option>
+                            <option value="portfolio-learning-loss">تقرير سجلات معالجة الفاقد التعليمي</option>
+                        </optgroup>
                         <optgroup label="استراتيجيات التدريس المشهورة">
                             <option value="strategy-flipped">استراتيجية: الفصل المقلوب (مفصل)</option>
                             <option value="strat-reciprocal">استراتيجية: التدريس التبادلي</option>
@@ -1579,21 +1613,22 @@
 
         // بيانات ملف إنجاز المعلم الشامل
         const PORTFOLIO_SECTIONS = [
-            // التقارير الظاهرة في الصور محددة كمتطلبات أساسية، وما عداها من المجالات اختياري.
-            { id: 'sec-1', title: 'أداء الواجبات الوظيفية', desc: 'توثيق الالتزام بالدوام والأنشطة واللجان والمناوبة والمبادرات.', color: '#e11d48', requiredReports: ['تقرير سجل الحضور', 'تقرير سجل المناوبة', 'تقرير سجل الانصراف', 'تقرير التحضير', 'تقرير خطة توزيع المنهج', 'تقرير سجل جدول الانتظار'] },
-            { id: 'sec-eval', title: 'عناصر تقييم الأداء الوظيفي', desc: 'توثيق مؤشرات وعناصر تقييم الأداء الوظيفي.', color: '#16a34a' },
-            { id: 'sec-6', title: 'إعداد وتنفيذ خطة التعلم', desc: 'توزيع المنهج، التحضير الإلكتروني، والأنشطة الصفية.', color: '#ea580c', requiredReports: ['خطة توزيع المنهج', 'الواجبات', 'الاختبارات'] },
-            { id: 'sec-8', title: 'تهيئة البيئة التعليمية والبيئة الصفية', desc: 'التعلم التعاوني، التحفيز، والأمان النفسي داخل الصف.', color: '#9a3412', requiredReports: ['التحفيز المادي والمعنوي', 'تقرير تصنيف الطلاب وفق أنماط التعلم', 'البيئة الصفية', 'إدارة الصف', 'سجلات المتابعة'] },
-            { id: 'sec-7', title: 'توظيف تقنيات ووسائل التعليم المناسبة', desc: 'منصة مدرستي، البروجيكتور، كانفا، والذكاء الاصطناعي.', color: '#0284c7' },
-            { id: 'sec-2', title: 'التفاعل مع المجتمع المهني', desc: 'الزيارات التبادلية، الدروس التطبيقية، مجتمعات التعلم، والدورات.', color: '#f97316', requiredReports: ['سجل الدورات والورش التدريبية', 'سجل الزيارات', 'سجل مجتمعات التعلم المهنية', 'تقرير بحث الدرس', 'تقرير تنفيذ درس تطبيقي'] },
-            { id: 'sec-3', title: 'التفاعل مع أولياء الأمور', desc: 'التواصل الرسمي، الإشعارات، الاجتماعات، والخطط الأسبوعية.', color: '#0f172a', requiredReports: ['التواصل مع ولي الأمر', 'الخطة الأسبوعية للمادة الدراسية'] },
-            { id: 'sec-4', title: 'التنوع في استراتيجيات التدريس', desc: 'التعلم النشط، مهارات التفكير العليا، وربط الدرس بالواقع.', color: '#92400e' },
-            { id: 'sec-11', title: 'تنويع أساليب التقويم', desc: 'الاختبارات التكوينية والختامية، التغذية الراجعة، وكشوف الدرجات.', color: '#475569', requiredReports: ['الاختبارات', 'ملف إنجاز الطالب', 'المهام الأدائية', 'مشاريع الطالب'] },
-            { id: 'sec-10', title: 'تحليل نتائج المتعلمين وتشخيص مستوياتهم', desc: 'قراءة النتائج، نقاط القوة والضعف، وخطط التحسين.', color: '#64748b' },
-            { id: 'sec-5', title: 'تحسين نتائج المتعلمين', desc: 'الخطط العلاجية والإثرائية، التكريم، والاختبارات التشخيصية.', color: '#7c3aed' },
-            { id: 'sec-9', title: 'الإدارة الصفية', desc: 'توزيع وقت الحصة، القوانين الصفية، وتعزيز الانضباط.', color: '#0d9488' },
-            { id: 'sec-other', title: 'تقرير العمل التطوعي', desc: 'البرامج الوطنية، الأندية الطلابية، والعمل التطوعي.', color: '#14b8a6' },
-            { id: 'sec-verbal', title: 'القدرات اللفظية', desc: 'أنشطة وتقارير تنمية القدرات اللفظية واللغوية.', color: '#eab308' }
+            // المتطلبات الإلزامية المعتمدة للمعلم: 85 تقريراً موزعة على 11 مجالاً.
+            { id: 'sec-1', title: 'أداء الواجبات الوظيفية', desc: '12 تقريراً إلزامياً لتوثيق الواجبات والمهام المدرسية.', color: '#e11d48', requiredReports: ['تقرير حصة النشاط', 'تقرير تنفيذ إذاعة مدرسية', 'تقرير الحفاظ على الدوام', 'تقرير رفع الإجازات وفق النظام', 'تقرير شغل حصص الانتظار', 'تقرير المشاركة في اللجان المدرسية', 'تقرير الالتزام بالمناوبة اليومية', 'تقرير المشاركة في المناسبات الوطنية', 'تقرير التواصل مع الإدارة المدرسية', 'تقرير تقديم مبادرة للمدرسة', 'تقرير الالتزام بالطابور الصباحي', 'تقرير تفعيل منصة مدرستي'] },
+            { id: 'sec-2', title: 'التفاعل مع المجتمع المهني', desc: '9 تقارير إلزامية للتطوير المهني والتعاون وتبادل الخبرات.', color: '#f97316', requiredReports: ['تقرير تبادل الزيارات', 'تقرير مجتمعات التعلم', 'تقرير تنفيذ درس تطبيقي', 'تقرير حضور دورات وورش تدريبية', 'تقرير تنفيذ برنامج تدريبي', 'تقرير حضور المؤتمرات', 'تقرير إنتاج معرفي ووسائل تعليمية', 'تقرير ساعات التطوع', 'تقرير الرخصة المهنية'] },
+            { id: 'sec-3', title: 'التفاعل مع أولياء الأمور', desc: '7 تقارير إلزامية للتواصل والشراكة مع الأسرة.', color: '#0f172a', requiredReports: ['تقرير التواصل مع ولي الأمر', 'تقرير إشعار ولي الأمر عن مستوى ابنه', 'تقرير حضور اجتماع أولياء الأمور', 'تقرير تفعيل الخطة الأسبوعية', 'تقرير إرسال استمارات الاستدعاء', 'تقرير مشاركة أولياء الأمور في العملية التعليمية', 'تقرير تفعيل سجل المتابعة'] },
+            { id: 'sec-4', title: 'التنوع في استراتيجيات التدريس', desc: '5 تقارير إلزامية لتوثيق تنوع الاستراتيجيات وممارسات التدريس.', color: '#92400e', requiredReports: ['تقرير تنفيذ استراتيجية', 'تقرير تنفيذ أنشطة داخل الفصل', 'تقرير دمج مهارات التفكير', 'تقرير استراتيجيات الفهم القرائي', 'تقرير ربط الدرس بالواقع'] },
+            { id: 'sec-5', title: 'تحسين نتائج المتعلمين', desc: '9 تقارير إلزامية لدعم التحصيل ومعالجة الفجوات وإثراء التعلم.', color: '#7c3aed', requiredReports: ['تقرير نشاط إثرائي', 'تقرير خطة علاجية', 'تقرير تكريم المتميزين', 'تقرير الاختبارات التشخيصية', 'تقرير تحديد المهارات المفقودة', 'تقرير ملفات الإنجاز', 'تقرير تصحيح الكتب الدراسية', 'تقرير تحليل النتائج وإعداد التقارير', 'تقرير الاختبارات الوطنية ونافس'] },
+            { id: 'sec-6', title: 'إعداد وتنفيذ خطة التعلم', desc: '7 تقارير إلزامية للتخطيط والتنفيذ والمتابعة.', color: '#ea580c', requiredReports: ['تقرير أنشطة صفية', 'تقرير خطة أسبوعية', 'تقرير توزيع المنهج', 'تقرير تحضير الدروس في المنصة', 'تقرير تنفيذ الخطة العلاجية', 'تقرير تنفيذ الخطة الإثرائية', 'تقرير تنفيذ خطة النشاط'] },
+            { id: 'sec-7', title: 'توظيف تقنيات ووسائل التعلم المناسبة', desc: '8 تقارير إلزامية لتوظيف التقنية ومصادر التعلم.', color: '#0284c7', requiredReports: ['تقرير استخدام برنامج تقني', 'تقرير دروس منصة مدرسية', 'تقرير سجل مصادر التعلم', 'تقرير وسائل وتقنيات التعلم', 'تقرير تنمية مهارات التأمل والتفكير', 'تقرير تطبيقات الذكاء الاصطناعي', 'تقرير تفعيل قنوات عين', 'تقرير الواجبات والاختبارات في منصة مدرستي'] },
+            { id: 'sec-8', title: 'تهيئة بيئة تعليمية', desc: '8 تقارير إلزامية لتهيئة بيئة تعليمية آمنة ومحفزة.', color: '#9a3412', requiredReports: ['تقرير درس تم تنفيذه', 'تقرير تعليم تعاوني بين الطلاب', 'تقرير تصنيف الطلاب', 'تقرير تحفيز الطلاب', 'تقرير بيئة تعليمية آمنة', 'تقرير الأمان النفسي والاحترام المتبادل', 'تقرير تعبير الطلاب ومشاركة أفكارهم', 'تقرير إثارة الدافعية بأساليب التعلم'] },
+            { id: 'sec-9', title: 'الإدارة الصفية', desc: '7 تقارير إلزامية لتنظيم الصف وإدارة الوقت والانضباط.', color: '#0d9488', requiredReports: ['تقرير لكشف المتابعة', 'تقرير توزيع وقت الحصة', 'تقرير عرض القوانين الصفية', 'تقرير تطبيق القوانين الصفية', 'تقرير تعزيز الانضباط', 'تقرير تنوع نبرات الصوت', 'تقرير تنظيم الطلاب داخل الفصل'] },
+            { id: 'sec-10', title: 'تحليل نتائج المتعلمين وتشخيص مستواهم', desc: '5 تقارير إلزامية لتحليل النتائج وتشخيص مستويات المتعلمين.', color: '#64748b', requiredReports: ['تقرير تحليل نتائج الطلاب', 'تقرير تشخيص الطلاب حسب مستوياتهم', 'تقرير فعالية التدريس', 'تقرير تحديد نقاط القوة والضعف', 'تقرير إشراك الطلاب في النتائج'] },
+            { id: 'sec-11', title: 'تنوع أساليب التقويم', desc: '8 تقارير إلزامية لتوثيق أدوات التقويم والتغذية الراجعة.', color: '#475569', requiredReports: ['تقرير تنفيذ اختبار تحسن', 'تقرير المشاركات بين الطلاب', 'تقرير تنوع مصادر التقويم', 'تقرير تنوع أساليب التقويم', 'تقرير التغذية الراجعة', 'تقرير التقويم التكويني والبنائي', 'تقرير التقويم الختامي', 'تقرير بناء الاختبارات الفصلية والنهائية'] },
+            // مجالات إضافية اختيارية؛ يمكن للمعلم إضافة تقارير أو تركها فارغة.
+            { id: 'sec-eval', title: 'عناصر تقييم الأداء الوظيفي', desc: 'مجال إضافي اختياري.', color: '#16a34a' },
+            { id: 'sec-other', title: 'تقرير العمل التطوعي', desc: 'مجال إضافي اختياري.', color: '#14b8a6' },
+            { id: 'sec-verbal', title: 'القدرات اللفظية', desc: 'مجال إضافي اختياري.', color: '#eab308' }
         ];
         const PORTFOLIO_EXTRA_COLORS = ['#0ea5e9', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#6366f1'];
 
@@ -2250,6 +2285,16 @@
         }
 
         function detectPortfolioSection(type = '') {
+            const portfolioTypeMap = {
+                'portfolio-attendance':'sec-1','portfolio-duty':'sec-1','portfolio-supervision':'sec-1','portfolio-waiting':'sec-1','portfolio-curriculum-plan':'sec-1','portfolio-preparation':'sec-1', 'portfolio-curriculum-plan-learning':'sec-6',
+                'portfolio-homework':'sec-6','portfolio-exams':'sec-6',
+                'portfolio-classroom':'sec-8','portfolio-learning-styles':'sec-8','portfolio-motivation':'sec-8','portfolio-followup':'sec-8','portfolio-class-management':'sec-8',
+                'portfolio-plc':'sec-2','portfolio-visits':'sec-2','portfolio-training':'sec-2','portfolio-applied-lesson':'sec-2','portfolio-lesson-study':'sec-2',
+                'portfolio-parent-contact':'sec-3','portfolio-weekly-plan':'sec-3','portfolio-flipped':'sec-4',
+                'portfolio-student-portfolio':'sec-11','portfolio-performance-tasks':'sec-11','portfolio-student-projects':'sec-11','portfolio-assessment-exams':'sec-11',
+                'portfolio-remedial':'sec-10','portfolio-enrichment':'sec-10','portfolio-test-results':'sec-10','portfolio-student-awards':'sec-10','portfolio-student-analysis':'sec-10','portfolio-learning-loss':'sec-10'
+            };
+            if (portfolioTypeMap[type]) return portfolioTypeMap[type];
             if (type.startsWith('perf-1-')) return 'sec-1';
             if (type.startsWith('perf-2-') || ['applied-lesson', 'workshop', 'peer-visit', 'teacher-peer-exchange', 'professional-dev'].includes(type)) return 'sec-2';
             if (type.startsWith('perf-3-') || ['parent-meeting', 'parent-comm-madrasati', 'school-councils', 'parent-survey'].includes(type)) return 'sec-3';
@@ -2344,17 +2389,22 @@
         }
 
         function getPortfolioSections() {
+            const defaults = new Map(PORTFOLIO_SECTIONS.map(section => [section.id, section]));
             if (!Array.isArray(portfolioData.sections) || !portfolioData.sections.length) {
-                portfolioData.sections = PORTFOLIO_SECTIONS.map(s => ({ ...s }));
+                portfolioData.sections = PORTFOLIO_SECTIONS.map(s => ({ ...s, requiredReports: s.requiredReports ? [...s.requiredReports] : undefined }));
             } else {
-                // ترحيل بيانات المعلم القديمة دون المساس بأسماء المجالات أو ترتيبها أو تقاريره المحفوظة.
-                const defaults = new Map(PORTFOLIO_SECTIONS.map(section => [section.id, section]));
-                portfolioData.sections = portfolioData.sections.map(section => {
+                // ترحيل النسخ السابقة: تحديث أسماء المجالات وقوائم الإلزامي، وإضافة أي مجال جديد مع إبقاء المجالات المخصصة.
+                const seen = new Set();
+                const migrated = portfolioData.sections.map(section => {
                     const base = defaults.get(section.id);
-                    return base && base.requiredReports
-                        ? { ...base, ...section, requiredReports: [...base.requiredReports] }
-                        : section;
+                    if (!base) return section;
+                    seen.add(section.id);
+                    return { ...section, ...base, requiredReports: base.requiredReports ? [...base.requiredReports] : undefined };
                 });
+                PORTFOLIO_SECTIONS.forEach(base => {
+                    if (!seen.has(base.id)) migrated.push({ ...base, requiredReports: base.requiredReports ? [...base.requiredReports] : undefined });
+                });
+                portfolioData.sections = migrated;
             }
             return portfolioData.sections;
         }
@@ -3227,6 +3277,7 @@
                 )
             };
 
+            if (type === 'portfolio-flipped') return strategies['strategy-flipped'];
             if (strategies[type]) return strategies[type];
 
             if (type === 'event') {
@@ -3528,6 +3579,36 @@
 
             // التقارير التعليمية وملف الإنجاز (عنوان مخصص مع قالب برنامج منظم)
             const customTitles = {
+                'portfolio-attendance': 'تقرير سجل الحضور',
+                'portfolio-duty': 'تقرير سجل المناوبة',
+                'portfolio-supervision': 'تقرير سجل الإشراف',
+                'portfolio-waiting': 'تقرير سجل جدول الانتظار',
+                'portfolio-curriculum-plan': 'تقرير خطة توزيع المنهج',
+                'portfolio-preparation': 'تقرير التحضير',
+                'portfolio-homework': 'تقرير الواجبات',
+                'portfolio-exams': 'تقرير الاختبارات',
+                'portfolio-classroom': 'تقرير البيئة الصفية',
+                'portfolio-learning-styles': 'تقرير تصنيف الطلاب وفق أنماط التعلم',
+                'portfolio-motivation': 'تقرير التحفيز المادي والمعنوي',
+                'portfolio-followup': 'تقرير سجلات المتابعة',
+                'portfolio-class-management': 'تقرير إدارة الصف',
+                'portfolio-plc': 'تقرير سجل مجتمعات التعلم المهنية',
+                'portfolio-visits': 'تقرير سجل الزيارات',
+                'portfolio-training': 'تقرير سجل الدورات والورش التدريبية',
+                'portfolio-applied-lesson': 'تقرير تنفيذ درس تطبيقي',
+                'portfolio-lesson-study': 'تقرير بحث الدرس',
+                'portfolio-parent-contact': 'تقرير التواصل مع ولي الأمر',
+                'portfolio-weekly-plan': 'تقرير الخطة الأسبوعية للمادة الدراسية',
+                'portfolio-flipped': 'استراتيجية الفصل المقلوب',
+                'portfolio-student-portfolio': 'تقرير ملف إنجاز الطلاب',
+                'portfolio-performance-tasks': 'تقرير المهام الأدائية',
+                'portfolio-student-projects': 'تقرير مشاريع الطلاب',
+                'portfolio-remedial': 'تقرير الخطط العلاجية',
+                'portfolio-enrichment': 'تقرير الخطط الإثرائية',
+                'portfolio-test-results': 'تقرير نتائج الاختبارات',
+                'portfolio-student-awards': 'تقرير تكريم الطلاب',
+                'portfolio-student-analysis': 'تقرير تحليل نتائج الطلاب',
+                'portfolio-learning-loss': 'تقرير سجلات معالجة الفاقد التعليمي',
                 'perf-1-1': 'تقرير حصة النشاط',
                 'perf-1-2': 'تقرير تنفيذ إذاعة مدرسية',
                 'perf-1-3': 'تقرير الحفاظ على الدوام',
@@ -4574,6 +4655,13 @@
             const select = document.getElementById('reportTypeSelect');
             if (select) select.value = type;
             syncCustomReportDropdown(type);
+            const portfolioTarget = document.getElementById('portfolioSectionSelect');
+            if (portfolioTarget && typeof detectPortfolioSection === 'function') {
+                const detectedSection = detectPortfolioSection(type);
+                if (Array.from(portfolioTarget.options).some(option => option.value === detectedSection)) {
+                    portfolioTarget.value = detectedSection;
+                }
+            }
 
             const container = document.getElementById('reportsContainer');
             if (!container) return;
