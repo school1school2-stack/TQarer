@@ -1398,7 +1398,7 @@
             <div class="p-4 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
                 <button type="button" onclick="saveCurrentToLibrary()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
                     <i class="fa-solid fa-floppy-disk"></i>
-                    <span>حفظ التقرير الحالي في المكتبة</span>
+                    <span>حفظ التقرير وربطه بملف الإنجاز</span>
                 </button>
                 <span class="text-xs text-slate-500">يتم حفظ كل تقاريرك محلياً داخل المتصفح.</span>
             </div>
@@ -1455,11 +1455,11 @@
                         <select id="portfolioSectionSelect" class="bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 outline-none"></select>
                         <button type="button" onclick="addCurrentReportToPortfolio()" class="bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow">
                             <i class="fa-solid fa-plus-circle"></i>
-                            <span>حفظ التقرير الحالي في هذا القسم</span>
+                            <span>حفظ التقرير وربطه تلقائياً بالقسم الصحيح</span>
                         </button>
                         <button type="button" onclick="addAllSavedReportsToPortfolio()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow">
                             <i class="fa-solid fa-folder-plus"></i>
-                            <span>إضافة جميع التقارير المحفوظة إلى أقسامها</span>
+                            <span>مزامنة جميع التقارير المحفوظة مع ملف الإنجاز</span>
                         </button>
                     </div>
                     <button type="button" onclick="buildAndPrintFullPortfolio()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
@@ -2190,15 +2190,16 @@
             const id = currentReportId || ('lib-' + Date.now());
             const existingIdx = savedLibrary.findIndex(i => i.id === id);
             const record = { id, title, savedAtLabel: nowLabel, snapshot };
-            if (existingIdx >= 0) {
-                savedLibrary[existingIdx] = record;
-            } else {
-                savedLibrary.unshift(record);
-            }
+            if (existingIdx >= 0) savedLibrary[existingIdx] = record;
+            else savedLibrary.unshift(record);
             currentReportId = id;
+
+            // حفظ التقرير مرة واحدة ثم ربط النسخة نفسها بملف الإنجاز في مجاله الصحيح تلقائياً.
             await persistLibrary();
+            await upsertSavedReportInPortfolio(record);
             renderLibraryList();
-            setAutosaveStatus(`تم حفظ «${title}» في المكتبة ✓`);
+            renderPortfolioList();
+            setAutosaveStatus(`تم حفظ «${title}» وربطه تلقائياً بملف الإنجاز في مجاله الصحيح ✓`);
         }
 
         async function loadReportFromLibrary(id) {
@@ -2310,18 +2311,59 @@
         }
 
         async function addCurrentReportToPortfolio() {
-            const sel = document.getElementById('portfolioSectionSelect');
-            const sectionId = sel ? sel.value : 'sec-other';
-            syncFormValuesToDOM();
             const container = document.getElementById('reportsContainer');
-            if (!container || !container.innerHTML.trim()) return;
-            const title = getCurrentReportTitle();
+            if (!container || !container.innerHTML.trim()) {
+                setAutosaveStatus('لا يوجد تقرير مفتوح لإضافته', true);
+                return;
+            }
+            // لا ننشئ نسخة ثانية مستقلة؛ نحفظ التقرير الحالي ونربطه تلقائياً بمجاله.
+            await saveCurrentToLibrary();
+        }
+
+        // يضيف التقرير المحفوظ إلى قسمه الصحيح أو يحدّثه إذا كان موجوداً مسبقاً.
+        async function upsertSavedReportInPortfolio(saved) {
+            if (!saved || !saved.snapshot || typeof saved.snapshot.html !== 'string' || !saved.snapshot.html.trim()) return false;
+            const sections = getPortfolioSections();
+            let sectionId = detectPortfolioSection(saved.snapshot.reportType || '');
+            if (!sections.some(sec => sec.id === sectionId)) {
+                sectionId = sections.some(sec => sec.id === 'sec-other') ? 'sec-other' : sections[0]?.id;
+            }
             const now = new Date().toLocaleDateString('ar-SA');
-            const id = 'pf-current-' + Date.now();
-            portfolioData.items.push({ id, sectionId, title, addedAt: now, html: container.innerHTML });
-            await persistPortfolioData();
-            renderPortfolioList();
-            setAutosaveStatus(`تم إضافة «${title}» إلى ملف الإنجاز ✓`);
+            let item = (portfolioData.items || []).find(entry => String(entry.libraryId || '') === String(saved.id));
+            if (!item) {
+                const html = saved.snapshot.html.trim();
+                item = (portfolioData.items || []).find(entry =>
+                    String(entry.title || '').trim() === String(saved.title || '').trim() &&
+                    String(entry.html || '').trim() === html
+                );
+            }
+            if (item) {
+                item.libraryId = saved.id;
+                item.sectionId = sectionId;
+                item.title = saved.title || item.title || 'تقرير محفوظ';
+                item.html = saved.snapshot.html;
+                item.addedAt = item.addedAt || now;
+            } else {
+                portfolioData.items = Array.isArray(portfolioData.items) ? portfolioData.items : [];
+                portfolioData.items.push({
+                    id: 'pf-lib-' + String(saved.id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60),
+                    libraryId: saved.id,
+                    sectionId,
+                    title: saved.title || 'تقرير محفوظ',
+                    addedAt: now,
+                    html: saved.snapshot.html
+                });
+            }
+            return true;
+        }
+
+        async function syncAllSavedLibraryReportsToPortfolio() {
+            let changed = false;
+            for (const saved of (Array.isArray(savedLibrary) ? savedLibrary : [])) {
+                if (await upsertSavedReportInPortfolio(saved)) changed = true;
+            }
+            if (changed) await persistPortfolioData();
+            return changed;
         }
 
         // التحقق من إضافة التقرير المحفوظ مسبقاً، بما يشمل السجلات القديمة التي لا تحمل libraryId.
@@ -2347,32 +2389,20 @@
                 setAutosaveStatus('لا توجد تقارير محفوظة في المكتبة لاستيرادها', true);
                 return;
             }
-            const sections = getPortfolioSections();
-            let added = 0, skipped = 0, noContent = 0;
-            const now = new Date().toLocaleDateString('ar-SA');
+            let added = 0, updated = 0, noContent = 0;
             for (const saved of libraryItems) {
-                const snap = saved && saved.snapshot;
-                const html = snap && typeof snap.html === 'string' ? snap.html : '';
-                if (!html.trim()) { noContent++; continue; }
-                if (isSavedReportInPortfolio(saved)) { skipped++; continue; }
-                const reportType = snap.reportType || '';
-                let sectionId = detectPortfolioSection(reportType);
-                if (!sections.some(sec => sec.id === sectionId)) sectionId = sections.some(sec => sec.id === 'sec-other') ? 'sec-other' : sections[0]?.id;
-                const cleanId = String(saved.id || ('unknown-' + Date.now())).replace(/[^a-zA-Z0-9_-]/g, '').slice(0,60);
-                portfolioData.items.push({
-                    id: 'pf-lib-' + cleanId + '-' + Date.now() + '-' + added,
-                    libraryId: saved.id,
-                    sectionId,
-                    title: saved.title || 'تقرير محفوظ',
-                    addedAt: now,
-                    html
-                });
-                added++;
+                const existed = (portfolioData.items || []).some(item => String(item.libraryId || '') === String(saved.id));
+                if (!saved.snapshot || typeof saved.snapshot.html !== 'string' || !saved.snapshot.html.trim()) {
+                    noContent++;
+                    continue;
+                }
+                await upsertSavedReportInPortfolio(saved);
+                if (existed) updated++; else added++;
             }
             await persistPortfolioData();
             renderPortfolioList();
             renderLibraryList();
-            setAutosaveStatus(`تم استيراد ${added} تقريراً جديداً إلى أقسامها${skipped ? `، و${skipped} سبق إضافتها` : ''}${noContent ? `، و${noContent} بلا محتوى` : ''} ✓`);
+            setAutosaveStatus(`تم ربط ${added} تقريراً جديداً وتحديث ${updated} تقريراً محفوظاً في أقسامها${noContent ? `، و${noContent} بلا محتوى` : ''} ✓`);
         }
 
         async function deletePortfolioItem(itemId) {
@@ -4798,6 +4828,7 @@
             try { await openReportsDatabase(); } catch (_) {}
             await loadLibrary();
             await loadPortfolioData();
+            await syncAllSavedLibraryReportsToPortfolio();
             const restored = await restoreSavedWork();
             if (!restored) addNewReport('program');
             syncGlobalIdentityInputs();
