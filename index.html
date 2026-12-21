@@ -1462,10 +1462,16 @@
                             <span>مزامنة جميع التقارير المحفوظة مع ملف الإنجاز</span>
                         </button>
                     </div>
-                    <button type="button" onclick="buildAndPrintFullPortfolio()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
-                        <i class="fa-solid fa-print"></i>
-                        <span>عرض وطباعة الملف الكامل PDF</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="sharePortfolioFile()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-share-nodes"></i>
+                            <span>مشاركة ملف الإنجاز</span>
+                        </button>
+                        <button type="button" onclick="buildAndPrintFullPortfolio()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-print"></i>
+                            <span>عرض وطباعة الملف الكامل PDF</span>
+                        </button>
+                    </div>
                 </div>
                 <!-- تنبيه خاص بملف الإنجاز: لا يظهر في الصفحة الرئيسية -->
                 <div id="portfolioPreviewNotice" class="hidden rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 shadow-sm" role="status" aria-live="polite">
@@ -2221,11 +2227,33 @@
         }
 
         async function deleteReportFromLibrary(id) {
-            savedLibrary = savedLibrary.filter(i => i.id !== id);
-            if (currentReportId === id) currentReportId = null;
+            // حذف التقرير من المحفوظات وملف الإنجاز معاً حتى لا تبقى نسخة مرتبطة يتيمة.
+            const saved = savedLibrary.find(i => String(i.id) === String(id));
+            const stableId = 'pf-lib-' + String(id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+            const savedHtml = saved && saved.snapshot && typeof saved.snapshot.html === 'string'
+                ? saved.snapshot.html.trim() : '';
+            const savedTitle = String(saved && saved.title || '').trim();
+            const beforeCount = (Array.isArray(portfolioData.items) ? portfolioData.items : []).length;
+
+            savedLibrary = savedLibrary.filter(i => String(i.id) !== String(id));
+            portfolioData.items = (Array.isArray(portfolioData.items) ? portfolioData.items : []).filter(item => {
+                if (String(item.libraryId || '') === String(id)) return false;
+                if (item.id && (String(item.id) === stableId || String(item.id).startsWith(stableId + '-'))) return false;
+                // دعم السجلات القديمة التي لا تحمل libraryId: تطابق العنوان والمحتوى المحفوظين.
+                const itemHtml = String(item.html || '').trim();
+                if (savedHtml && itemHtml && String(item.title || '').trim() === savedTitle && itemHtml === savedHtml) return false;
+                return true;
+            });
+
+            if (String(currentReportId) === String(id)) currentReportId = null;
             await persistLibrary();
+            await persistPortfolioData();
             renderLibraryList();
-            setAutosaveStatus('تم حذف التقرير من المكتبة ✓');
+            renderPortfolioList();
+            const removedFromPortfolio = beforeCount - portfolioData.items.length;
+            setAutosaveStatus(removedFromPortfolio
+                ? 'تم حذف التقرير من المحفوظات وملف الإنجاز مباشرة ✓'
+                : 'تم حذف التقرير من المحفوظات ✓');
         }
 
         /* --- إدارة ملف إنجاز المعلم الشامل --- */
@@ -2852,6 +2880,57 @@
             applyDocumentFontSize();
             autoResizeAllTextareas();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // مشاركة ملف الإنجاز كملف HTML مستقل قابل للفتح والطباعة من أي جهاز.
+        async function sharePortfolioFile() {
+            savePortfolioProfile();
+            const hasReports = Array.isArray(portfolioData.items) && portfolioData.items.length > 0;
+            const hasCertificates = getPortfolioCertificates().length > 0;
+            if (!hasReports && !hasCertificates) {
+                openPortfolioModal();
+                const notice = document.getElementById('portfolioPreviewNotice');
+                if (notice) {
+                    notice.classList.remove('hidden');
+                    notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            // إنشاء المعاينة الكاملة أولاً حتى تتم مشاركة جميع الأقسام والشواهد لا التقرير المفتوح فقط.
+            buildAndPrintFullPortfolio();
+            const container = document.getElementById('reportsContainer');
+            if (!container || !container.innerHTML.trim()) {
+                setAutosaveStatus('تعذر تجهيز ملف الإنجاز للمشاركة', true);
+                return;
+            }
+            const styles = Array.from(document.querySelectorAll('style')).map(el => el.outerHTML).join('\n');
+            const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(el => el.outerHTML).join('\n');
+            const title = (portfolioData.profile?.name || 'المعلم').replace(/[\\/:*?"<>|]/g, '-');
+            const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملف إنجاز ${title}</title>${links}${styles}<style>body{margin:0;background:#fff}.no-print{display:none!important}#reportsContainer{display:block!important}.a4-page{break-after:page;page-break-after:always}@media print{body{background:#fff}}</style></head><body><main id="reportsContainer">${container.innerHTML}</main></body></html>`;
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            const safeName = `ملف-إنجاز-${title}.html`;
+            const file = new File([blob], safeName, { type: 'text/html' });
+
+            try {
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: `ملف إنجاز ${title}`, text: 'ملف إنجاز المعلم', files: [file] });
+                    setAutosaveStatus('تم فتح خيارات مشاركة ملف الإنجاز ✓');
+                    return;
+                }
+            } catch (error) {
+                if (error && error.name === 'AbortError') return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = safeName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            setAutosaveStatus('تم تجهيز ملف الإنجاز وحفظه؛ يمكنك إرساله من التنزيلات ✓');
         }
 
         // تصدير نسخة احتياطية واحدة تجمع التقرير المفتوح + كامل المكتبة بصيغة JSON
